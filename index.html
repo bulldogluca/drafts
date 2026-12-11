@@ -72,34 +72,34 @@ dialog::backdrop{background:#0009}
     <div class="card">
       <div class="sub hide" id="ctx" style="color:var(--ac);cursor:pointer"></div>
       <textarea id="txt" rows="3" maxlength="500" placeholder="What's happening in the story?" style="margin:0 0 8px"></textarea>
-      <div class="row" style="justify-content:space-between;align-items:center"><span class="sub" id="cnt">0/500</span><button id="send" disabled>Post</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center"><label class="sub" style="cursor:pointer">📷 Photo <input id="pFile" type="file" accept="image/*" hidden> <span id="pName"></span></label><span class="sub" id="cnt">0/500</span><button id="send" disabled>Post</button></div>
     </div>
-    <div id="feed"></div>
+    <div class="row" id="tabs"></div><div id="head"></div><div id="feed"></div>
   </main>
 </div>
 
 <dialog id="editD"><h2 style="margin-top:0">Edit profile</h2>
   <input id="eName" placeholder="Display name" maxlength="30"><input id="eBio" placeholder="Bio" maxlength="140">
   <div class="row"><input id="eEmoji" maxlength="4" placeholder="Emoji"><input id="eColor" type="color" style="width:64px;padding:2px" aria-label="Color"></div>
-  <div class="row" style="margin-top:14px"><button id="eSave">Save</button><button class="q" onclick="editD.close()">Cancel</button></div></dialog>
+  <label class="sub" style="display:block;margin-top:10px">Profile picture (optional)<input id="eFile" type="file" accept="image/*"></label><div class="row" style="margin-top:14px"><button id="eSave">Save</button><button class="q" onclick="editD.close()">Cancel</button></div></dialog>
 <dialog id="admD"><h2 style="margin-top:0">Admin: members</h2><p class="sub">Verified adds the check mark. Badge is any custom label you like.</p><div id="admList"></div><button class="q" onclick="admD.close()">Close</button></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // ====== PASTE YOUR SUPABASE VALUES HERE (Project Settings -> API) ======
-const SUPABASE_URL = "https://pajasltjgebggwwlsjkb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_W0dEG2qWME1eUQq3ecTGYA_HruwYkEn";
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
 // =======================================================================
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
-let me = null, posts = [], likes = [], replyTo = null, signup = false, timer = null;
+let view = { t: 'all' }, follows = [], pending = null, me = null, posts = [], likes = [], replyTo = null, signup = false, timer = null;
 
 const CHECK = '<svg class="chk" width="18" height="18" viewBox="0 0 24 24" aria-label="Verified"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8b9cff"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs><path fill="url(#g)" d="M12 1.5l2.6 2 3.2-.3 1.2 3 2.8 1.6-.6 3.2 1.4 2.9-2.4 2.2-.6 3.2-3.2.2-2.4 2.1-2.4-2.1-3.2-.2-.6-3.2L1.6 12l1.4-2.9-.6-3.2 2.8-1.6 1.2-3 3.2.3z"/><path d="M8 12.3l2.6 2.6L16 9.4" fill="none" stroke="#15112a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function avatar(p, el_) { const a = el_ || el('div', 'av'); a.className = 'av'; a.textContent = p.emoji || '🙂'; a.style.background = p.color + '30'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a }
+function avatar(p, el_) { const a = el_ || el('div', 'av'); a.className = 'av'; a.textContent = p.avatar_url ? '' : (p.emoji || '🙂'); a.style.background = p.avatar_url ? 'url("' + p.avatar_url + '") center/cover' : p.color + '30'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a }
 function nameLine(p) {
-  const d = el('div'); d.appendChild(el('span', 'name', p.display_name));
+  const d = el('div'); const n = el('span', 'name', p.display_name); n.style.cursor = 'pointer'; n.onclick = () => openProfile(p.handle); d.appendChild(n);
   if (p.verified) { const s = el('span'); s.innerHTML = CHECK; d.appendChild(s) }
   if (p.badge) d.appendChild(el('span', 'pill', p.badge));
   d.appendChild(el('span', 'sub', '  @' + p.handle)); return d;
@@ -135,16 +135,17 @@ async function boot(uid) {
   sb.channel('live').on('postgres_changes', { event: '*', schema: 'public' }, () => { clearTimeout(timer); timer = setTimeout(load, 250) }).subscribe();
 }
 async function load() {
-  const [p, l] = await Promise.all([
-    sb.from('posts').select('*, profiles(handle,display_name,emoji,color,verified,badge)').order('created_at', { ascending: false }).limit(300),
-    sb.from('likes').select('*')]);
-  posts = p.data || []; likes = l.data || []; render();
+  const [p, l, f] = await Promise.all([
+    sb.from('posts').select('*, profiles(handle,display_name,emoji,color,verified,badge,avatar_url)').order('created_at', { ascending: false }).limit(300),
+    sb.from('likes').select('*'), sb.from('follows').select('*')]);
+  posts = p.data || []; likes = l.data || []; follows = f.data || []; render();
 }
 function postEl(p, isRep) {
   const d = el('div', 'post' + (isRep ? ' rep' : '')), r = el('div', 'row'), m = el('div'); m.style.cssText = 'flex:1;min-width:0';
   r.appendChild(avatar(p.profiles)); m.appendChild(nameLine(p.profiles));
   m.lastChild.appendChild(el('span', 'sub', ' · ' + ago(p.created_at)));
-  m.appendChild(el('div', 'body', p.body));
+  const bd = el('div', 'body'); rich(bd, p.body); m.appendChild(bd);
+  if (p.image_url) { const im = el('img'); im.src = p.image_url; im.loading = 'lazy'; im.alt = 'Attached photo'; im.style.cssText = 'max-width:100%;max-height:420px;border-radius:14px;margin-top:6px;display:block;cursor:zoom-in'; im.onclick = () => window.open(p.image_url, '_blank'); m.appendChild(im) }
   const mine = likes.filter(x => x.post_id === p.id), liked = mine.some(x => x.user_id === me.id);
   const a = el('div', 'acts'), lb = el('button', 'q' + (liked ? ' on' : ''), (liked ? '♥ ' : '♡ ') + mine.length);
   lb.onclick = async () => { liked ? await sb.from('likes').delete().match({ user_id: me.id, post_id: p.id }) : await sb.from('likes').insert({ user_id: me.id, post_id: p.id }); load() };
@@ -153,9 +154,13 @@ function postEl(p, isRep) {
   if (p.user_id === me.id || me.is_admin) { const x = el('button', 'q', 'Delete'); x.onclick = async () => { if (confirm('Delete this post?')) { await sb.from('posts').delete().eq('id', p.id); load() } }; a.appendChild(x) }
   m.appendChild(a); r.appendChild(m); d.appendChild(r); return d;
 }
-function render() {
+function render() { renderHead();
   const f = $('feed'); f.textContent = ''; f.className = 'feed';
-  const top = posts.filter(p => !p.parent_id);
+  const fol = new Set(follows.filter(x => x.follower === me.id).map(x => x.followee)); fol.add(me.id);
+  let top = posts.filter(p => !p.parent_id);
+  if (view.t === 'following') top = top.filter(p => fol.has(p.user_id));
+  if (view.t === 'tag') top = posts.filter(p => p.body.toLowerCase().includes(view.v.toLowerCase()));
+  if (view.t === 'user') top = posts.filter(p => p.user_id === view.u.id);
   if (!top.length) { f.appendChild(el('div', 'card sub', 'Nothing here yet. Write the first post above.')); return }
   top.forEach(p => { const w = el('div'); w.appendChild(postEl(p, false)); posts.filter(x => x.parent_id === p.id).reverse().forEach(x => w.appendChild(postEl(x, true))); f.appendChild(w) });
 }
@@ -163,14 +168,15 @@ $('txt').oninput = () => { $('cnt').textContent = $('txt').value.length + '/500'
 $('ctx').onclick = () => { replyTo = null; $('ctx').classList.add('hide') };
 $('send').onclick = async () => {
   $('send').disabled = true;
-  const { error } = await sb.from('posts').insert({ user_id: me.id, body: $('txt').value.trim(), parent_id: replyTo ? replyTo.id : null });
-  if (error) alert(error.message); else { $('txt').value = ''; replyTo = null; $('ctx').classList.add('hide'); $('cnt').textContent = '0/500'; load() }
+  let img = ''; if (pending) { img = await upl(pending); if (img === null) { $('send').disabled = false; return } }
+  const { error } = await sb.from('posts').insert({ user_id: me.id, body: $('txt').value.trim(), parent_id: replyTo ? replyTo.id : null, image_url: img });
+  if (error) alert(error.message); else { $('txt').value = ''; replyTo = null; $('ctx').classList.add('hide'); $('cnt').textContent = '0/500'; pending = null; $('pFile').value = ''; $('pName').textContent = ''; load() }
 };
 
 // ---------- profile + admin ----------
 $('editBtn').onclick = () => { $('eName').value = me.display_name; $('eBio').value = me.bio || ''; $('eEmoji').value = me.emoji; $('eColor').value = me.color; $('editD').showModal() };
-$('eSave').onclick = async () => {
-  await sb.from('profiles').update({ display_name: $('eName').value.trim() || me.display_name, bio: $('eBio').value, emoji: $('eEmoji').value || '🙂', color: $('eColor').value }).eq('id', me.id);
+$('eSave').onclick = async () => { let av = me.avatar_url || ''; const ef = $('eFile').files[0]; if (ef) { const u = await upl(ef); if (u) av = u }
+  await sb.from('profiles').update({ display_name: $('eName').value.trim() || me.display_name, bio: $('eBio').value, emoji: $('eEmoji').value || '🙂', color: $('eColor').value, avatar_url: av }).eq('id', me.id);
   $('editD').close(); boot(me.id);
 };
 $('admBtn').onclick = async () => {
@@ -187,6 +193,43 @@ $('admBtn').onclick = async () => {
   $('admD').showModal();
 };
 
+$('pFile').onchange = e => { pending = e.target.files[0] || null; $('pName').textContent = pending ? pending.name : '' };
+async function upl(file) {
+  if (!file.type.startsWith('image/') || file.size > 3e6) { alert('Pick an image under 3 MB.'); return null }
+  const path = me.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + (file.name.split('.').pop().replace(/\W/g, '') || 'png');
+  const { error } = await sb.storage.from('uploads').upload(path, file);
+  if (error) { alert(error.message); return null }
+  return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
+}
+function rich(box, text) {
+  text.split(/(#\w+|@\w+)/g).forEach(s => {
+    if (/^[#@]\w+$/.test(s)) { const a = el('span', null, s); a.style.cssText = 'color:var(--ac);cursor:pointer'; a.onclick = () => s[0] === '#' ? (view = { t: 'tag', v: s }, render()) : openProfile(s.slice(1).toLowerCase()); box.appendChild(a) }
+    else box.appendChild(document.createTextNode(s));
+  });
+}
+async function openProfile(h) {
+  const { data } = await sb.from('profiles').select('*').eq('handle', h).maybeSingle();
+  if (data) { view = { t: 'user', u: data }; render(); window.scrollTo(0, 0) }
+}
+function renderHead() {
+  const t = $('tabs'); t.textContent = '';
+  [['all', 'Everyone'], ['following', 'Following']].forEach(([k, l]) => { const b = el('button', 'q' + (view.t === k ? ' on' : ''), l); b.onclick = () => { view = { t: k }; render() }; t.appendChild(b) });
+  const h = $('head'); h.textContent = '';
+  if (view.t !== 'tag' && view.t !== 'user') return;
+  const c = el('div', 'card');
+  if (view.t === 'tag') c.appendChild(el('div', 'name', 'Posts with ' + view.v));
+  else {
+    const u = view.u, r = el('div', 'row'), m = el('div'); m.style.flex = '1';
+    r.appendChild(avatar(u)); m.appendChild(nameLine(u)); m.appendChild(el('div', 'body', u.bio || ''));
+    m.appendChild(el('div', 'sub', follows.filter(x => x.followee === u.id).length + ' followers, ' + follows.filter(x => x.follower === u.id).length + ' following')); r.appendChild(m);
+    if (u.id !== me.id) {
+      const isF = follows.some(x => x.follower === me.id && x.followee === u.id), fb = el('button', isF ? 'line' : '', isF ? 'Following' : 'Follow');
+      fb.onclick = async () => { isF ? await sb.from('follows').delete().match({ follower: me.id, followee: u.id }) : await sb.from('follows').insert({ follower: me.id, followee: u.id }); load() }; r.appendChild(fb);
+    }
+    c.appendChild(r);
+  }
+  const back = el('button', 'q', '← Back to feed'); back.onclick = () => { view = { t: 'all' }; render() }; c.appendChild(back); h.appendChild(c);
+}
 sb.auth.getSession().then(({ data }) => { if (!data.session) showAuth(true) });
 </script>
 </body>
