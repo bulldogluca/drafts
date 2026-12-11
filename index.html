@@ -15,6 +15,7 @@
     --muted: #71767b;
     --accent: #1d9bf0;
     --pink: #f91880;
+    --danger: #f4212e;
     --hover: rgba(231,233,234,0.1);
   }
   [data-theme="light"] {
@@ -35,8 +36,73 @@
     line-height: 1.4;
     min-height: 100vh;
   }
-  button, input, textarea { font: inherit; color: inherit; border: none; outline: none; background: none; }
+  button, input, textarea, select { font: inherit; color: inherit; border: none; outline: none; background: none; }
   button { cursor: pointer; }
+
+  /* ===== BAN PAGE ===== */
+  .ban-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #000;
+    padding: 24px;
+    text-align: center;
+  }
+  .ban-card {
+    max-width: 480px;
+    width: 100%;
+  }
+  .ban-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+  }
+  .ban-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .ban-type {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .ban-type.permanent {
+    background: rgba(244, 33, 46, 0.15);
+    color: #f4212e;
+  }
+  .ban-type.temporary {
+    background: rgba(255, 173, 31, 0.15);
+    color: #ffad1f;
+  }
+  .ban-reason {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .ban-until {
+    background: #16181c;
+    border: 1px solid #2f3336;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .ban-until-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .ban-until-date {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .ban-footer {
+    color: var(--muted);
+    font-size: 13px;
+  }
 
   .layout {
     display: grid;
@@ -46,7 +112,6 @@
     min-height: 100vh;
   }
 
-  /* Sidebar */
   .sidebar {
     padding: 4px 12px 0 8px;
     position: sticky;
@@ -91,7 +156,6 @@
   }
   .user-pill:hover { background: var(--hover); }
 
-  /* Main */
   .main {
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
@@ -131,6 +195,7 @@
     font-weight: 500;
     color: var(--muted);
     position: relative;
+    transition: color 0.2s;
   }
   .tabs button:hover { background: var(--hover); }
   .tabs button.active { color: var(--text); font-weight: 700; }
@@ -146,7 +211,14 @@
     border-radius: 2px;
   }
 
-  /* Composer */
+  #feed {
+    animation: fadeSlide 0.25s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .composer {
     display: flex;
     gap: 12px;
@@ -191,15 +263,8 @@
     cursor: pointer;
   }
 
-  /* Profile header – Twitter style */
-  .profile-banner {
-    height: 200px;
-    background: #333;
-  }
-  .profile-header {
-    padding: 12px 16px 16px;
-    position: relative;
-  }
+  .profile-banner { height: 200px; background: #333; }
+  .profile-header { padding: 12px 16px 16px; position: relative; }
   .profile-avatar-wrap {
     margin-top: -70px;
     margin-bottom: 12px;
@@ -252,7 +317,6 @@
     color: var(--muted);
     font-size: 14px;
   }
-  .profile-meta a { color: var(--accent); }
   .profile-stats {
     display: flex;
     gap: 20px;
@@ -261,7 +325,6 @@
   }
   .profile-stats strong { color: var(--text); }
 
-  /* Posts */
   .post {
     display: flex;
     gap: 12px;
@@ -324,7 +387,6 @@
   .actions button:hover { background: rgba(29,155,240,0.1); color: var(--accent); }
   .actions button.liked { color: var(--pink); }
 
-  /* Right */
   .right {
     padding: 12px 0 0 30px;
     position: sticky;
@@ -349,7 +411,6 @@
   .widget h3 { padding: 12px 16px; font-size: 20px; font-weight: 800; }
   .widget-item { padding: 12px 16px; }
 
-  /* Auth */
   .auth-screen { min-height: 100vh; display: grid; place-items: center; }
   .auth-box { width: 100%; max-width: 400px; padding: 32px; }
   .auth-box h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
@@ -375,7 +436,6 @@
   .empty { padding: 48px 20px; text-align: center; color: var(--muted); }
   .hide { display: none !important; }
 
-  /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.6);
@@ -405,23 +465,137 @@
     border-bottom: 1px solid var(--border);
   }
 
+  /* Edit Profile */
+  .edit-modal {
+    width: min(600px, 96vw);
+    max-height: 90vh;
+    overflow: auto;
+    border-radius: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .edit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 5;
+  }
+  .edit-header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .edit-banner {
+    height: 200px;
+    background: #333;
+    position: relative;
+  }
+  .edit-banner-btn {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .edit-avatar-wrap {
+    margin: -70px 16px 0;
+    position: relative;
+    width: 112px;
+  }
+  .edit-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    font-weight: 700;
+    position: relative;
+  }
+  .edit-avatar-btn {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.4);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .edit-fields { padding: 20px 16px 32px; }
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+  .field textarea { min-height: 90px; resize: vertical; }
+  .char-count {
+    text-align: right;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Admin ban controls */
+  .ban-controls {
+    margin-top: 12px;
+    padding: 12px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .ban-controls label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .ban-controls input, .ban-controls select, .ban-controls textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: #000;
+  }
+
   dialog {
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 24px;
-    width: min(420px, 94vw);
+    padding: 0;
+    width: min(600px, 96vw);
+    max-height: 90vh;
+    overflow: auto;
   }
   dialog::backdrop { background: rgba(0,0,0,0.7); }
-  dialog input {
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px;
-    margin-bottom: 12px;
-    background: transparent;
-  }
 
   @media (max-width: 1000px) {
     .layout { grid-template-columns: 80px minmax(0, 1fr); }
@@ -433,6 +607,25 @@
 </head>
 <body>
 
+<!-- BAN SCREEN -->
+<div id="banView" class="ban-screen hide">
+  <div class="ban-card">
+    <div class="ban-icon">🚫</div>
+    <div class="ban-title">You are banned</div>
+    <div id="banType" class="ban-type permanent">Permanent Ban</div>
+    <div id="banReason" class="ban-reason">No reason provided.</div>
+    <div id="banUntilWrap" class="ban-until hide">
+      <div class="ban-until-label">Banned until</div>
+      <div id="banUntilDate" class="ban-until-date">—</div>
+    </div>
+    <div class="ban-footer">
+      This restriction was applied by the Rookery moderators.<br>
+      If you believe this is a mistake, contact an admin.
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
 <div id="authView" class="auth-screen">
   <div class="auth-box">
     <h1>Rookery</h1>
@@ -455,6 +648,7 @@
   </div>
 </div>
 
+<!-- APP -->
 <div id="appView" class="hide">
   <div class="layout">
     <aside class="sidebar">
@@ -482,9 +676,7 @@
     </aside>
 
     <main class="main">
-      <div class="topbar" id="topbar">
-        <span id="topbarTitle">Home</span>
-      </div>
+      <div class="topbar" id="topbar"><span id="topbarTitle">Home</span></div>
       <div class="tabs" id="tabs"></div>
       <div class="composer" id="inlineComposer">
         <div id="composerAv" class="avatar"></div>
@@ -572,27 +764,48 @@
   </div>
 </div>
 
+<!-- Edit Profile -->
 <dialog id="editD">
-  <h2 style="margin-bottom:16px">Edit profile</h2>
-  <input id="eName" placeholder="Display name" maxlength="30">
-  <input id="eBio" placeholder="Bio" maxlength="140">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-    <span style="color:var(--muted)">Avatar color</span>
-    <input id="eColor" type="color" style="width:40px;height:32px;border:none">
-  </div>
-  <label style="color:var(--muted);font-size:14px">Profile picture
-    <input id="eFile" type="file" accept="image/*" style="display:block;margin-top:6px">
-  </label>
-  <div style="display:flex;gap:10px;margin-top:16px">
-    <button class="btn-post" id="eSave">Save</button>
-    <button onclick="editD.close()" style="color:var(--muted)">Cancel</button>
+  <div class="edit-modal">
+    <div class="edit-header">
+      <div class="edit-header-left">
+        <button onclick="editD.close()" style="font-size:20px">✕</button>
+        <span>Edit profile</span>
+      </div>
+      <button class="btn-post" id="eSave">Save</button>
+    </div>
+    <div class="edit-banner">
+      <label class="edit-banner-btn" title="Add banner">📷<input id="eBanner" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="edit-avatar-wrap">
+      <div class="edit-avatar" id="eAvatarPreview"></div>
+      <label class="edit-avatar-btn" title="Change photo">📷<input id="eFile" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="edit-fields">
+      <div class="field">
+        <label>Name</label>
+        <input id="eName" maxlength="50" placeholder="Name">
+        <div class="char-count"><span id="eNameCount">0</span>/50</div>
+      </div>
+      <div class="field">
+        <label>Bio</label>
+        <textarea id="eBio" maxlength="160" placeholder="Bio"></textarea>
+        <div class="char-count"><span id="eBioCount">0</span>/160</div>
+      </div>
+      <div class="field">
+        <label>Avatar color</label>
+        <input id="eColor" type="color" style="width:60px;height:36px;padding:0;border:1px solid var(--border);border-radius:4px">
+      </div>
+    </div>
   </div>
 </dialog>
 
 <dialog id="admD">
-  <h2 style="margin-bottom:12px">Admin · Members</h2>
-  <div id="admList"></div>
-  <button onclick="admD.close()" style="margin-top:12px;color:var(--muted)">Close</button>
+  <div style="padding:20px">
+    <h2 style="margin-bottom:16px">Admin · Members</h2>
+    <div id="admList"></div>
+    <button onclick="admD.close()" style="margin-top:16px;color:var(--muted)">Close</button>
+  </div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -652,6 +865,34 @@ function toggleTheme() {
 }
 (function(){ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme','light'); })();
 
+// ===== BAN SYSTEM =====
+function showBanPage(profile) {
+  $('authView').classList.add('hide');
+  $('appView').classList.add('hide');
+  $('banView').classList.remove('hide');
+
+  const isPermanent = !profile.banned_until;
+  const typeEl = $('banType');
+  typeEl.textContent = isPermanent ? 'Permanent Ban' : 'Temporary Ban';
+  typeEl.className = 'ban-type ' + (isPermanent ? 'permanent' : 'temporary');
+
+  $('banReason').textContent = profile.ban_reason || 'No reason provided.';
+
+  if (isPermanent) {
+    $('banUntilWrap').classList.add('hide');
+  } else {
+    $('banUntilWrap').classList.remove('hide');
+    const until = new Date(profile.banned_until);
+    $('banUntilDate').textContent = until.toLocaleString();
+  }
+}
+
+function isCurrentlyBanned(profile) {
+  if (!profile.is_banned) return false;
+  if (!profile.banned_until) return true; // permanent
+  return new Date(profile.banned_until) > new Date(); // still in effect
+}
+
 // Auth
 function showAuth(on){ $('authView').classList.toggle('hide',!on); $('appView').classList.toggle('hide',on); }
 function setSignup(v){
@@ -679,12 +920,21 @@ $('aGo').onclick = async () => {
   if (error) err.textContent=error.message;
   else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
 };
-sb.auth.onAuthStateChange((_e,s)=>{ if(s) boot(s.user.id); else { me=null; showAuth(true); } });
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) boot(s.user.id); else { me=null; showAuth(true); $('banView').classList.add('hide'); } });
 
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
-  me=data; showAuth(false);
+
+  // BAN CHECK - happens early
+  if (isCurrentlyBanned(data)) {
+    showBanPage(data);
+    return; // stop everything
+  }
+
+  me=data;
+  $('banView').classList.add('hide');
+  showAuth(false);
   $('admBtn').classList.toggle('hide', !me.is_admin);
   avatar(me, $('composerAv'));
   avatar(me, $('modalAv'));
@@ -773,6 +1023,11 @@ function postEl(p, isReply) {
 }
 
 function render() {
+  const feed = $('feed');
+  feed.style.animation = 'none';
+  feed.offsetHeight;
+  feed.style.animation = null;
+
   const tabs=$('tabs'); tabs.textContent='';
   const head=$('head'); head.textContent='';
   const topbar = $('topbar');
@@ -791,13 +1046,10 @@ function render() {
 
   if (view.t==='user') {
     const u = view.u;
-    // Banner
     const banner = el('div','profile-banner');
     head.appendChild(banner);
 
     const header = el('div','profile-header');
-
-    // Avatar + actions
     const avWrap = el('div','profile-avatar-wrap');
     const av = el('div','profile-avatar');
     avatar(u, av, true);
@@ -821,38 +1073,29 @@ function render() {
     avWrap.appendChild(actions);
     header.appendChild(avWrap);
 
-    // Name
     const nameRow = el('div','profile-name');
     nameRow.appendChild(document.createTextNode(u.display_name));
-    if (u.verified) {
-      const s = el('span'); s.innerHTML = CHECK; nameRow.appendChild(s);
-    }
+    if (u.verified) { const s = el('span'); s.innerHTML = CHECK; nameRow.appendChild(s); }
     if (u.badge) nameRow.appendChild(el('span','badge', u.badge));
     header.appendChild(nameRow);
     header.appendChild(el('div','profile-handle', '@'+u.handle));
-
     if (u.bio) header.appendChild(el('div','profile-bio', u.bio));
 
-    // Meta
     const meta = el('div','profile-meta');
     const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     meta.innerHTML = `📅 Joined ${joined}`;
     header.appendChild(meta);
 
-    // Stats
     const followers = follows.filter(x => x.followee === u.id).length;
     const following = follows.filter(x => x.follower === u.id).length;
     const stats = el('div','profile-stats');
     stats.innerHTML = `<span><strong>${following}</strong> Following</span><span><strong>${followers}</strong> Followers</span>`;
     header.appendChild(stats);
-
     head.appendChild(header);
 
-    // Tabs
     const tabPosts = el('button','active','Posts');
     tabs.appendChild(tabPosts);
 
-    // Topbar
     topbar.innerHTML = `
       <button class="back" onclick="goHome()">←</button>
       <div>
@@ -869,8 +1112,7 @@ function render() {
     `;
   }
 
-  // Feed
-  const feed=$('feed'); feed.textContent='';
+  feed.textContent='';
   const fol=new Set(follows.filter(x=>x.follower===me.id).map(x=>x.followee)); fol.add(me.id);
   let top=posts.filter(p=>!p.parent_id);
   if (view.t==='following') top=top.filter(p=>fol.has(p.user_id));
@@ -907,7 +1149,7 @@ function openProfile(handle) {
 }
 
 async function handleRoute() {
-  const hash = location.hash.slice(1); // remove #
+  const hash = location.hash.slice(1);
   if (hash.startsWith('/profile/')) {
     const handle = hash.replace('/profile/', '').toLowerCase();
     const { data } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
@@ -944,14 +1186,21 @@ function openSettings() {
   $('themeBtn').textContent = isLight ? 'Switch to Dark' : 'Switch to Light';
 }
 function closeSettings() { $('settingsModal').classList.add('hide'); }
+
 function openEdit() {
-  $('eName').value = me.display_name;
+  $('eName').value = me.display_name || '';
   $('eBio').value = me.bio || '';
-  $('eColor').value = me.color;
+  $('eColor').value = me.color || '#1d9bf0';
+  $('eNameCount').textContent = (me.display_name || '').length;
+  $('eBioCount').textContent = (me.bio || '').length;
+  const preview = $('eAvatarPreview');
+  avatar(me, preview, true);
   $('editD').showModal();
 }
 
-// Composer
+$('eName').addEventListener('input', () => { $('eNameCount').textContent = $('eName').value.length; });
+$('eBio').addEventListener('input', () => { $('eBioCount').textContent = $('eBio').value.length; });
+
 $('txt').oninput = () => {
   $('cnt').textContent = $('txt').value.length + '/500';
   $('send').disabled = !$('txt').value.trim();
@@ -1012,7 +1261,10 @@ async function upl(file) {
 $('eSave').onclick = async () => {
   let av = me.avatar_url || '';
   const f = $('eFile').files[0];
-  if (f) { const u = await upl(f); if (u) av = u; }
+  if (f) {
+    const u = await upl(f);
+    if (u) av = u;
+  }
   await sb.from('profiles').update({
     display_name: $('eName').value.trim() || me.display_name,
     bio: $('eBio').value,
@@ -1023,25 +1275,79 @@ $('eSave').onclick = async () => {
   boot(me.id);
 };
 
+// ===== ADMIN with Ban controls =====
 async function openAdmin() {
   const { data } = await sb.from('profiles').select('*').order('created_at');
   const box = $('admList'); box.textContent = '';
+
   (data||[]).forEach(u => {
     const row = el('div');
-    row.style.cssText = 'margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)';
-    row.innerHTML = `<div style="font-weight:700">${u.display_name} @${u.handle}</div>`;
-    const nm = el('input'); nm.value = u.display_name;
+    row.style.cssText = 'margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)';
+
+    row.innerHTML = `<div style="font-weight:700;margin-bottom:8px">${u.display_name} @${u.handle}</div>`;
+
+    // Normal fields
+    const nm = el('input'); nm.value = u.display_name; nm.placeholder = 'Display name';
     const bd = el('input'); bd.value = u.badge || ''; bd.placeholder = 'Badge';
-    const lab = el('label'); lab.style.cssText = 'display:flex;gap:8px;margin:8px 0';
+    const lab = el('label'); lab.style.cssText = 'display:flex;gap:8px;margin:8px 0;align-items:center';
     const cb = el('input'); cb.type = 'checkbox'; cb.checked = u.verified;
     lab.append(cb, document.createTextNode(' Verified'));
+
+    // Ban controls
+    const banBox = el('div', 'ban-controls');
+    banBox.innerHTML = `<div style="font-weight:600;margin-bottom:8px;color:${u.is_banned ? '#f4212e' : 'inherit'}">${u.is_banned ? '🚫 Currently Banned' : 'Ban controls'}</div>`;
+
+    const banCheck = el('label');
+    const banCb = el('input'); banCb.type = 'checkbox'; banCb.checked = u.is_banned;
+    banCheck.append(banCb, document.createTextNode(' Banned'));
+    banCheck.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
+
+    const reason = el('textarea'); reason.placeholder = 'Ban reason'; reason.value = u.ban_reason || ''; reason.rows = 2;
+
+    const durationLabel = el('label'); durationLabel.textContent = 'Duration';
+    const duration = el('select');
+    duration.innerHTML = `
+      <option value="permanent">Permanent</option>
+      <option value="1h">1 hour</option>
+      <option value="24h">24 hours</option>
+      <option value="7d">7 days</option>
+      <option value="30d">30 days</option>
+    `;
+    if (u.banned_until) duration.value = '24h'; // rough default
+
+    banBox.append(banCheck, reason, durationLabel, duration);
+
     const go = el('button','btn-post','Save');
+    go.style.marginTop = '12px';
     go.onclick = async () => {
-      const { error } = await sb.rpc('admin_set',{target:u.id,v:cb.checked,b:bd.value.trim(),n:nm.value.trim()});
+      let banned_until = null;
+      if (banCb.checked && duration.value !== 'permanent') {
+        const now = new Date();
+        if (duration.value === '1h') now.setHours(now.getHours() + 1);
+        if (duration.value === '24h') now.setDate(now.getDate() + 1);
+        if (duration.value === '7d') now.setDate(now.getDate() + 7);
+        if (duration.value === '30d') now.setDate(now.getDate() + 30);
+        banned_until = now.toISOString();
+      }
+
+      // Update profile
+      const { error } = await sb.from('profiles').update({
+        display_name: nm.value.trim() || u.display_name,
+        badge: bd.value.trim() || null,
+        verified: cb.checked,
+        is_banned: banCb.checked,
+        ban_reason: reason.value.trim(),
+        banned_until: banCb.checked ? banned_until : null
+      }).eq('id', u.id);
+
+      // Also call the old admin_set for compatibility
+      await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
+
       go.textContent = error ? 'Failed' : 'Saved';
-      if (!error) load();
+      if (!error) setTimeout(() => openAdmin(), 600);
     };
-    row.append(nm, bd, lab, go);
+
+    row.append(nm, bd, lab, banBox, go);
     box.appendChild(row);
   });
   admD.showModal();
