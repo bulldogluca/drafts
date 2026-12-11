@@ -776,8 +776,32 @@
     margin-bottom: 16px;
     border-bottom: 1px solid var(--border);
   }
+  .admin-select {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .admin-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  .admin-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+  }
   .admin-member {
-    margin-bottom: 18px;
     padding: 16px;
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid var(--border);
@@ -1432,7 +1456,6 @@ function openEdit() {
   $('editD').showModal();
 }
 
-// Live preview for avatar & banner files inside Edit Profile
 $('eFile').addEventListener('change', e => {
   const f = e.target.files[0];
   if (f) {
@@ -1515,28 +1538,46 @@ $('eSave').onclick = async () => {
     const u = await upl(f);
     if (u) av = u;
   }
-  const updates = {
+  await sb.from('profiles').update({
     display_name: $('eName').value.trim() || me.display_name,
     bio: $('eBio').value,
     color: $('eColor').value,
     avatar_url: av
-  };
-  const bf = $('eBanner').files[0];
-  if (bf) {
-    const bu = await upl(bf);
-    if (bu) updates.banner_url = bu;
-  }
-  await sb.from('profiles').update(updates).eq('id', me.id);
+  }).eq('id', me.id);
   saveBtn.disabled = false;
   saveBtn.textContent = 'Save';
   editD.close();
   boot(me.id);
 };
 
-async function openAdmin() {
+async function openAdmin(selectedId = '') {
   const { data } = await sb.from('profiles').select('*').order('created_at');
-  const box = $('admList'); box.textContent = '';
-  (data||[]).forEach(u => {
+  const users = data || [];
+  const box = $('admList');
+  box.textContent = '';
+
+  const select = el('select', 'admin-select');
+  const placeholder = el('option', null, 'Select a user...');
+  placeholder.value = '';
+  select.appendChild(placeholder);
+
+  users.forEach(u => {
+    const opt = el('option', null, `${u.display_name} (@${u.handle})${u.is_banned ? ' · 🚫 Banned' : ''}`);
+    opt.value = u.id;
+    if (u.id === selectedId) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  const editorWrap = el('div');
+
+  function renderUserForm(uid) {
+    editorWrap.textContent = '';
+    const u = users.find(x => x.id === uid);
+    if (!u) {
+      editorWrap.appendChild(el('div', 'admin-empty', 'Choose a member from the dropdown above to edit their profile, badge, or ban status.'));
+      return;
+    }
+
     const row = el('div', 'admin-member');
     row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${u.display_name} <span style="color:var(--muted);font-weight:500">@${u.handle}</span></div>`;
 
@@ -1572,9 +1613,11 @@ async function openAdmin() {
 
     banBox.append(banTitle, banCheck, reason, durLabel, duration);
 
-    const go = el('button','btn-post','Save changes');
+    const go = el('button', 'btn-post', 'Save changes');
     go.style.marginTop = '12px';
     go.onclick = async () => {
+      go.disabled = true;
+      go.textContent = 'Saving...';
       let banned_until = null;
       if (banCb.checked && duration.value !== 'permanent') {
         const now = new Date();
@@ -1593,13 +1636,19 @@ async function openAdmin() {
         banned_until: banCb.checked ? banned_until : null
       }).eq('id', u.id);
       await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
+      go.disabled = false;
       go.textContent = error ? 'Failed' : 'Saved ✓';
-      if (!error) setTimeout(() => openAdmin(), 600);
+      if (!error) setTimeout(() => openAdmin(u.id), 600);
     };
+
     row.append(nm, bd, lab, banBox, go);
-    box.appendChild(row);
-  });
-  admD.showModal();
+    editorWrap.appendChild(row);
+  }
+
+  select.onchange = () => renderUserForm(select.value);
+  box.append(select, editorWrap);
+  renderUserForm(selectedId);
+  if (!admD.open) admD.showModal();
 }
 
 document.addEventListener('keydown', e => {
