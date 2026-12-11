@@ -22,6 +22,7 @@
     --gold: #fbbf24;
     --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
     --pink: #f43f5e;
+    --green: #00ba7c;
     --danger: #ef4444;
     --hover: rgba(255, 255, 255, 0.06);
     --glow: 0 8px 28px rgba(var(--accent-rgb), 0.25);
@@ -30,10 +31,9 @@
     --auth-top: #0f1c36;
   }
 
-  /* Pure black X-style dark theme */
   [data-theme="dark"] {
     --bg: #000000;
-    --bg-elevated: rgba(0, 0, 0, 0.82);
+    --bg-elevated: rgba(0, 0, 0, 0.85);
     --main-bg: #000000;
     --card: #000000;
     --input-bg: #16181c;
@@ -50,7 +50,6 @@
     --auth-top: #091322;
   }
 
-  /* Accent color themes (keep pure black / dark base, re-theme accent & highlights) */
   [data-accent="orange"] {
     --accent: #f97316;
     --accent-rgb: 249, 115, 22;
@@ -124,7 +123,6 @@
   }
   button { cursor: pointer; transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-  /* Icon utility */
   .ico {
     width: 18px;
     height: 18px;
@@ -132,10 +130,8 @@
     vertical-align: middle;
     flex-shrink: 0;
   }
-  .ico-sm { width: 15px; height: 15px; }
-  .ico-lg { width: 22px; height: 22px; }
+  .ico-sm { width: 16px; height: 16px; }
 
-  /* Custom Brand Logo Slot */
   .brand-logo {
     width: 100%;
     height: 100%;
@@ -157,7 +153,6 @@
     padding: 8px;
   }
 
-  /* Smooth scrollbar */
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(139, 146, 154, 0.3); border-radius: 999px; }
@@ -219,7 +214,7 @@
   .ban-until-date { font-size: 17px; font-weight: 700; }
   .ban-footer { color: var(--muted); font-size: 13px; }
 
-  /* ===== INLINE PROFILE SUSPENDED NOTICE (BELOW RED LINE) ===== */
+  /* ===== INLINE PROFILE SUSPENDED NOTICE ===== */
   .profile-suspended-box {
     padding: 44px 28px;
     text-align: left;
@@ -352,7 +347,7 @@
     height: 56px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -376,11 +371,12 @@
   }
   .tabs button {
     flex: 1;
-    padding: 14px;
+    padding: 14px 10px;
     font-weight: 600;
     font-size: 14px;
     color: var(--muted);
     position: relative;
+    white-space: nowrap;
   }
   .tabs button:hover { background: var(--hover); color: var(--text); }
   .tabs button.active { color: var(--text); font-weight: 700; }
@@ -390,7 +386,7 @@
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 56px;
+    width: 52px;
     height: 3px;
     background: var(--accent-grad);
     border-radius: 999px;
@@ -481,7 +477,7 @@
     background-position: center;
     border-bottom: 1px solid var(--border);
   }
-  .profile-header { padding: 12px 18px 18px; }
+  .profile-header { padding: 12px 18px 14px; }
   .profile-avatar-wrap {
     margin-top: -62px;
     margin-bottom: 12px;
@@ -598,7 +594,16 @@
     font-size: 13px;
   }
 
-  /* ===== POSTS, THREADS & DETAIL VIEW ===== */
+  /* ===== POSTS & DETAIL VIEW (NO CONNECTING LINES) ===== */
+  .repost-banner {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px 0 46px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
   .post {
     display: flex;
     gap: 12px;
@@ -606,62 +611,158 @@
     border-bottom: 1px solid var(--border);
     transition: background 0.15s ease;
     cursor: pointer;
+    position: relative;
   }
   .post:hover { background: var(--hover); }
   .post.reply {
-    padding-left: 44px;
-    position: relative;
-  }
-  .post.reply::before {
-    content: '';
-    position: absolute;
-    left: 28px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--border);
-  }
-  .post.thread-parent {
-    border-bottom: none;
-    padding-bottom: 8px;
-    position: relative;
-  }
-  .post.thread-parent::after {
-    content: '';
-    position: absolute;
-    left: 38px;
-    top: 60px;
-    bottom: -4px;
-    width: 2px;
-    background: var(--border-strong);
+    padding-left: 18px;
   }
   .post.detail-focus {
     cursor: default;
     padding: 16px 18px;
   }
   .post.detail-focus .content {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.5;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .detail-meta-line {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
     color: var(--muted);
     font-size: 14px;
   }
   .detail-stats-bar {
     display: flex;
+    align-items: center;
     gap: 20px;
     padding: 12px 0;
-    margin-top: 10px;
-    border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     font-size: 14px;
     color: var(--muted);
   }
   .detail-stats-bar strong { color: var(--text); }
+  .detail-actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-actions-bar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .detail-actions-bar button:hover {
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--accent);
+  }
+  .detail-actions-bar button.liked { color: var(--pink); }
+  .detail-actions-bar button.reposted { color: var(--green); }
+  .detail-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .detail-subbar .quotes-link {
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .detail-subbar .quotes-link:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  /* Embedded Quote Card (matching screenshot 3) */
+  .quote-card {
+    margin-top: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 12px 14px;
+    background: var(--card);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .quote-card:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+  }
+  .quote-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .quote-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .quote-body {
+    margin-top: 6px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .quote-deleted {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Repost / Quote Dropdown Menu */
+  .repost-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .repost-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    margin-bottom: 6px;
+    min-width: 164px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    padding: 6px;
+    z-index: 40;
+    animation: scaleIn 0.14s ease;
+  }
+  .repost-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .repost-menu button:hover {
+    background: var(--hover);
+  }
 
   .quick-reply-bar {
     display: flex;
@@ -679,15 +780,19 @@
   }
   .quick-reply-bar input::placeholder { color: var(--muted); }
   .quick-reply-btn {
-    background: var(--text);
-    color: var(--bg);
+    background: #787a7c;
+    color: #000000;
     font-weight: 700;
     font-size: 14px;
-    padding: 8px 16px;
+    padding: 8px 18px;
     border-radius: 999px;
   }
+  .quick-reply-btn.ready {
+    background: var(--text);
+    color: var(--bg);
+  }
   .quick-reply-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
@@ -734,40 +839,27 @@
   .check-blue { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.45)); }
   .check-gold { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.45)); }
 
-  .aff-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 1px 7px 1px 3px;
-    border-radius: 7px;
-    background: var(--hover);
-    border: 1px solid var(--border-strong);
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    line-height: 1.3;
-    transition: all 0.15s ease;
-  }
-  .aff-pill:hover {
-    background: rgba(var(--accent-rgb), 0.12);
-    border-color: rgba(var(--accent-rgb), 0.35);
-    color: var(--text);
-  }
-  .aff-mark {
-    width: 15px;
-    height: 15px;
-    border-radius: 4px;
+  /* Affiliate badge: ONLY profile picture */
+  .aff-avatar-only {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
     background: var(--input-bg);
     border: 1px solid var(--border-strong);
     color: var(--text);
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 800;
-    display: grid;
+    display: inline-grid;
     place-items: center;
     background-size: cover;
     background-position: center;
     flex-shrink: 0;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .aff-avatar-only:hover {
+    border-color: var(--accent);
+    transform: scale(1.06);
   }
 
   .content { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -784,7 +876,7 @@
   }
   .actions {
     display: flex;
-    gap: 6px;
+    gap: 10px;
     margin-top: 10px;
     margin-left: -8px;
     color: var(--muted);
@@ -793,13 +885,15 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 11px;
+    padding: 6px 10px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 500;
     color: var(--muted);
   }
   .actions button:hover { background: rgba(var(--accent-rgb), 0.12); color: var(--accent); }
+  .actions button.reposted { color: var(--green); }
+  .actions button.reposted:hover { background: rgba(0, 186, 124, 0.12); color: var(--green); }
   .actions button.liked { color: var(--pink); }
   .actions button.liked:hover { background: rgba(244, 63, 94, 0.12); color: var(--pink); }
   .actions button.del-btn:hover { background: rgba(239, 68, 68, 0.12); color: #f87171; }
@@ -892,7 +986,7 @@
   .empty { padding: 56px 20px; text-align: center; color: var(--muted); font-size: 15px; }
   .hide { display: none !important; }
 
-  /* ===== MODALS & DIALOGS (STRICTLY CENTERED) ===== */
+  /* ===== MODALS & DIALOGS ===== */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -971,14 +1065,12 @@
     height: 24px;
     border-radius: 50%;
     border: 2px solid transparent;
-    position: relative;
   }
   .swatch-btn.active {
     border-color: var(--text);
     transform: scale(1.12);
   }
 
-  /* Native <dialog> centering & styling */
   dialog {
     position: fixed;
     inset: 0;
@@ -1321,6 +1413,7 @@
         <div id="composerAv" class="avatar"></div>
         <div style="flex:1">
           <div class="reply-ctx hide" id="ctx"></div>
+          <div id="inlineQuotePreview"></div>
           <textarea id="txt" placeholder="What's happening?" maxlength="500"></textarea>
           <div class="composer-actions">
             <div class="composer-icons">
@@ -1389,7 +1482,8 @@
         <div id="modalAv" class="avatar"></div>
         <div style="flex:1">
           <div class="reply-ctx hide" id="modalCtx"></div>
-          <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:17px;min-height:110px;background:transparent;resize:none"></textarea>
+          <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:17px;min-height:90px;background:transparent;resize:none"></textarea>
+          <div id="modalQuotePreview"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
             <label style="color:var(--accent);cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -1508,12 +1602,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// ============================================================
-// CUSTOM DRAFTS LOGO:
-// Replace the SVG below with your own image or SVG!
-// Example with an image file:
-// const DRAFTS_LOGO = `<img src="logo.png" alt="Drafts" class="brand-logo">`;
-// ============================================================
 const DRAFTS_LOGO = `
   <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">
     <path d="M12 20h9"/>
@@ -1528,17 +1616,38 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
 
-let me=null, posts=[], likes=[], follows=[], profilesById={}, profilesByHandle={}, view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
+let me=null, posts=[], likes=[], follows=[], profilesById={}, profilesByHandle={};
+let view={t:'all'}, profileTab='posts', detailSubView='replies';
+let replyTo=null, quoteTarget=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='', openMenuPostId=null;
+
+// Fallback store in case DB table doesn't yet have repost_of_id / quote_of_id columns
+const LOCAL_META_KEY = 'drafts_post_meta_v1';
+function getLocalMeta() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_META_KEY) || '{}'); } catch { return {}; }
+}
+function setLocalMeta(postId, meta) {
+  const m = getLocalMeta();
+  m[postId] = { ...(m[postId] || {}), ...meta };
+  localStorage.setItem(LOCAL_META_KEY, JSON.stringify(m));
+}
+function getRepostOfId(p) {
+  return p.repost_of_id || getLocalMeta()[p.id]?.repost_of_id || null;
+}
+function getQuoteOfId(p) {
+  return p.quote_of_id || getLocalMeta()[p.id]?.quote_of_id || null;
+}
 
 const BADGE_PATH = "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z";
 
 const ICONS = {
   checkBlue: `<span class="check check-blue" title="Verified"><svg viewBox="0 0 24 24"><path fill="#38bdf8" d="${BADGE_PATH}"/></svg></span>`,
   checkGold: `<span class="check check-gold" title="Verified Organization"><svg viewBox="0 0 24 24"><path fill="#fbbf24" d="${BADGE_PATH}"/></svg></span>`,
-  heart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-  heartFill: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-  reply: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
-  trash: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  heart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  heartFill: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  reply: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  repost: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  quote: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+  trash: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
   calendar: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   arrowLeft: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`
 };
@@ -1601,22 +1710,20 @@ function verifyBadgeEl(p) {
   return null;
 }
 
+// Affiliate badge: ONLY show profile picture (no name)
 function affiliatedEl(p) {
   const raw = (p?.affiliated_handle || '').replace(/^@+/, '').trim().toLowerCase();
   if (!raw) return null;
   const target = profilesByHandle[raw];
-  const label = target?.display_name || raw;
-  const pill = el('span', 'aff-pill');
-  pill.title = `Affiliated with @${raw}`;
-  const mark = el('span', 'aff-mark');
+  const mark = el('span', 'aff-avatar-only');
+  mark.title = `Affiliated with @${raw}`;
   if (target?.avatar_url) {
     mark.style.backgroundImage = `url("${target.avatar_url}")`;
   } else {
-    mark.textContent = label[0].toUpperCase();
+    mark.textContent = (target?.display_name || raw)[0].toUpperCase();
   }
-  pill.append(mark, document.createTextNode(label));
-  pill.onclick = e => { e.stopPropagation(); openProfile(raw); };
-  return pill;
+  mark.onclick = e => { e.stopPropagation(); openProfile(raw); };
+  return mark;
 }
 
 function avatar(p, node, big=false) {
@@ -1746,7 +1853,7 @@ async function load() {
     sb.from('posts')
       .select('*, profiles!posts_user_id_fkey(*)')
       .order('created_at',{ascending:false})
-      .limit(300),
+      .limit(400),
     sb.from('likes').select('*'),
     sb.from('follows').select('*'),
     sb.from('profiles').select('*')
@@ -1769,7 +1876,7 @@ async function load() {
 }
 
 function rich(box, text, linkClass = 'tag') {
-  text.split(/(#\w+|@\w+)/g).forEach(s=>{
+  (text || '').split(/(#\w+|@\w+)/g).forEach(s=>{
     if (/^[#@]\w+$/.test(s)) {
       const a=el('span', linkClass, s);
       a.onclick=e=>{ e.stopPropagation(); s[0]==='#' ? (view={t:'tag',v:s},render()) : openProfile(s.slice(1).toLowerCase()); };
@@ -1779,89 +1886,304 @@ function rich(box, text, linkClass = 'tag') {
 }
 
 function startReplyTo(targetPost) {
+  quoteTarget = null;
   replyTo = targetPost;
+  updateQuotePreviews();
   const label = 'Replying to @' + (targetPost.profiles?.handle || 'user') + ' · tap to cancel';
   $('ctx').textContent = label;
   $('ctx').classList.remove('hide');
 
   const inlineHidden = $('inlineComposer').classList.contains('hide');
   if (inlineHidden) {
-    openCompose(targetPost);
+    openCompose({ replyTarget: targetPost });
   } else {
     $('txt').focus();
     $('txt').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
+function startQuotePost(targetPost) {
+  replyTo = null;
+  $('ctx').classList.add('hide');
+  quoteTarget = targetPost;
+  updateQuotePreviews();
+  openCompose({ quote: targetPost });
+}
+
+async function toggleRepost(targetPost) {
+  const existing = posts.find(
+    p => p.user_id === me.id && getRepostOfId(p) === targetPost.id
+  );
+  if (existing) {
+    await sb.from('posts').delete().eq('id', existing.id);
+    const m = getLocalMeta();
+    delete m[existing.id];
+    localStorage.setItem(LOCAL_META_KEY, JSON.stringify(m));
+    load();
+    return;
+  }
+
+  const payload = {
+    user_id: me.id,
+    body: targetPost.body || '',
+    parent_id: null,
+    image_url: targetPost.image_url || null,
+    repost_of_id: targetPost.id
+  };
+
+  let res = await sb.from('posts').insert(payload).select().maybeSingle();
+  if (res.error) {
+    // Fallback if repost_of_id column does not exist in DB
+    res = await sb.from('posts').insert({
+      user_id: me.id,
+      body: targetPost.body || '',
+      parent_id: null,
+      image_url: targetPost.image_url || null
+    }).select().maybeSingle();
+    if (!res.error && res.data?.id) {
+      setLocalMeta(res.data.id, { repost_of_id: targetPost.id });
+    }
+  }
+  if (res.error) {
+    alert(res.error.message);
+    return;
+  }
+  load();
+}
+
+function buildQuoteCard(qPost) {
+  const card = el('div', 'quote-card');
+  if (!qPost) {
+    card.appendChild(el('div', 'quote-deleted', 'Original post unavailable'));
+    return card;
+  }
+  card.onclick = e => {
+    e.stopPropagation();
+    openPostDetail(qPost.id);
+  };
+  const qAuthor = qPost.profiles || profilesById[qPost.user_id] || { display_name: 'Unknown', handle: 'unknown' };
+  const qHdr = el('div', 'quote-header');
+  const qAv = el('span', 'quote-avatar');
+  if (qAuthor.avatar_url) {
+    qAv.style.backgroundImage = `url("${qAuthor.avatar_url}")`;
+  } else {
+    qAv.style.background = (qAuthor.color || '#38bdf8') + '33';
+    qAv.textContent = (qAuthor.display_name || '?')[0].toUpperCase();
+  }
+  qHdr.appendChild(qAv);
+  qHdr.appendChild(el('strong', null, qAuthor.display_name));
+  const vb = verifyBadgeEl(qAuthor);
+  if (vb) qHdr.appendChild(vb);
+  const aff = affiliatedEl(qAuthor);
+  if (aff) qHdr.appendChild(aff);
+  qHdr.appendChild(el('span', 'handle', '@' + qAuthor.handle + ' · ' + ago(qPost.created_at)));
+  card.appendChild(qHdr);
+
+  if (qPost.body) {
+    const qBody = el('div', 'quote-body');
+    rich(qBody, qPost.body);
+    card.appendChild(qBody);
+  }
+  if (qPost.image_url) {
+    const qImg = el('img', 'post-img');
+    qImg.src = qPost.image_url;
+    qImg.style.maxHeight = '220px';
+    qImg.onclick = e => { e.stopPropagation(); window.open(qPost.image_url, '_blank'); };
+    card.appendChild(qImg);
+  }
+  return card;
+}
+
+function updateQuotePreviews() {
+  const inlineBox = $('inlineQuotePreview');
+  const modalBox = $('modalQuotePreview');
+  inlineBox.innerHTML = '';
+  modalBox.innerHTML = '';
+  if (quoteTarget) {
+    inlineBox.appendChild(buildQuoteCard(quoteTarget));
+    modalBox.appendChild(buildQuoteCard(quoteTarget));
+  }
+}
+
 function postEl(p, opts = {}) {
-  const { isReply = false, isParent = false, isFocused = false } = opts;
-  const author = p.profiles || profilesById[p.user_id] || { display_name: 'Unknown', handle: 'unknown' };
+  const { isReply = false, isFocused = false } = opts;
+
+  const repostOfId = getRepostOfId(p);
+  const repostedSource = repostOfId ? posts.find(x => x.id === repostOfId) : null;
+  const reposterProfile = p.profiles || profilesById[p.user_id] || { display_name: 'Unknown', handle: 'unknown' };
+
+  const displayedPost = repostedSource || p;
+  const author = displayedPost.profiles || profilesById[displayedPost.user_id] || { display_name: 'Unknown', handle: 'unknown' };
+
+  const wrapper = el('div');
+
+  if (repostedSource && !isFocused) {
+    const rb = el('div', 'repost-banner');
+    rb.innerHTML = `${ICONS.repost}<span>${reposterProfile.display_name} reposted</span>`;
+    wrapper.appendChild(rb);
+  }
+
   const cls = [
     'post',
     isReply ? 'reply' : '',
-    isParent ? 'thread-parent' : '',
     isFocused ? 'detail-focus' : ''
   ].filter(Boolean).join(' ');
 
   const card = el('div', cls);
   if (!isFocused) {
-    card.onclick = () => openPostDetail(p.id);
+    card.onclick = () => openPostDetail(displayedPost.id);
   }
 
   card.appendChild(avatar(author));
   const body = el('div', 'post-body');
   const header = nameLine(author);
-  header.appendChild(el('span', 'time', ' · ' + ago(p.created_at)));
+  header.appendChild(el('span', 'time', ' · ' + ago(displayedPost.created_at)));
   body.appendChild(header);
 
-  const content = el('div', 'content');
-  rich(content, p.body);
-  body.appendChild(content);
+  const qId = getQuoteOfId(displayedPost);
+  const qOriginal = qId ? posts.find(x => x.id === qId) : null;
 
-  if (p.image_url) {
+  if (displayedPost.body) {
+    const content = el('div', 'content');
+    rich(content, displayedPost.body);
+    body.appendChild(content);
+  }
+
+  if (displayedPost.image_url) {
     const img = el('img', 'post-img');
-    img.src = p.image_url;
+    img.src = displayedPost.image_url;
     img.loading = 'lazy';
-    img.onclick = e => { e.stopPropagation(); window.open(p.image_url, '_blank'); };
+    img.onclick = e => { e.stopPropagation(); window.open(displayedPost.image_url, '_blank'); };
     body.appendChild(img);
   }
 
-  const mine = likes.filter(x => x.post_id === p.id);
-  const liked = mine.some(x => x.user_id === me.id);
-  const replyCount = posts.filter(x => x.parent_id === p.id).length;
+  if (qId) {
+    body.appendChild(buildQuoteCard(qOriginal));
+  }
+
+  const mineLikes = likes.filter(x => x.post_id === displayedPost.id);
+  const liked = mineLikes.some(x => x.user_id === me.id);
+  const replyCount = posts.filter(x => x.parent_id === displayedPost.id).length;
+  const repostEntries = posts.filter(x => getRepostOfId(x) === displayedPost.id);
+  const quoteEntries = posts.filter(x => getQuoteOfId(x) === displayedPost.id);
+  const totalRepostsAndQuotes = repostEntries.length + quoteEntries.length;
+  const hasReposted = repostEntries.some(x => x.user_id === me.id);
 
   if (isFocused) {
-    body.appendChild(el('div', 'detail-meta-line', formatFullTime(p.created_at)));
+    body.appendChild(el('div', 'detail-meta-line', formatFullTime(displayedPost.created_at)));
+
     const statsBar = el('div', 'detail-stats-bar');
     statsBar.innerHTML = `
       <span><strong>${replyCount}</strong> Replies</span>
-      <span><strong>${mine.length}</strong> Likes</span>
+      <span><strong>${totalRepostsAndQuotes}</strong> Reposts</span>
+      <span><strong>${mineLikes.length}</strong> Likes</span>
     `;
     body.appendChild(statsBar);
+
+    const actionsBar = el('div', 'detail-actions-bar');
+
+    const dReply = el('button');
+    dReply.innerHTML = `${ICONS.reply}<span>${replyCount}</span>`;
+    dReply.onclick = e => { e.stopPropagation(); startReplyTo({ ...displayedPost, profiles: author }); };
+
+    const dRepostWrap = el('div', 'repost-wrap');
+    const dRepost = el('button', hasReposted ? 'reposted' : '');
+    dRepost.innerHTML = `${ICONS.repost}<span>${totalRepostsAndQuotes}</span>`;
+    dRepost.onclick = e => {
+      e.stopPropagation();
+      openMenuPostId = openMenuPostId === displayedPost.id ? null : displayedPost.id;
+      render();
+    };
+    dRepostWrap.appendChild(dRepost);
+    if (openMenuPostId === displayedPost.id) {
+      dRepostWrap.appendChild(buildRepostMenu(displayedPost, hasReposted));
+    }
+
+    const dLike = el('button', liked ? 'liked' : '');
+    dLike.innerHTML = `${liked ? ICONS.heartFill : ICONS.heart}<span>${mineLikes.length}</span>`;
+    dLike.onclick = async e => {
+      e.stopPropagation();
+      if (liked) await sb.from('likes').delete().match({ user_id: me.id, post_id: displayedPost.id });
+      else await sb.from('likes').insert({ user_id: me.id, post_id: displayedPost.id });
+      load();
+    };
+
+    actionsBar.append(dReply, dRepostWrap, dLike);
+
+    if (p.user_id === me.id || displayedPost.user_id === me.id || me.is_admin) {
+      const dDel = el('button', 'del-btn');
+      dDel.innerHTML = ICONS.trash;
+      dDel.title = 'Delete post';
+      dDel.onclick = async e => {
+        e.stopPropagation();
+        if (confirm('Delete post?')) {
+          await sb.from('posts').delete().eq('id', p.id);
+          goHome();
+        }
+      };
+      actionsBar.appendChild(dDel);
+    }
+
+    body.appendChild(actionsBar);
+    card.appendChild(body);
+    wrapper.appendChild(card);
+
+    // Sub-bar matching screenshot 1 & 2 ("Relevant v" and "View quotes >")
+    const subBar = el('div', 'detail-subbar');
+    const filterBtn = el('button', null, detailSubView === 'quotes' ? 'Quotes' : 'Relevant ▾');
+    filterBtn.onclick = () => {
+      detailSubView = detailSubView === 'quotes' ? 'replies' : 'quotes';
+      render();
+    };
+    const quotesLink = el('span', 'quotes-link', detailSubView === 'quotes' ? 'Back to replies ‹' : 'View quotes ›');
+    quotesLink.onclick = () => {
+      detailSubView = detailSubView === 'quotes' ? 'replies' : 'quotes';
+      render();
+    };
+    subBar.append(filterBtn, quotesLink);
+    wrapper.appendChild(subBar);
+
+    return wrapper;
   }
 
   const acts = el('div', 'actions');
 
+  const rb = el('button');
+  rb.innerHTML = `${ICONS.reply}<span>${replyCount}</span>`;
+  rb.title = 'Reply';
+  rb.onclick = e => {
+    e.stopPropagation();
+    startReplyTo({ ...displayedPost, profiles: author });
+  };
+  acts.appendChild(rb);
+
+  const repostWrap = el('div', 'repost-wrap');
+  const repBtn = el('button', hasReposted ? 'reposted' : '');
+  repBtn.innerHTML = `${ICONS.repost}<span>${totalRepostsAndQuotes}</span>`;
+  repBtn.title = 'Repost or Quote';
+  repBtn.onclick = e => {
+    e.stopPropagation();
+    openMenuPostId = openMenuPostId === displayedPost.id ? null : displayedPost.id;
+    render();
+  };
+  repostWrap.appendChild(repBtn);
+
+  if (openMenuPostId === displayedPost.id) {
+    repostWrap.appendChild(buildRepostMenu(displayedPost, hasReposted));
+  }
+  acts.appendChild(repostWrap);
+
   const likeBtn = el('button', liked ? 'liked' : '');
-  likeBtn.innerHTML = `${liked ? ICONS.heartFill : ICONS.heart}<span>${mine.length}</span>`;
+  likeBtn.innerHTML = `${liked ? ICONS.heartFill : ICONS.heart}<span>${mineLikes.length}</span>`;
   likeBtn.onclick = async e => {
     e.stopPropagation();
-    if (liked) await sb.from('likes').delete().match({ user_id: me.id, post_id: p.id });
-    else await sb.from('likes').insert({ user_id: me.id, post_id: p.id });
+    if (liked) await sb.from('likes').delete().match({ user_id: me.id, post_id: displayedPost.id });
+    else await sb.from('likes').insert({ user_id: me.id, post_id: displayedPost.id });
     load();
   };
   acts.appendChild(likeBtn);
 
-  const rb = el('button');
-  rb.innerHTML = `${ICONS.reply}<span>${isFocused ? '' : replyCount}</span>`;
-  rb.title = 'Reply';
-  rb.onclick = e => {
-    e.stopPropagation();
-    startReplyTo({ ...p, profiles: author });
-  };
-  acts.appendChild(rb);
-
-  if (p.user_id === me.id || me.is_admin) {
+  if (p.user_id === me.id || displayedPost.user_id === me.id || me.is_admin) {
     const db = el('button', 'del-btn');
     db.title = 'Delete post';
     db.innerHTML = ICONS.trash;
@@ -1869,8 +2191,10 @@ function postEl(p, opts = {}) {
       e.stopPropagation();
       if (confirm('Delete post?')) {
         await sb.from('posts').delete().eq('id', p.id);
-        if (view.t === 'post' && view.postId === p.id) goHome();
-        else load();
+        const m = getLocalMeta();
+        delete m[p.id];
+        localStorage.setItem(LOCAL_META_KEY, JSON.stringify(m));
+        load();
       }
     };
     acts.appendChild(db);
@@ -1878,8 +2202,39 @@ function postEl(p, opts = {}) {
 
   body.appendChild(acts);
   card.appendChild(body);
-  return card;
+  wrapper.appendChild(card);
+  return wrapper;
 }
+
+function buildRepostMenu(targetPost, hasReposted) {
+  const menu = el('div', 'repost-menu');
+  menu.onclick = e => e.stopPropagation();
+
+  const repItem = el('button');
+  repItem.innerHTML = `${ICONS.repost}<span>${hasReposted ? 'Undo repost' : 'Repost'}</span>`;
+  repItem.onclick = async () => {
+    openMenuPostId = null;
+    await toggleRepost(targetPost);
+  };
+
+  const quoteItem = el('button');
+  quoteItem.innerHTML = `${ICONS.quote}<span>Quote</span>`;
+  quoteItem.onclick = () => {
+    openMenuPostId = null;
+    render();
+    startQuotePost(targetPost);
+  };
+
+  menu.append(repItem, quoteItem);
+  return menu;
+}
+
+document.addEventListener('click', () => {
+  if (openMenuPostId !== null) {
+    openMenuPostId = null;
+    render();
+  }
+});
 
 function renderSuspendedFeedNotice() {
   const box = el('div', 'profile-suspended-box');
@@ -1973,31 +2328,29 @@ function renderPostDetail(feed, topbar) {
     <div>Post</div>
   `;
 
-  const target = posts.find(p => p.id === view.postId);
-  if (!target) {
+  const rawTarget = posts.find(p => p.id === view.postId);
+  if (!rawTarget) {
     feed.appendChild(el('div', 'empty', 'Post not found.'));
     return;
   }
 
-  // Ancestor chain from root down to parent
-  const ancestors = [];
-  let cur = target;
-  const visited = new Set([cur.id]);
-  while (cur.parent_id && !visited.has(cur.parent_id)) {
-    const parent = posts.find(p => p.id === cur.parent_id);
-    if (!parent) break;
-    visited.add(parent.id);
-    ancestors.unshift(parent);
-    cur = parent;
-  }
-
-  ancestors.forEach(anc => {
-    feed.appendChild(postEl(anc, { isParent: true }));
-  });
+  const repostOfId = getRepostOfId(rawTarget);
+  const target = (repostOfId && posts.find(x => x.id === repostOfId)) || rawTarget;
 
   feed.appendChild(postEl(target, { isFocused: true }));
 
-  // Inline X-style quick reply bar right under the post
+  if (detailSubView === 'quotes') {
+    const quotes = posts
+      .filter(p => getQuoteOfId(p) === target.id)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    if (!quotes.length) {
+      feed.appendChild(el('div', 'empty', 'No quote posts yet.'));
+    } else {
+      quotes.forEach(q => feed.appendChild(postEl(q)));
+    }
+    return;
+  }
+
   const quickBar = el('div', 'quick-reply-bar');
   const qAv = avatar(me);
   qAv.onclick = null;
@@ -2006,7 +2359,11 @@ function renderPostDetail(feed, topbar) {
   qInput.maxLength = 500;
   const qBtn = el('button', 'quick-reply-btn', 'Reply');
   qBtn.disabled = true;
-  qInput.oninput = () => { qBtn.disabled = !qInput.value.trim(); };
+  qInput.oninput = () => {
+    const hasText = !!qInput.value.trim();
+    qBtn.disabled = !hasText;
+    qBtn.classList.toggle('ready', hasText);
+  };
   qBtn.onclick = async () => {
     if (!qInput.value.trim()) return;
     qBtn.disabled = true;
@@ -2018,13 +2375,13 @@ function renderPostDetail(feed, topbar) {
     });
     if (error) { alert(error.message); qBtn.disabled = false; return; }
     qInput.value = '';
+    qBtn.classList.remove('ready');
     load();
   };
   qInput.onkeydown = e => { if (e.key === 'Enter' && !qBtn.disabled) qBtn.click(); };
   quickBar.append(qAv, qInput, qBtn);
   feed.appendChild(quickBar);
 
-  // Direct replies + nested replies under each reply
   const directReplies = posts
     .filter(p => p.parent_id === target.id)
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -2034,15 +2391,15 @@ function renderPostDetail(feed, topbar) {
     return;
   }
 
-  function appendReplyTree(replyPost, depth = 0) {
-    feed.appendChild(postEl(replyPost, { isReply: depth > 0 }));
+  function appendReplyTree(replyPost) {
+    feed.appendChild(postEl(replyPost, { isReply: true }));
     const children = posts
       .filter(p => p.parent_id === replyPost.id)
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    children.forEach(ch => appendReplyTree(ch, depth + 1));
+    children.forEach(ch => appendReplyTree(ch));
   }
 
-  directReplies.forEach(r => appendReplyTree(r, 0));
+  directReplies.forEach(r => appendReplyTree(r));
 }
 
 function render() {
@@ -2136,13 +2493,19 @@ function render() {
     stats.append(followingBtn, followersBtn);
     header.appendChild(stats);
     head.appendChild(header);
-    const tabPosts = el('button','active','Posts');
-    tabs.appendChild(tabPosts);
+
+    [['posts','Posts'],['replies','Replies'],['reposts','Reposts']].forEach(([key, label]) => {
+      const tb = el('button', profileTab === key ? 'active' : '', label);
+      tb.onclick = () => { profileTab = key; render(); };
+      tabs.appendChild(tb);
+    });
+
+    const userPostCount = posts.filter(p => p.user_id === u.id && !p.parent_id && !getRepostOfId(p)).length;
     topbar.innerHTML = `
       <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
       <div>
         <div>${u.display_name}</div>
-        <small>${uBanned ? 'Suspended' : posts.filter(p => p.user_id === u.id && !p.parent_id).length + ' posts'}</small>
+        <small>${uBanned ? 'Suspended' : userPostCount + ' posts'}</small>
       </div>
     `;
 
@@ -2151,6 +2514,34 @@ function render() {
       feed.appendChild(renderSuspendedFeedNotice());
       return;
     }
+
+    let list = [];
+    if (profileTab === 'posts') {
+      list = posts.filter(p => p.user_id === u.id && !p.parent_id && !getRepostOfId(p));
+    } else if (profileTab === 'replies') {
+      list = posts.filter(p => p.user_id === u.id && !!p.parent_id);
+    } else if (profileTab === 'reposts') {
+      list = posts.filter(p => p.user_id === u.id && !!getRepostOfId(p));
+    }
+
+    if (searchQuery) {
+      list = list.filter(p => (p.body || '').toLowerCase().includes(searchQuery));
+    }
+
+    if (!list.length) {
+      const emptyMsg = profileTab === 'replies'
+        ? 'No replies yet.'
+        : profileTab === 'reposts'
+          ? 'No reposts yet.'
+          : 'No posts yet.';
+      feed.appendChild(el('div', 'empty', emptyMsg));
+      return;
+    }
+
+    list.forEach(p => {
+      feed.appendChild(postEl(p, { isReply: profileTab === 'replies' }));
+    });
+    return;
   }
 
   if (view.t==='tag') {
@@ -2164,18 +2555,17 @@ function render() {
   const fol=new Set(follows.filter(x=>x.follower===me.id).map(x=>x.followee)); fol.add(me.id);
   let top=posts.filter(p=>!p.parent_id);
   if (view.t==='following') top=top.filter(p=>fol.has(p.user_id));
-  if (view.t==='tag') top=posts.filter(p=>p.body.toLowerCase().includes(view.v.toLowerCase()));
-  if (view.t==='user') top=posts.filter(p=>p.user_id===view.u.id && !p.parent_id);
+  if (view.t==='tag') top=posts.filter(p=>(p.body||'').toLowerCase().includes(view.v.toLowerCase()));
   if (searchQuery) {
     top = top.filter(p =>
-      p.body.toLowerCase().includes(searchQuery) ||
+      (p.body||'').toLowerCase().includes(searchQuery) ||
       p.profiles?.display_name?.toLowerCase().includes(searchQuery) ||
       p.profiles?.handle?.toLowerCase().includes(searchQuery)
     );
   }
 
   if (!top.length) {
-    feed.appendChild(el('div','empty', view.t==='user' ? 'No posts yet.' : 'No posts yet. Say something.'));
+    feed.appendChild(el('div','empty', 'No posts yet. Say something.'));
     return;
   }
 
@@ -2183,18 +2573,18 @@ function render() {
     const wrap = el('div');
     wrap.appendChild(postEl(p, { isReply: false }));
 
+    const targetId = getRepostOfId(p) || p.id;
     const postReplies = posts
-      .filter(x => x.parent_id === p.id)
+      .filter(x => x.parent_id === targetId)
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     if (postReplies.length) {
-      // On the Home feed, show only ONE reply; elsewhere show replies
       const visibleReplies = isHomeFeed ? postReplies.slice(0, 1) : postReplies;
       visibleReplies.forEach(x => wrap.appendChild(postEl(x, { isReply: true })));
 
       if (isHomeFeed && postReplies.length > 1) {
         const moreBtn = el('button', 'more-replies-btn', `View all ${postReplies.length} replies`);
-        moreBtn.onclick = e => { e.stopPropagation(); openPostDetail(p.id); };
+        moreBtn.onclick = e => { e.stopPropagation(); openPostDetail(targetId); };
         wrap.appendChild(moreBtn);
       }
     }
@@ -2217,11 +2607,13 @@ function goHome() {
 }
 function openMyProfile() { openProfile(me.handle); }
 function openProfile(handle) {
+  profileTab = 'posts';
   location.hash = '#/profile/' + handle;
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   if (handle === me.handle) $('navProfile').classList.add('active');
 }
 function openPostDetail(postId) {
+  detailSubView = 'replies';
   location.hash = '#/post/' + postId;
 }
 
@@ -2244,12 +2636,15 @@ async function handleRoute() {
 }
 window.addEventListener('hashchange', handleRoute);
 
-function openCompose(targetReply = null) {
-  if (targetReply) replyTo = targetReply;
+function openCompose(opts = {}) {
+  if (opts.replyTarget) replyTo = opts.replyTarget;
+  if (opts.quote) quoteTarget = opts.quote;
+  updateQuotePreviews();
+
   $('composeModal').classList.remove('hide');
   $('modalTxt').value = '';
   $('modalCnt').textContent = '0/500';
-  $('modalSend').disabled = true;
+  $('modalSend').disabled = !quoteTarget;
   modalPending = null;
   $('modalFileName').textContent = '';
 
@@ -2259,11 +2654,15 @@ function openCompose(targetReply = null) {
     $('modalTxt').placeholder = 'Post your reply';
   } else {
     $('modalCtx').classList.add('hide');
-    $('modalTxt').placeholder = "What's happening?";
+    $('modalTxt').placeholder = quoteTarget ? 'Add a comment...' : "What's happening?";
   }
   $('modalTxt').focus();
 }
-function closeCompose() { $('composeModal').classList.add('hide'); }
+
+function closeCompose() {
+  $('composeModal').classList.add('hide');
+}
+
 function openSettings() {
   applyThemeState();
   $('settingsModal').classList.remove('hide');
@@ -2305,13 +2704,17 @@ $('eBio').addEventListener('input', () => { $('eBioCount').textContent = $('eBio
 
 $('txt').oninput = () => {
   $('cnt').textContent = $('txt').value.length + '/500';
-  $('send').disabled = !$('txt').value.trim();
+  $('send').disabled = !$('txt').value.trim() && !quoteTarget;
 };
 $('modalTxt').oninput = () => {
   $('modalCnt').textContent = $('modalTxt').value.length + '/500';
-  $('modalSend').disabled = !$('modalTxt').value.trim();
+  $('modalSend').disabled = !$('modalTxt').value.trim() && !quoteTarget;
 };
-$('ctx').onclick = () => { replyTo = null; $('ctx').classList.add('hide'); };
+$('ctx').onclick = () => {
+  replyTo = null;
+  $('ctx').classList.add('hide');
+  $('send').disabled = !$('txt').value.trim() && !quoteTarget;
+};
 $('pFile').onchange = e => { pending = e.target.files[0]||null; $('pName').textContent = pending ? pending.name : ''; };
 $('modalFile').onchange = e => { modalPending = e.target.files[0]||null; $('modalFileName').textContent = modalPending ? modalPending.name : ''; };
 
@@ -2323,14 +2726,32 @@ async function doPost(body, file, isModal=false) {
     img = await upl(file);
     if (img === null) { btn.disabled = false; return; }
   }
-  const { error } = await sb.from('posts').insert({
+
+  const qId = quoteTarget ? quoteTarget.id : null;
+  const insertPayload = {
     user_id: me.id,
     body: body.trim(),
     parent_id: replyTo ? replyTo.id : null,
     image_url: img || null
-  });
-  if (error) {
-    alert(error.message);
+  };
+  if (qId) insertPayload.quote_of_id = qId;
+
+  let res = await sb.from('posts').insert(insertPayload).select().maybeSingle();
+  if (res.error && qId) {
+    // Fallback if quote_of_id column does not exist in DB
+    res = await sb.from('posts').insert({
+      user_id: me.id,
+      body: body.trim(),
+      parent_id: replyTo ? replyTo.id : null,
+      image_url: img || null
+    }).select().maybeSingle();
+    if (!res.error && res.data?.id) {
+      setLocalMeta(res.data.id, { quote_of_id: qId });
+    }
+  }
+
+  if (res.error) {
+    alert(res.error.message);
     btn.disabled = false;
   } else {
     if (isModal) closeCompose();
@@ -2342,6 +2763,8 @@ async function doPost(body, file, isModal=false) {
       $('pName').textContent = '';
     }
     replyTo = null;
+    quoteTarget = null;
+    updateQuotePreviews();
     $('ctx').classList.add('hide');
     $('modalCtx').classList.add('hide');
     $('modalTxt').placeholder = "What's happening?";
@@ -2507,6 +2930,7 @@ document.addEventListener('keydown', e => {
     closeCompose();
     closeSettings();
     closeFollowModal();
+    openMenuPostId = null;
   }
 });
 
