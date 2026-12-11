@@ -594,7 +594,7 @@
     font-size: 13px;
   }
 
-  /* ===== POSTS & DETAIL VIEW (NO CONNECTING LINES) ===== */
+  /* ===== POSTS & DETAIL VIEW ===== */
   .repost-banner {
     display: flex;
     align-items: center;
@@ -1717,7 +1717,6 @@ async function logoutUser() {
     try { await sb.auth.signOut(); } catch (_) {}
   }
 
-  // Clear any cached Supabase auth keys so session cannot linger
   Object.keys(localStorage).forEach(k => {
     if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
       localStorage.removeItem(k);
@@ -1752,7 +1751,6 @@ function verifyBadgeEl(p) {
   return null;
 }
 
-// Affiliate badge: ONLY show profile picture (no name)
 function affiliatedEl(p) {
   const raw = (p?.affiliated_handle || '').replace(/^@+/, '').trim().toLowerCase();
   if (!raw) return null;
@@ -2381,6 +2379,20 @@ function closeFollowModal() {
   $('followModal').classList.add('hide');
 }
 
+function getAncestorChain(postObj) {
+  const chain = [];
+  const seen = new Set([postObj.id]);
+  let currId = postObj.parent_id;
+  while (currId && !seen.has(currId)) {
+    seen.add(currId);
+    const parent = posts.find(x => x.id === currId);
+    if (!parent) break;
+    chain.unshift(parent);
+    currId = parent.parent_id;
+  }
+  return chain;
+}
+
 function renderPostDetail(feed, topbar) {
   topbar.innerHTML = `
     <button class="back" onclick="history.length > 1 ? history.back() : goHome()" title="Back">${ICONS.arrowLeft}</button>
@@ -2395,6 +2407,12 @@ function renderPostDetail(feed, topbar) {
 
   const repostOfId = getRepostOfId(rawTarget);
   const target = (repostOfId && posts.find(x => x.id === repostOfId)) || rawTarget;
+
+  // Render original / ancestor post(s) above the clicked reply
+  const ancestors = getAncestorChain(target);
+  ancestors.forEach(anc => {
+    feed.appendChild(postEl(anc, { isReply: !!anc.parent_id, showReplyContext: !!anc.parent_id }));
+  });
 
   feed.appendChild(postEl(target, { isFocused: true }));
 
