@@ -46,7 +46,7 @@ dialog::backdrop{background:#0009}
 </style>
 </head>
 <body>
-<div id="authV" class="auth hide card">
+<div id="authV" class="auth card">
   <h1>Rookery</h1><p class="sub" id="authSub">Sign in to join the flock.</p>
   <div id="signupOnly" class="hide">
     <input id="aHandle" placeholder="Handle (letters, numbers, _)" maxlength="20">
@@ -93,6 +93,9 @@ const SUPABASE_ANON_KEY = "sb_publishable_W0dEG2qWME1eUQq3ecTGYA_HruwYkEn";
 // =======================================================================
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
+const fail = m => { $('authV').classList.remove('hide'); $('appV').classList.add('hide'); $('aErr').textContent = 'Error: ' + m };
+window.addEventListener('error', e => fail(e.message));
+window.addEventListener('unhandledrejection', e => fail(e.reason && e.reason.message || e.reason));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
 let view = { t: 'all' }, follows = [], pending = null, me = null, posts = [], likes = [], replyTo = null, signup = false, timer = null;
 
@@ -129,8 +132,9 @@ sb.auth.onAuthStateChange((_e, s) => { if (s) boot(s.user.id); else { me = null;
 
 // ---------- app ----------
 async function boot(uid) {
-  const { data } = await sb.from('profiles').select('*').eq('id', uid).single();
-  if (!data) return; me = data; showAuth(false);
+  const { data, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
+  if (!data) { showAuth(true); $('aErr').textContent = 'Could not load your profile: ' + (error ? error.message : 'no profile row exists for this account. See the setup notes.'); return }
+  me = data; showAuth(false);
   avatar(me, $('mAv')); $('mName').replaceWith(Object.assign(nameLine(me), { id: 'mName' })); $('mHandle').textContent = me.bio || '';
   $('admBtn').classList.toggle('hide', !me.is_admin);
   await load();
