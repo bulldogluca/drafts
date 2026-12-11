@@ -5,11 +5,10 @@
 <title>Rookery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #000000;
-    --surface: #000000;
     --card: #16181c;
     --border: #2f3336;
     --text: #e7e9ea;
@@ -18,10 +17,8 @@
     --pink: #f91880;
     --hover: rgba(231,233,234,0.1);
   }
-
   [data-theme="light"] {
     --bg: #ffffff;
-    --surface: #ffffff;
     --card: #f7f9f9;
     --border: #eff3f4;
     --text: #0f1419;
@@ -38,10 +35,8 @@
     line-height: 1.4;
     min-height: 100vh;
   }
-
   button, input, textarea { font: inherit; color: inherit; border: none; outline: none; background: none; }
   button { cursor: pointer; }
-  a { color: var(--accent); text-decoration: none; }
 
   .layout {
     display: grid;
@@ -51,7 +46,7 @@
     min-height: 100vh;
   }
 
-  /* Left sidebar */
+  /* Sidebar */
   .sidebar {
     padding: 4px 12px 0 8px;
     position: sticky;
@@ -60,11 +55,7 @@
     display: flex;
     flex-direction: column;
   }
-  .logo {
-    font-size: 28px;
-    padding: 12px;
-    margin-bottom: 4px;
-  }
+  .logo { font-size: 28px; padding: 12px; }
   .nav button {
     display: flex;
     align-items: center;
@@ -74,12 +65,10 @@
     border-radius: 999px;
     font-size: 20px;
     font-weight: 500;
-    color: var(--text);
-    transition: background .15s;
   }
   .nav button:hover { background: var(--hover); }
   .nav button.active { font-weight: 700; }
-  .nav svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .nav svg { width: 26px; height: 26px; }
   .post-btn {
     background: var(--accent);
     color: white;
@@ -90,7 +79,6 @@
     margin: 16px 8px 0;
     width: calc(100% - 16px);
   }
-  .post-btn:hover { filter: brightness(1.1); }
   .user-pill {
     margin-top: auto;
     margin-bottom: 16px;
@@ -119,11 +107,19 @@
     height: 53px;
     display: flex;
     align-items: center;
+    gap: 20px;
     font-size: 20px;
     font-weight: 700;
     z-index: 10;
   }
   [data-theme="light"] .topbar { background: rgba(255,255,255,0.85); }
+  .topbar .back {
+    font-size: 20px;
+    padding: 8px;
+    border-radius: 50%;
+  }
+  .topbar .back:hover { background: var(--hover); }
+  .topbar small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 
   .tabs {
     display: flex;
@@ -137,10 +133,7 @@
     position: relative;
   }
   .tabs button:hover { background: var(--hover); }
-  .tabs button.active {
-    color: var(--text);
-    font-weight: 700;
-  }
+  .tabs button.active { color: var(--text); font-weight: 700; }
   .tabs button.active::after {
     content: '';
     position: absolute;
@@ -153,7 +146,7 @@
     border-radius: 2px;
   }
 
-  /* Composer (inline) */
+  /* Composer */
   .composer {
     display: flex;
     gap: 12px;
@@ -173,22 +166,15 @@
     align-items: center;
     margin-top: 12px;
   }
-  .composer-icons {
-    display: flex;
-    gap: 2px;
-    color: var(--accent);
-  }
-  .composer-icons button, .composer-icons label {
-    width: 36px;
-    height: 36px;
+  .composer-icons { display: flex; gap: 4px; color: var(--accent); }
+  .composer-icons label {
+    width: 36px; height: 36px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .composer-icons button:hover, .composer-icons label:hover {
-    background: rgba(29,155,240,0.1);
-  }
+  .composer-icons label:hover { background: rgba(29,155,240,0.1); }
   .btn-post {
     background: var(--accent);
     color: white;
@@ -204,6 +190,76 @@
     margin-bottom: 6px;
     cursor: pointer;
   }
+
+  /* Profile header – Twitter style */
+  .profile-banner {
+    height: 200px;
+    background: #333;
+  }
+  .profile-header {
+    padding: 12px 16px 16px;
+    position: relative;
+  }
+  .profile-avatar-wrap {
+    margin-top: -70px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .profile-avatar {
+    width: 133px;
+    height: 133px;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    font-size: 48px;
+    font-weight: 700;
+  }
+  .profile-actions { display: flex; gap: 8px; }
+  .btn-outline {
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+  .btn-outline:hover { background: var(--hover); }
+  .btn-follow {
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 999px;
+  }
+  .profile-name {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .profile-handle { color: var(--muted); margin-top: 2px; }
+  .profile-bio { margin-top: 12px; white-space: pre-wrap; }
+  .profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .profile-meta a { color: var(--accent); }
+  .profile-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .profile-stats strong { color: var(--text); }
 
   /* Posts */
   .post {
@@ -223,17 +279,11 @@
     display: grid;
     place-items: center;
     font-weight: 700;
-    font-size: 16px;
     background-size: cover;
     background-position: center;
   }
   .post-body { flex: 1; min-width: 0; }
-  .post-header {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
+  .post-header { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .name { font-weight: 700; cursor: pointer; }
   .name:hover { text-decoration: underline; }
   .handle, .time { color: var(--muted); }
@@ -246,13 +296,8 @@
     font-weight: 600;
   }
   .check { width: 16px; height: 16px; }
-  .content {
-    margin-top: 2px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+  .content { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .content .tag { color: var(--accent); cursor: pointer; }
-  .content .tag:hover { text-decoration: underline; }
   .post-img {
     margin-top: 12px;
     max-width: 100%;
@@ -299,29 +344,14 @@
   .widget {
     background: var(--card);
     border-radius: 16px;
-    margin-bottom: 16px;
     overflow: hidden;
   }
-  .widget h3 {
-    padding: 12px 16px;
-    font-size: 20px;
-    font-weight: 800;
-  }
-  .widget-item {
-    padding: 12px 16px;
-  }
+  .widget h3 { padding: 12px 16px; font-size: 20px; font-weight: 800; }
+  .widget-item { padding: 12px 16px; }
 
   /* Auth */
-  .auth-screen {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-  }
-  .auth-box {
-    width: 100%;
-    max-width: 400px;
-    padding: 32px;
-  }
+  .auth-screen { min-height: 100vh; display: grid; place-items: center; }
+  .auth-box { width: 100%; max-width: 400px; padding: 32px; }
   .auth-box h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
   .auth-box p { color: var(--muted); margin-bottom: 24px; }
   .auth-box input {
@@ -330,10 +360,8 @@
     border-radius: 4px;
     padding: 14px;
     margin-bottom: 16px;
-    font-size: 16px;
     background: transparent;
   }
-  .auth-box input:focus { border-color: var(--accent); }
   .auth-box .btn {
     width: 100%;
     background: var(--text);
@@ -341,50 +369,17 @@
     font-weight: 700;
     padding: 14px;
     border-radius: 999px;
-    font-size: 16px;
   }
-  .err { color: #f4212e; font-size: 14px; min-height: 20px; margin-bottom: 8px; }
+  .err { color: #f4212e; font-size: 14px; min-height: 20px; }
 
-  /* Profile header */
-  .profile-header {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-  .profile-header .big-avatar {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    font-size: 28px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 12px;
-    background-size: cover;
-  }
-  .profile-stats { color: var(--muted); margin-top: 8px; font-size: 14px; }
-  .follow-btn {
-    background: var(--text);
-    color: var(--bg);
-    font-weight: 700;
-    padding: 8px 18px;
-    border-radius: 999px;
-    margin-top: 12px;
-  }
-
-  .empty {
-    padding: 48px 20px;
-    text-align: center;
-    color: var(--muted);
-  }
-
+  .empty { padding: 48px 20px; text-align: center; color: var(--muted); }
   .hide { display: none !important; }
 
-  /* Modal (compose) */
+  /* Modals */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(0,0,0,0.6);
-    display: grid;
-    place-items: center;
+    display: grid; place-items: center;
     z-index: 100;
   }
   .modal {
@@ -402,8 +397,6 @@
     padding: 12px 16px;
   }
   .modal-body { padding: 0 16px 16px; }
-
-  /* Settings */
   .settings-row {
     display: flex;
     justify-content: space-between;
@@ -440,7 +433,6 @@
 </head>
 <body>
 
-<!-- AUTH -->
 <div id="authView" class="auth-screen">
   <div class="auth-box">
     <h1>Rookery</h1>
@@ -463,10 +455,8 @@
   </div>
 </div>
 
-<!-- APP -->
 <div id="appView" class="hide">
   <div class="layout">
-    <!-- LEFT -->
     <aside class="sidebar">
       <div class="logo">🐦</div>
       <nav class="nav">
@@ -487,20 +477,15 @@
           <span>Log out</span>
         </button>
       </nav>
-
-      <button class="post-btn" onclick="openCompose()">
-        <span>Post</span>
-      </button>
-
+      <button class="post-btn" onclick="openCompose()"><span>Post</span></button>
       <div class="user-pill" id="mePill" onclick="openSettings()"></div>
     </aside>
 
-    <!-- CENTER -->
     <main class="main">
-      <div class="topbar" id="topbar">Home</div>
+      <div class="topbar" id="topbar">
+        <span id="topbarTitle">Home</span>
+      </div>
       <div class="tabs" id="tabs"></div>
-
-      <!-- Inline composer (only on home) -->
       <div class="composer" id="inlineComposer">
         <div id="composerAv" class="avatar"></div>
         <div style="flex:1">
@@ -508,11 +493,8 @@
           <textarea id="txt" placeholder="What's happening?" maxlength="500"></textarea>
           <div class="composer-actions">
             <div class="composer-icons">
-              <label title="Add photo">
-                🖼
-                <input id="pFile" type="file" accept="image/*" hidden>
-              </label>
-              <span id="pName" style="font-size:13px;color:var(--muted);margin-left:6px"></span>
+              <label title="Add photo">🖼<input id="pFile" type="file" accept="image/*" hidden></label>
+              <span id="pName" style="font-size:13px;color:var(--muted)"></span>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
               <span id="cnt" style="color:var(--muted);font-size:13px">0/500</span>
@@ -521,17 +503,12 @@
           </div>
         </div>
       </div>
-
       <div id="head"></div>
       <div id="feed"></div>
     </main>
 
-    <!-- RIGHT -->
     <aside class="right">
-      <div class="search">
-        <span>🔍</span>
-        <input placeholder="Search" disabled>
-      </div>
+      <div class="search"><span>🔍</span><input placeholder="Search" disabled></div>
       <div class="widget">
         <h3>Roleplay tips</h3>
         <div class="widget-item">
@@ -560,10 +537,7 @@
         <div style="flex:1">
           <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:20px;min-height:120px;background:transparent"></textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-            <label style="color:var(--accent);cursor:pointer">
-              🖼 Media
-              <input id="modalFile" type="file" accept="image/*" hidden>
-            </label>
+            <label style="color:var(--accent);cursor:pointer">🖼 Media<input id="modalFile" type="file" accept="image/*" hidden></label>
             <span id="modalCnt" style="color:var(--muted);font-size:13px">0/500</span>
           </div>
           <div id="modalFileName" style="color:var(--muted);font-size:13px;margin-top:4px"></div>
@@ -573,7 +547,7 @@
   </div>
 </div>
 
-<!-- Settings Modal -->
+<!-- Settings -->
 <div id="settingsModal" class="modal-backdrop hide">
   <div class="modal" style="width:min(400px,95vw)">
     <div class="modal-header">
@@ -588,7 +562,7 @@
       </div>
       <div class="settings-row">
         <span>Edit profile</span>
-        <button onclick="closeSettings(); document.getElementById('editD').showModal()">Open</button>
+        <button onclick="closeSettings(); openEdit()">Open</button>
       </div>
       <div class="settings-row">
         <span>Log out</span>
@@ -598,7 +572,6 @@
   </div>
 </div>
 
-<!-- Edit dialog -->
 <dialog id="editD">
   <h2 style="margin-bottom:16px">Edit profile</h2>
   <input id="eName" placeholder="Display name" maxlength="30">
@@ -634,16 +607,17 @@ let me=null, posts=[], likes=[], follows=[], view={t:'all'}, replyTo=null, pendi
 
 const CHECK = `<svg class="check" viewBox="0 0 24 24"><path fill="#1d9bf0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z"/></svg>`;
 
-function avatar(p, node) {
-  const a = node || el('div','avatar');
-  a.className = 'avatar';
+function avatar(p, node, big=false) {
+  const a = node || el('div', big ? 'profile-avatar' : 'avatar');
+  if (big) a.className = 'profile-avatar';
+  else a.className = 'avatar';
   if (p.avatar_url) {
     a.style.backgroundImage = `url("${p.avatar_url}")`;
     a.textContent = '';
   } else {
     a.style.backgroundImage = '';
     a.style.background = (p.color||'#1d9bf0') + '44';
-    a.style.boxShadow = `inset 0 0 0 2px ${p.color||'#1d9bf0'}`;
+    a.style.boxShadow = big ? 'none' : `inset 0 0 0 2px ${p.color||'#1d9bf0'}`;
     a.textContent = (p.display_name||'?')[0].toUpperCase();
   }
   return a;
@@ -668,18 +642,15 @@ function ago(t) {
   return new Date(t).toLocaleDateString();
 }
 
-// Theme
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  html.setAttribute('data-theme', next === 'dark' ? null : 'light');
+  if (next === 'light') html.setAttribute('data-theme','light');
+  else html.removeAttribute('data-theme');
   localStorage.setItem('theme', next);
   $('themeBtn').textContent = next === 'light' ? 'Switch to Dark' : 'Switch to Light';
 }
-(function(){
-  const saved = localStorage.getItem('theme');
-  if (saved === 'light') document.documentElement.setAttribute('data-theme','light');
-})();
+(function(){ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme','light'); })();
 
 // Auth
 function showAuth(on){ $('authView').classList.toggle('hide',!on); $('appView').classList.toggle('hide',on); }
@@ -723,6 +694,7 @@ async function boot(uid) {
   meta.innerHTML=`<div style="font-weight:700">${me.display_name}</div><div style="color:var(--muted);font-size:13px">@${me.handle}</div>`;
   pill.appendChild(meta);
   await load();
+  handleRoute();
   clearTimeout(timer);
   sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
 }
@@ -801,70 +773,114 @@ function postEl(p, isReply) {
 }
 
 function render() {
-  // tabs
   const tabs=$('tabs'); tabs.textContent='';
+  const head=$('head'); head.textContent='';
+  const topbar = $('topbar');
+
   if (view.t === 'all' || view.t === 'following') {
     [['all','Everyone'],['following','Following']].forEach(([k,l])=>{
       const b=el('button', view.t===k?'active':'', l);
-      b.onclick=()=>{view={t:k};render();};
+      b.onclick=()=>{view={t:k}; location.hash = k==='all' ? '' : '#/following'; render();};
       tabs.appendChild(b);
     });
     $('inlineComposer').classList.remove('hide');
-    $('topbar').textContent = 'Home';
+    topbar.innerHTML = `<span id="topbarTitle">Home</span>`;
   } else {
     $('inlineComposer').classList.add('hide');
   }
 
-  const head=$('head'); head.textContent='';
-  if (view.t==='tag'||view.t==='user') {
-    const card=el('div','profile-header');
-    if (view.t==='tag') {
-      card.appendChild(el('div',null,'Posts with '+view.v));
-      $('topbar').textContent = view.v;
+  if (view.t==='user') {
+    const u = view.u;
+    // Banner
+    const banner = el('div','profile-banner');
+    head.appendChild(banner);
+
+    const header = el('div','profile-header');
+
+    // Avatar + actions
+    const avWrap = el('div','profile-avatar-wrap');
+    const av = el('div','profile-avatar');
+    avatar(u, av, true);
+    avWrap.appendChild(av);
+
+    const actions = el('div','profile-actions');
+    if (u.id === me.id) {
+      const editBtn = el('button','btn-outline','Edit profile');
+      editBtn.onclick = openEdit;
+      actions.appendChild(editBtn);
     } else {
-      const u=view.u;
-      const av = el('div','big-avatar');
-      avatar(u, av);
-      card.appendChild(av);
-      card.appendChild(nameLine(u));
-      if (u.bio) card.appendChild(el('div',null,u.bio));
-      const followers=follows.filter(x=>x.followee===u.id).length;
-      const following=follows.filter(x=>x.follower===u.id).length;
-      card.appendChild(el('div','profile-stats',`${followers} followers · ${following} following`));
-      if (u.id!==me.id) {
-        const isF=follows.some(x=>x.follower===me.id&&x.followee===u.id);
-        const fb=el('button','follow-btn', isF?'Following':'Follow');
-        fb.onclick=async ()=>{
-          if (isF) await sb.from('follows').delete().match({follower:me.id,followee:u.id});
-          else await sb.from('follows').insert({follower:me.id,followee:u.id});
-          load();
-        };
-        card.appendChild(fb);
-      } else {
-        const editBtn = el('button','follow-btn','Edit profile');
-        editBtn.onclick = () => {
-          $('eName').value = me.display_name;
-          $('eBio').value = me.bio || '';
-          $('eColor').value = me.color;
-          $('editD').showModal();
-        };
-        card.appendChild(editBtn);
-      }
-      $('topbar').textContent = u.display_name;
+      const isF = follows.some(x => x.follower === me.id && x.followee === u.id);
+      const fb = el('button', isF ? 'btn-outline' : 'btn-follow', isF ? 'Following' : 'Follow');
+      fb.onclick = async () => {
+        if (isF) await sb.from('follows').delete().match({follower:me.id, followee:u.id});
+        else await sb.from('follows').insert({follower:me.id, followee:u.id});
+        load();
+      };
+      actions.appendChild(fb);
     }
-    const back=el('button',null,'← Back'); back.style.marginTop='12px'; back.style.color='var(--accent)';
-    back.onclick=()=>{view={t:'all'};render();};
-    card.appendChild(back);
-    head.appendChild(card);
+    avWrap.appendChild(actions);
+    header.appendChild(avWrap);
+
+    // Name
+    const nameRow = el('div','profile-name');
+    nameRow.appendChild(document.createTextNode(u.display_name));
+    if (u.verified) {
+      const s = el('span'); s.innerHTML = CHECK; nameRow.appendChild(s);
+    }
+    if (u.badge) nameRow.appendChild(el('span','badge', u.badge));
+    header.appendChild(nameRow);
+    header.appendChild(el('div','profile-handle', '@'+u.handle));
+
+    if (u.bio) header.appendChild(el('div','profile-bio', u.bio));
+
+    // Meta
+    const meta = el('div','profile-meta');
+    const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    meta.innerHTML = `📅 Joined ${joined}`;
+    header.appendChild(meta);
+
+    // Stats
+    const followers = follows.filter(x => x.followee === u.id).length;
+    const following = follows.filter(x => x.follower === u.id).length;
+    const stats = el('div','profile-stats');
+    stats.innerHTML = `<span><strong>${following}</strong> Following</span><span><strong>${followers}</strong> Followers</span>`;
+    header.appendChild(stats);
+
+    head.appendChild(header);
+
+    // Tabs
+    const tabPosts = el('button','active','Posts');
+    tabs.appendChild(tabPosts);
+
+    // Topbar
+    topbar.innerHTML = `
+      <button class="back" onclick="goHome()">←</button>
+      <div>
+        <div>${u.display_name}</div>
+        <small>${posts.filter(p => p.user_id === u.id && !p.parent_id).length} posts</small>
+      </div>
+    `;
   }
 
+  if (view.t==='tag') {
+    topbar.innerHTML = `
+      <button class="back" onclick="goHome()">←</button>
+      <div>${view.v}</div>
+    `;
+  }
+
+  // Feed
   const feed=$('feed'); feed.textContent='';
   const fol=new Set(follows.filter(x=>x.follower===me.id).map(x=>x.followee)); fol.add(me.id);
   let top=posts.filter(p=>!p.parent_id);
   if (view.t==='following') top=top.filter(p=>fol.has(p.user_id));
   if (view.t==='tag') top=posts.filter(p=>p.body.toLowerCase().includes(view.v.toLowerCase()));
-  if (view.t==='user') top=posts.filter(p=>p.user_id===view.u.id);
-  if (!top.length) { feed.appendChild(el('div','empty','No posts yet.')); return; }
+  if (view.t==='user') top=posts.filter(p=>p.user_id===view.u.id && !p.parent_id);
+
+  if (!top.length) {
+    feed.appendChild(el('div','empty', view.t==='user' ? 'No posts yet.' : 'No posts yet. Say something.'));
+    return;
+  }
   top.forEach(p=>{
     const wrap=el('div');
     wrap.appendChild(postEl(p,false));
@@ -873,20 +889,45 @@ function render() {
   });
 }
 
-// Navigation helpers
+// Routing
 function goHome() {
   view = { t: 'all' };
-  render();
+  location.hash = '';
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   $('navHome').classList.add('active');
+  render();
 }
 function openMyProfile() {
   openProfile(me.handle);
+}
+function openProfile(handle) {
+  location.hash = '#/profile/' + handle;
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  $('navProfile').classList.add('active');
+  if (handle === me.handle) $('navProfile').classList.add('active');
 }
 
-// Compose modal
+async function handleRoute() {
+  const hash = location.hash.slice(1); // remove #
+  if (hash.startsWith('/profile/')) {
+    const handle = hash.replace('/profile/', '').toLowerCase();
+    const { data } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
+    if (data) {
+      view = { t: 'user', u: data };
+      render();
+      return;
+    }
+  }
+  if (hash === '/following') {
+    view = { t: 'following' };
+    render();
+    return;
+  }
+  view = { t: 'all' };
+  render();
+}
+window.addEventListener('hashchange', handleRoute);
+
+// Compose + Settings
 function openCompose() {
   $('composeModal').classList.remove('hide');
   $('modalTxt').value = '';
@@ -896,21 +937,21 @@ function openCompose() {
   $('modalFileName').textContent = '';
   $('modalTxt').focus();
 }
-function closeCompose() {
-  $('composeModal').classList.add('hide');
-}
-
-// Settings
+function closeCompose() { $('composeModal').classList.add('hide'); }
 function openSettings() {
   $('settingsModal').classList.remove('hide');
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   $('themeBtn').textContent = isLight ? 'Switch to Dark' : 'Switch to Light';
 }
-function closeSettings() {
-  $('settingsModal').classList.add('hide');
+function closeSettings() { $('settingsModal').classList.add('hide'); }
+function openEdit() {
+  $('eName').value = me.display_name;
+  $('eBio').value = me.bio || '';
+  $('eColor').value = me.color;
+  $('editD').showModal();
 }
 
-// Composer logic
+// Composer
 $('txt').oninput = () => {
   $('cnt').textContent = $('txt').value.length + '/500';
   $('send').disabled = !$('txt').value.trim();
@@ -920,16 +961,10 @@ $('modalTxt').oninput = () => {
   $('modalSend').disabled = !$('modalTxt').value.trim();
 };
 $('ctx').onclick = () => { replyTo = null; $('ctx').classList.add('hide'); };
-$('pFile').onchange = e => {
-  pending = e.target.files[0] || null;
-  $('pName').textContent = pending ? pending.name : '';
-};
-$('modalFile').onchange = e => {
-  modalPending = e.target.files[0] || null;
-  $('modalFileName').textContent = modalPending ? modalPending.name : '';
-};
+$('pFile').onchange = e => { pending = e.target.files[0]||null; $('pName').textContent = pending ? pending.name : ''; };
+$('modalFile').onchange = e => { modalPending = e.target.files[0]||null; $('modalFileName').textContent = modalPending ? modalPending.name : ''; };
 
-async function doPost(body, file, isModal = false) {
+async function doPost(body, file, isModal=false) {
   const btn = isModal ? $('modalSend') : $('send');
   btn.disabled = true;
   let img = '';
@@ -945,7 +980,6 @@ async function doPost(body, file, isModal = false) {
   });
   if (error) {
     alert(error.message);
-    console.error(error);
     btn.disabled = false;
   } else {
     if (isModal) closeCompose();
@@ -961,7 +995,6 @@ async function doPost(body, file, isModal = false) {
     load();
   }
 }
-
 $('send').onclick = () => doPost($('txt').value, pending, false);
 $('modalSend').onclick = () => doPost($('modalTxt').value, modalPending, true);
 
@@ -976,7 +1009,6 @@ async function upl(file) {
   return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
 }
 
-// Edit + Admin
 $('eSave').onclick = async () => {
   let av = me.avatar_url || '';
   const f = $('eFile').files[0];
@@ -994,20 +1026,18 @@ $('eSave').onclick = async () => {
 async function openAdmin() {
   const { data } = await sb.from('profiles').select('*').order('created_at');
   const box = $('admList'); box.textContent = '';
-  (data || []).forEach(u => {
+  (data||[]).forEach(u => {
     const row = el('div');
-    row.style.marginBottom = '16px';
-    row.style.paddingBottom = '12px';
-    row.style.borderBottom = '1px solid var(--border)';
+    row.style.cssText = 'margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)';
     row.innerHTML = `<div style="font-weight:700">${u.display_name} @${u.handle}</div>`;
-    const nm = el('input'); nm.value = u.display_name; nm.placeholder = 'Display name';
+    const nm = el('input'); nm.value = u.display_name;
     const bd = el('input'); bd.value = u.badge || ''; bd.placeholder = 'Badge';
-    const lab = el('label'); lab.style.display = 'flex'; lab.style.gap = '8px'; lab.style.margin = '8px 0';
+    const lab = el('label'); lab.style.cssText = 'display:flex;gap:8px;margin:8px 0';
     const cb = el('input'); cb.type = 'checkbox'; cb.checked = u.verified;
     lab.append(cb, document.createTextNode(' Verified'));
-    const go = el('button', 'btn-post', 'Save');
+    const go = el('button','btn-post','Save');
     go.onclick = async () => {
-      const { error } = await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
+      const { error } = await sb.rpc('admin_set',{target:u.id,v:cb.checked,b:bd.value.trim(),n:nm.value.trim()});
       go.textContent = error ? 'Failed' : 'Saved';
       if (!error) load();
     };
@@ -1017,16 +1047,7 @@ async function openAdmin() {
   admD.showModal();
 }
 
-async function openProfile(h) {
-  const { data } = await sb.from('profiles').select('*').eq('handle', h).maybeSingle();
-  if (data) {
-    view = { t: 'user', u: data };
-    render();
-    window.scrollTo(0, 0);
-  }
-}
-
-sb.auth.getSession().then(({ data }) => { if (!data.session) showAuth(true); });
+sb.auth.getSession().then(({data}) => { if (!data.session) showAuth(true); });
 </script>
 </body>
 </html>
