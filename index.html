@@ -394,6 +394,7 @@
   }
 
   #feed { animation: fadeSlide 0.25s ease; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
   @keyframes fadeSlide {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -478,6 +479,7 @@
     border-bottom: 1px solid var(--border);
   }
   .profile-header { padding: 12px 18px 14px; }
+  .no-banner .profile-avatar-wrap { margin-top: 16px; }
   .profile-avatar-wrap {
     margin-top: -62px;
     margin-bottom: 12px;
@@ -644,22 +646,15 @@
     flex-shrink: 0;
     align-self: stretch;
   }
-  .thread-line-top {
-    width: 2px;
-    height: 6px;
-    background: var(--border-strong);
-    margin-bottom: 4px;
-    border-radius: 2px;
+  .post.line-below { border-bottom: none; }
+  .post.line-below::after, .post.line-above::before {
+    content: ''; position: absolute; left: 38px; width: 2px;
+    background: var(--border-strong); border-radius: 2px; pointer-events: none;
   }
-  .thread-line-bottom {
-    width: 2px;
-    flex: 1;
-    min-height: 16px;
-    background: var(--border-strong);
-    margin-top: 6px;
-    margin-bottom: -8px;
-    border-radius: 2px;
-  }
+  .post.line-below::after { top: 60px; bottom: 0; }
+  .post.line-above::before { top: 0; height: 10px; }
+  .thread-group .post.line-above::before { height: 2px; }
+  .post.detail-focus.line-above::before { height: 12px; }
   .post.detail-focus {
     cursor: default;
     padding: 16px 18px;
@@ -691,7 +686,6 @@
     align-items: center;
     justify-content: space-between;
     padding: 6px 0;
-    border-bottom: 1px solid var(--border);
   }
   .detail-actions-bar button {
     display: inline-flex;
@@ -1482,7 +1476,7 @@
         <input id="searchInput" placeholder="Search posts or #tags">
       </div>
       <div class="widget">
-        <h3>Roleplay tips</h3>
+        <h3>Tips</h3>
         <div class="widget-item">
           <div style="font-weight:700;font-size:14px">Use @handles</div>
           <div style="color:var(--muted);font-size:13px;margin-top:2px">Mention characters in posts or bios with @handle</div>
@@ -1655,6 +1649,7 @@ document.querySelectorAll('[data-brand-slot]').forEach(slot => slot.innerHTML = 
 const SUPABASE_URL = "https://pajasltjgebggwwlsjkb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_W0dEG2qWME1eUQq3ecTGYA_HruwYkEn";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
 
@@ -1843,7 +1838,26 @@ function formatFullTime(t) {
     d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+let booted = false, liveCh = null, banTimer = null;
+async function banGuard() {
+  if (!me) return true;
+  const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
+  if (data && isCurrentlyBanned(data)) { me = { ...me, ...data }; showBanPage(data); return true; }
+  return false;
+}
+function onSelfProfile(row) {
+  me = { ...me, ...row };
+  if (isCurrentlyBanned(me)) showBanPage(me);
+  else if (!$('banView').classList.contains('hide')) boot(me.id);
+}
+setInterval(async () => {
+  if (!me) return;
+  if (!(await banGuard()) && !$('banView').classList.contains('hide')) boot(me.id);
+}, 20000);
 function showBanPage(profile) {
+  try { closeCompose(); closeSettings(); closeFollowModal(); } catch (e) {}
+  clearTimeout(banTimer);
+  if (profile.banned_until) { const ms = new Date(profile.banned_until) - Date.now(); if (ms > 0) banTimer = setTimeout(() => boot(profile.id), Math.min(ms + 500, 2147000000)); }
   $('authView').classList.add('hide');
   $('appView').classList.add('hide');
   $('banView').classList.remove('hide');
@@ -1892,13 +1906,13 @@ $('aGo').onclick = async () => {
   if (error) err.textContent=error.message;
   else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
 };
-sb.auth.onAuthStateChange((_e,s)=>{ if(s) boot(s.user.id); else { me=null; showAuth(true); $('banView').classList.add('hide'); } });
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } showAuth(true); $('banView').classList.add('hide'); } });
 
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
   if (isCurrentlyBanned(data)) { showBanPage(data); return; }
-  me=data;
+  me=data; booted=true;
   $('banView').classList.add('hide');
   showAuth(false);
   $('admBtn').classList.toggle('hide', !me.is_admin);
@@ -1909,12 +1923,13 @@ async function boot(uid) {
   pillAv.onclick = null;
   pill.appendChild(pillAv);
   const meta=el('div','meta');
-  meta.innerHTML=`<div style="font-weight:700;font-size:14px">${me.display_name}</div><div style="color:var(--muted);font-size:12px">@${me.handle}</div>`;
+  meta.innerHTML=`<div style="font-weight:700;font-size:14px">${esc(me.display_name)}</div><div style="color:var(--muted);font-size:12px">@${esc(me.handle)}</div>`;
   pill.appendChild(meta);
   await load();
   handleRoute();
   clearTimeout(timer);
-  sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
+  if (liveCh) sb.removeChannel(liveCh);
+  liveCh = sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},pl=>{ if (pl.table==='profiles' && pl.new && me && pl.new.id===me.id) onSelfProfile(pl.new); clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
 }
 
 async function load() {
@@ -1941,7 +1956,8 @@ async function load() {
       post.profiles = profilesById[post.user_id];
     }
   });
-  render();
+  render(!liveRendered);
+  liveRendered = true;
 }
 
 function rich(box, text, linkClass = 'tag') {
@@ -2000,6 +2016,7 @@ async function toggleRepost(targetPost) {
     repost_of_id: targetPost.id
   };
 
+  if (await banGuard()) return;
   let res = await sb.from('posts').insert(payload).select().maybeSingle();
   if (res.error) {
     res = await sb.from('posts').insert({
@@ -2093,13 +2110,15 @@ function postEl(p, opts = {}) {
 
   if (repostedSource && !isFocused) {
     const rb = el('div', 'repost-banner');
-    rb.innerHTML = `${ICONS.repost}<span>${reposterProfile.display_name} reposted</span>`;
+    rb.innerHTML = `${ICONS.repost}<span>${esc(reposterProfile.display_name)} reposted</span>`;
     wrapper.appendChild(rb);
   }
 
   const cls = [
     'post',
-    isFocused ? 'detail-focus' : ''
+    isFocused ? 'detail-focus' : '',
+    hasThreadBottom ? 'line-below' : '',
+    hasThreadTop ? 'line-above' : ''
   ].filter(Boolean).join(' ');
 
   const card = el('div', cls);
@@ -2108,13 +2127,7 @@ function postEl(p, opts = {}) {
   }
 
   const avCol = el('div', 'post-av-col');
-  if (hasThreadTop) {
-    avCol.appendChild(el('div', 'thread-line-top'));
-  }
   avCol.appendChild(avatar(author));
-  if (hasThreadBottom) {
-    avCol.appendChild(el('div', 'thread-line-bottom'));
-  }
   card.appendChild(avCol);
 
   const body = el('div', 'post-body');
@@ -2499,6 +2512,7 @@ function renderPostDetail(feed, topbar) {
   qBtn.onclick = async () => {
     if (!qInput.value.trim()) return;
     qBtn.disabled = true;
+    if (await banGuard()) return;
     const { error } = await sb.from('posts').insert({
       user_id: me.id,
       body: qInput.value.trim(),
@@ -2528,11 +2542,14 @@ function renderPostDetail(feed, topbar) {
   });
 }
 
-function render() {
+let liveRendered = false;
+function render(animate = true) {
   const feed = $('feed');
-  feed.style.animation = 'none';
-  feed.offsetHeight;
-  feed.style.animation = null;
+  if (animate) {
+    feed.style.animation = 'none';
+    feed.offsetHeight;
+    feed.style.animation = null;
+  }
 
   const tabs = $('tabs'); tabs.textContent = '';
   const head = $('head'); head.textContent = '';
@@ -2562,8 +2579,8 @@ function render() {
     const u = view.u;
     const uBanned = isCurrentlyBanned(u);
     const banner = el('div','profile-banner');
-    if (u.banner_url) banner.style.backgroundImage = `url("${u.banner_url}")`;
-    head.appendChild(banner);
+    if (u.banner_url) { banner.style.backgroundImage = `url("${u.banner_url}")`; head.appendChild(banner); }
+    else head.classList.add('no-banner');
     const header = el('div','profile-header');
     const avWrap = el('div','profile-avatar-wrap');
     const av = el('div','profile-avatar');
@@ -2873,6 +2890,7 @@ async function doPost(body, file, isModal=false) {
   };
   if (qId) insertPayload.quote_of_id = qId;
 
+  if (await banGuard()) return;
   let res = await sb.from('posts').insert(insertPayload).select().maybeSingle();
   if (res.error && qId) {
     res = await sb.from('posts').insert({
@@ -2973,7 +2991,7 @@ async function openAdmin(selectedId = '') {
 
     const row = el('div', 'admin-member');
     row.style.marginBottom = '0';
-    row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${u.display_name} <span style="color:var(--muted);font-weight:500">@${u.handle}</span></div>`;
+    row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${esc(u.display_name)} <span style="color:var(--muted);font-weight:500">@${esc(u.handle)}</span></div>`;
 
     const nmLabel = el('label', 'admin-label', 'Display name');
     const nm = el('input', 'admin-input'); nm.value = u.display_name; nm.placeholder = 'Display name';
@@ -3045,7 +3063,6 @@ async function openAdmin(selectedId = '') {
         ban_reason: reason.value.trim(),
         banned_until: banCb.checked ? banned_until : null
       }).eq('id', u.id);
-      await sb.rpc('admin_set', { target: u.id, v: vt !== 'none', b: bd.value.trim(), n: nm.value.trim() });
       go.disabled = false;
       go.textContent = error ? 'Failed' : 'Saved';
       if (!error) setTimeout(() => openAdmin(u.id), 600);
