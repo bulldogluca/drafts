@@ -594,7 +594,7 @@
     font-size: 13px;
   }
 
-  /* ===== POSTS & DETAIL VIEW ===== */
+  /* ===== POSTS & THREADED REPLIES ===== */
   .repost-banner {
     display: flex;
     align-items: center;
@@ -617,6 +617,15 @@
   .reply-target-label .reply-handle:hover {
     text-decoration: underline;
   }
+  .thread-group {
+    border-bottom: 1px solid var(--border);
+  }
+  .thread-group .post {
+    border-bottom: none;
+  }
+  .thread-group .post + .post {
+    padding-top: 6px;
+  }
   .post {
     display: flex;
     gap: 12px;
@@ -627,8 +636,29 @@
     position: relative;
   }
   .post:hover { background: var(--hover); }
-  .post.reply-item {
-    padding-left: 18px;
+  .post-av-col {
+    width: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+  .thread-line-top {
+    width: 2px;
+    height: 6px;
+    background: var(--border-strong);
+    margin-bottom: 4px;
+    border-radius: 2px;
+  }
+  .thread-line-bottom {
+    width: 2px;
+    flex: 1;
+    min-height: 16px;
+    background: var(--border-strong);
+    margin-top: 6px;
+    margin-bottom: -8px;
+    border-radius: 2px;
   }
   .post.detail-focus {
     cursor: default;
@@ -813,11 +843,10 @@
     display: block;
     width: 100%;
     text-align: left;
-    padding: 8px 18px 10px 72px;
+    padding: 8px 18px 12px 72px;
     font-size: 13px;
     font-weight: 600;
     color: var(--accent);
-    border-bottom: 1px solid var(--border);
   }
   .more-replies-btn:hover { background: var(--hover); text-decoration: underline; }
 
@@ -2045,7 +2074,13 @@ function updateQuotePreviews() {
 }
 
 function postEl(p, opts = {}) {
-  const { isReply = false, isFocused = false, showReplyContext = false } = opts;
+  const {
+    isReply = false,
+    isFocused = false,
+    showReplyContext = false,
+    hasThreadTop = false,
+    hasThreadBottom = false
+  } = opts;
 
   const repostOfId = getRepostOfId(p);
   const repostedSource = repostOfId ? posts.find(x => x.id === repostOfId) : null;
@@ -2064,7 +2099,6 @@ function postEl(p, opts = {}) {
 
   const cls = [
     'post',
-    isReply ? 'reply-item' : '',
     isFocused ? 'detail-focus' : ''
   ].filter(Boolean).join(' ');
 
@@ -2073,7 +2107,16 @@ function postEl(p, opts = {}) {
     card.onclick = () => openPostDetail(displayedPost.id);
   }
 
-  card.appendChild(avatar(author));
+  const avCol = el('div', 'post-av-col');
+  if (hasThreadTop) {
+    avCol.appendChild(el('div', 'thread-line-top'));
+  }
+  avCol.appendChild(avatar(author));
+  if (hasThreadBottom) {
+    avCol.appendChild(el('div', 'thread-line-bottom'));
+  }
+  card.appendChild(avCol);
+
   const body = el('div', 'post-body');
   const header = nameLine(author);
   header.appendChild(el('span', 'time', ' · ' + ago(displayedPost.created_at)));
@@ -2408,13 +2451,25 @@ function renderPostDetail(feed, topbar) {
   const repostOfId = getRepostOfId(rawTarget);
   const target = (repostOfId && posts.find(x => x.id === repostOfId)) || rawTarget;
 
-  // Render original / ancestor post(s) above the clicked reply
+  // Render original / ancestor post(s) above the clicked reply with a connecting thread line
   const ancestors = getAncestorChain(target);
-  ancestors.forEach(anc => {
-    feed.appendChild(postEl(anc, { isReply: !!anc.parent_id, showReplyContext: !!anc.parent_id }));
+  ancestors.forEach((anc, idx) => {
+    const isLastAncestor = idx === ancestors.length - 1;
+    feed.appendChild(postEl(anc, {
+      isReply: !!anc.parent_id,
+      showReplyContext: !!anc.parent_id,
+      hasThreadTop: idx > 0,
+      hasThreadBottom: true
+    }));
+    if (isLastAncestor) {
+      // ensure smooth connection into focused post below
+    }
   });
 
-  feed.appendChild(postEl(target, { isFocused: true }));
+  feed.appendChild(postEl(target, {
+    isFocused: true,
+    hasThreadTop: ancestors.length > 0
+  }));
 
   if (detailSubView === 'quotes') {
     const quotes = posts
@@ -2468,15 +2523,9 @@ function renderPostDetail(feed, topbar) {
     return;
   }
 
-  function appendReplyTree(replyPost) {
-    feed.appendChild(postEl(replyPost, { isReply: true, showReplyContext: true }));
-    const children = posts
-      .filter(p => p.parent_id === replyPost.id)
-      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    children.forEach(ch => appendReplyTree(ch));
-  }
-
-  directReplies.forEach(r => appendReplyTree(r));
+  directReplies.forEach(r => {
+    feed.appendChild(postEl(r, { isReply: true, showReplyContext: false }));
+  });
 }
 
 function render() {
@@ -2650,26 +2699,34 @@ function render() {
   }
 
   top.forEach(p=>{
-    const wrap = el('div');
-    wrap.appendChild(postEl(p, { isReply: false }));
-
     const targetId = getRepostOfId(p) || p.id;
     const postReplies = posts
       .filter(x => x.parent_id === targetId)
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    if (postReplies.length) {
-      const visibleReplies = isHomeFeed ? postReplies.slice(0, 1) : postReplies;
-      visibleReplies.forEach(x => wrap.appendChild(postEl(x, { isReply: true, showReplyContext: true })));
+    const hasPreviewReply = isHomeFeed && postReplies.length > 0;
+    const group = el('div', hasPreviewReply ? 'thread-group' : '');
+    group.appendChild(postEl(p, {
+      isReply: false,
+      hasThreadBottom: hasPreviewReply
+    }));
 
-      if (isHomeFeed && postReplies.length > 1) {
+    if (hasPreviewReply) {
+      group.appendChild(postEl(postReplies[0], {
+        isReply: true,
+        showReplyContext: false,
+        hasThreadTop: true,
+        hasThreadBottom: postReplies.length > 1
+      }));
+
+      if (postReplies.length > 1) {
         const moreBtn = el('button', 'more-replies-btn', `View all ${postReplies.length} replies`);
         moreBtn.onclick = e => { e.stopPropagation(); openPostDetail(targetId); };
-        wrap.appendChild(moreBtn);
+        group.appendChild(moreBtn);
       }
     }
 
-    feed.appendChild(wrap);
+    feed.appendChild(group);
   });
 }
 
