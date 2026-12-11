@@ -10,6 +10,7 @@
   :root {
     --bg: #050507;
     --bg-elevated: rgba(18, 19, 24, 0.78);
+    --main-bg: rgba(10, 11, 15, 0.45);
     --card: #0e1015;
     --input-bg: #12141c;
     --border: rgba(255, 255, 255, 0.09);
@@ -27,7 +28,8 @@
 
   [data-theme="light"] {
     --bg: #f8fafc;
-    --bg-elevated: rgba(255, 255, 255, 0.85);
+    --bg-elevated: rgba(255, 255, 255, 0.88);
+    --main-bg: #ffffff;
     --card: #ffffff;
     --input-bg: #f1f5f9;
     --border: rgba(15, 23, 42, 0.1);
@@ -50,6 +52,12 @@
     line-height: 1.45;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  [data-theme="light"] body {
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.06), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.05), transparent 40%);
   }
 
   button, input, textarea, select {
@@ -179,12 +187,6 @@
     color: var(--accent);
     font-weight: 500;
   }
-  .profile-suspended-meta {
-    margin-top: 14px;
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
 
   /* ===== LAYOUT ===== */
   .layout {
@@ -281,7 +283,7 @@
   .main {
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
-    background: rgba(10, 11, 15, 0.45);
+    background: var(--main-bg);
     min-height: 100vh;
   }
   .topbar {
@@ -315,7 +317,7 @@
   .tabs {
     display: flex;
     border-bottom: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.15);
+    background: transparent;
   }
   .tabs button {
     flex: 1;
@@ -436,7 +438,7 @@
     width: 112px;
     height: 112px;
     border-radius: 50%;
-    border: 4px solid var(--bg);
+    border: 4px solid var(--main-bg);
     background-color: var(--card);
     background-size: cover;
     background-position: center;
@@ -449,7 +451,7 @@
   .profile-actions { display: flex; gap: 8px; }
   .btn-outline {
     border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--hover);
     color: var(--text);
     font-weight: 700;
     font-size: 14px;
@@ -496,7 +498,50 @@
     font-size: 14px;
     color: var(--muted);
   }
-  .profile-stats strong { color: var(--text); }
+  .stat-link {
+    color: var(--muted);
+    padding: 2px 4px;
+    margin: -2px -4px;
+    border-radius: 6px;
+  }
+  .stat-link:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .stat-link strong { color: var(--text); }
+
+  /* Follow list modal items */
+  .follow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .follow-row:last-child { border-bottom: none; }
+  .follow-row:hover { background: var(--hover); }
+  .follow-row-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .follow-row-names { min-width: 0; }
+  .follow-row-name {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .follow-row-handle {
+    color: var(--muted);
+    font-size: 13px;
+  }
 
   /* ===== POSTS & BADGES ===== */
   .post {
@@ -506,10 +551,9 @@
     border-bottom: 1px solid var(--border);
     transition: background 0.15s ease;
   }
-  .post:hover { background: rgba(255, 255, 255, 0.02); }
+  .post:hover { background: var(--hover); }
   .post.reply {
     padding-left: 44px;
-    background: rgba(255, 255, 255, 0.01);
     position: relative;
   }
   .post.reply::before {
@@ -558,7 +602,7 @@
     gap: 5px;
     padding: 1px 7px 1px 3px;
     border-radius: 7px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hover);
     border: 1px solid var(--border-strong);
     color: var(--muted);
     font-size: 11px;
@@ -668,6 +712,9 @@
     padding: 20px;
     background: radial-gradient(ellipse at top, #0f1c36 0%, var(--bg) 65%);
   }
+  [data-theme="light"] .auth-screen {
+    background: radial-gradient(ellipse at top, rgba(56, 189, 248, 0.16) 0%, var(--bg) 65%);
+  }
   .auth-box {
     width: 100%;
     max-width: 400px;
@@ -677,6 +724,9 @@
     border-radius: 24px;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
     animation: scaleIn 0.3s ease;
+  }
+  [data-theme="light"] .auth-box {
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
   }
   .auth-box h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
   .auth-box p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
@@ -953,7 +1003,7 @@
   }
   .admin-member {
     padding: 16px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--hover);
     border: 1px solid var(--border);
     border-radius: 14px;
   }
@@ -978,7 +1028,7 @@
   .ban-controls {
     margin-top: 10px;
     padding: 12px;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--input-bg);
     border-radius: 10px;
     border: 1px solid var(--border);
   }
@@ -996,7 +1046,7 @@
     border-radius: 8px;
     padding: 8px 10px;
     margin-bottom: 8px;
-    background: var(--input-bg);
+    background: var(--card);
     color: var(--text);
     font-size: 14px;
   }
@@ -1150,6 +1200,20 @@
   </div>
 </div>
 
+<!-- Followers / Following Modal -->
+<div id="followModal" class="modal-backdrop hide" onclick="if(event.target===this) closeFollowModal()">
+  <div class="modal" style="width:min(420px,94vw)">
+    <div class="modal-header">
+      <button class="icon-close" onclick="closeFollowModal()" title="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <strong id="followModalTitle">Followers</strong>
+      <div style="width:32px"></div>
+    </div>
+    <div id="followModalList"></div>
+  </div>
+</div>
+
 <!-- Compose Modal -->
 <div id="composeModal" class="modal-backdrop hide" onclick="if(event.target===this) closeCompose()">
   <div class="modal">
@@ -1289,7 +1353,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
 
-let me=null, posts=[], likes=[], follows=[], profilesMap={}, view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
+let me=null, posts=[], likes=[], follows=[], profilesById={}, profilesByHandle={}, view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
 
 const BADGE_PATH = "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z";
 
@@ -1328,7 +1392,7 @@ function verifyBadgeEl(p) {
 function affiliatedEl(p) {
   const raw = (p?.affiliated_handle || '').replace(/^@+/, '').trim().toLowerCase();
   if (!raw) return null;
-  const target = profilesMap[raw];
+  const target = profilesByHandle[raw];
   const label = target?.display_name || raw;
   const pill = el('span', 'aff-pill');
   pill.title = `Affiliated with @${raw}`;
@@ -1480,8 +1544,12 @@ async function load() {
   posts = p.data || [];
   likes = l.data || [];
   follows = f.data || [];
-  profilesMap = {};
-  (pr.data || []).forEach(u => { if (u.handle) profilesMap[u.handle.toLowerCase()] = u; });
+  profilesById = {};
+  profilesByHandle = {};
+  (pr.data || []).forEach(u => {
+    if (u.id) profilesById[u.id] = u;
+    if (u.handle) profilesByHandle[u.handle.toLowerCase()] = u;
+  });
   render();
 }
 
@@ -1551,7 +1619,7 @@ function postEl(p, isReply) {
   return card;
 }
 
-function renderSuspendedFeedNotice(u) {
+function renderSuspendedFeedNotice() {
   const box = el('div', 'profile-suspended-box');
   box.appendChild(el('div', 'profile-suspended-title', 'Account suspended'));
 
@@ -1561,14 +1629,80 @@ function renderSuspendedFeedNotice(u) {
     el('span', 'accent-link', 'Drafts Rules')
   );
   box.appendChild(sub);
-
-  const details = [];
-  if (u.ban_reason) details.push(`Reason: ${u.ban_reason}`);
-  if (u.banned_until) details.push(`Suspended until: ${new Date(u.banned_until).toLocaleString()}`);
-  if (details.length) {
-    box.appendChild(el('div', 'profile-suspended-meta', details.join(' · ')));
-  }
   return box;
+}
+
+function openFollowModal(userId, mode) {
+  const targetUser = profilesById[userId];
+  const ids = mode === 'following'
+    ? follows.filter(x => x.follower === userId).map(x => x.followee)
+    : follows.filter(x => x.followee === userId).map(x => x.follower);
+
+  $('followModalTitle').textContent = mode === 'following'
+    ? `Following${targetUser ? ` · @${targetUser.handle}` : ''}`
+    : `Followers${targetUser ? ` · @${targetUser.handle}` : ''}`;
+
+  const list = $('followModalList');
+  list.textContent = '';
+
+  if (!ids.length) {
+    list.appendChild(el('div', 'empty', mode === 'following' ? 'Not following anyone yet.' : 'No followers yet.'));
+    $('followModal').classList.remove('hide');
+    return;
+  }
+
+  ids.forEach(otherId => {
+    const u = profilesById[otherId];
+    if (!u) return;
+    const row = el('div', 'follow-row');
+    row.onclick = () => {
+      closeFollowModal();
+      openProfile(u.handle);
+    };
+
+    const info = el('div', 'follow-row-info');
+    const av = avatar(u);
+    av.onclick = null;
+    info.appendChild(av);
+
+    const names = el('div', 'follow-row-names');
+    const topLine = el('div', 'follow-row-name');
+    topLine.appendChild(document.createTextNode(u.display_name));
+    const vb = verifyBadgeEl(u);
+    if (vb) topLine.appendChild(vb);
+    const aff = affiliatedEl(u);
+    if (aff) topLine.appendChild(aff);
+    if (u.badge) topLine.appendChild(el('span', 'badge', u.badge));
+
+    const handleEl = el('div', 'follow-row-handle', '@' + u.handle);
+    names.append(topLine, handleEl);
+    info.appendChild(names);
+    row.appendChild(info);
+
+    if (otherId !== me.id) {
+      const isF = follows.some(x => x.follower === me.id && x.followee === otherId);
+      const fb = el('button', isF ? 'btn-outline' : 'btn-follow', isF ? 'Following' : 'Follow');
+      fb.style.padding = '6px 14px';
+      fb.style.fontSize = '13px';
+      fb.onclick = async e => {
+        e.stopPropagation();
+        fb.disabled = true;
+        if (isF) await sb.from('follows').delete().match({ follower: me.id, followee: otherId });
+        else await sb.from('follows').insert({ follower: me.id, followee: otherId });
+        await load();
+        openFollowModal(userId, mode);
+      };
+      row.appendChild(fb);
+    }
+
+    list.appendChild(row);
+  });
+
+  $('followModal').classList.remove('hide');
+}
+
+function closeFollowModal() {
+  $('followModal').classList.add('hide');
 }
 
 function render() {
@@ -1639,10 +1773,19 @@ function render() {
     const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     meta.innerHTML = `${ICONS.calendar}<span>Joined ${joined}</span>`;
     header.appendChild(meta);
-    const followers = follows.filter(x => x.followee === u.id).length;
-    const following = follows.filter(x => x.follower === u.id).length;
+    const followersCount = follows.filter(x => x.followee === u.id).length;
+    const followingCount = follows.filter(x => x.follower === u.id).length;
     const stats = el('div','profile-stats');
-    stats.innerHTML = `<span><strong>${following}</strong> Following</span><span><strong>${followers}</strong> Followers</span>`;
+
+    const followingBtn = el('button', 'stat-link');
+    followingBtn.innerHTML = `<strong>${followingCount}</strong> Following`;
+    followingBtn.onclick = () => openFollowModal(u.id, 'following');
+
+    const followersBtn = el('button', 'stat-link');
+    followersBtn.innerHTML = `<strong>${followersCount}</strong> Followers`;
+    followersBtn.onclick = () => openFollowModal(u.id, 'followers');
+
+    stats.append(followingBtn, followersBtn);
     header.appendChild(stats);
     head.appendChild(header);
     const tabPosts = el('button','active','Posts');
@@ -1657,7 +1800,7 @@ function render() {
 
     feed.textContent = '';
     if (uBanned) {
-      feed.appendChild(renderSuspendedFeedNotice(u));
+      feed.appendChild(renderSuspendedFeedNotice());
       return;
     }
   }
@@ -1971,6 +2114,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeCompose();
     closeSettings();
+    closeFollowModal();
   }
 });
 
