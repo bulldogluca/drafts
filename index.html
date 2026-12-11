@@ -604,6 +604,19 @@
     font-weight: 700;
     color: var(--muted);
   }
+  .reply-target-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .reply-target-label .reply-handle {
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .reply-target-label .reply-handle:hover {
+    text-decoration: underline;
+  }
   .post {
     display: flex;
     gap: 12px;
@@ -614,7 +627,7 @@
     position: relative;
   }
   .post:hover { background: var(--hover); }
-  .post.reply {
+  .post.reply-item {
     padding-left: 18px;
   }
   .post.detail-focus {
@@ -684,7 +697,7 @@
     text-decoration: underline;
   }
 
-  /* Embedded Quote Card (matching screenshot 3) */
+  /* Embedded Quote Card */
   .quote-card {
     margin-top: 10px;
     border: 1px solid var(--border-strong);
@@ -839,7 +852,7 @@
   .check-blue { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.45)); }
   .check-gold { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.45)); }
 
-  /* Affiliate badge: ONLY profile picture */
+  /* Affiliate badge: ONLY show profile picture */
   .aff-avatar-only {
     width: 18px;
     height: 18px;
@@ -1394,7 +1407,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Admin</span>
         </button>
-        <button onclick="sb.auth.signOut()">
+        <button id="sidebarLogoutBtn" type="button" onclick="logoutUser()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Log out</span>
         </button>
@@ -1529,11 +1542,11 @@
       </div>
       <div class="settings-row">
         <span>Edit profile</span>
-        <button onclick="closeSettings(); openEdit()">Open</button>
+        <button type="button" onclick="closeSettings(); openEdit()">Open</button>
       </div>
       <div class="settings-row">
         <span>Account</span>
-        <button style="color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="sb.auth.signOut()">Log out</button>
+        <button type="button" style="color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="logoutUser()">Log out</button>
       </div>
     </div>
   </div>
@@ -1620,7 +1633,6 @@ let me=null, posts=[], likes=[], follows=[], profilesById={}, profilesByHandle={
 let view={t:'all'}, profileTab='posts', detailSubView='replies';
 let replyTo=null, quoteTarget=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='', openMenuPostId=null;
 
-// Fallback store in case DB table doesn't yet have repost_of_id / quote_of_id columns
 const LOCAL_META_KEY = 'drafts_post_meta_v1';
 function getLocalMeta() {
   try { return JSON.parse(localStorage.getItem(LOCAL_META_KEY) || '{}'); } catch { return {}; }
@@ -1688,6 +1700,36 @@ function setAccentColor(val) {
 }
 
 applyThemeState();
+
+async function logoutUser() {
+  clearTimeout(timer);
+  closeSettings();
+  closeCompose();
+  closeFollowModal();
+  try {
+    if ($('editD')?.open) $('editD').close();
+    if ($('admD')?.open) $('admD').close();
+  } catch (_) {}
+
+  try {
+    await sb.auth.signOut({ scope: 'local' });
+  } catch (_) {
+    try { await sb.auth.signOut(); } catch (_) {}
+  }
+
+  // Clear any cached Supabase auth keys so session cannot linger
+  Object.keys(localStorage).forEach(k => {
+    if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+      localStorage.removeItem(k);
+    }
+  });
+
+  me = null;
+  $('banView').classList.add('hide');
+  $('aPass').value = '';
+  $('aErr').textContent = '';
+  showAuth(true);
+}
 
 function getVerifyType(p) {
   if (!p) return 'none';
@@ -1933,7 +1975,6 @@ async function toggleRepost(targetPost) {
 
   let res = await sb.from('posts').insert(payload).select().maybeSingle();
   if (res.error) {
-    // Fallback if repost_of_id column does not exist in DB
     res = await sb.from('posts').insert({
       user_id: me.id,
       body: targetPost.body || '',
@@ -2006,7 +2047,7 @@ function updateQuotePreviews() {
 }
 
 function postEl(p, opts = {}) {
-  const { isReply = false, isFocused = false } = opts;
+  const { isReply = false, isFocused = false, showReplyContext = false } = opts;
 
   const repostOfId = getRepostOfId(p);
   const repostedSource = repostOfId ? posts.find(x => x.id === repostOfId) : null;
@@ -2025,7 +2066,7 @@ function postEl(p, opts = {}) {
 
   const cls = [
     'post',
-    isReply ? 'reply' : '',
+    isReply ? 'reply-item' : '',
     isFocused ? 'detail-focus' : ''
   ].filter(Boolean).join(' ');
 
@@ -2039,6 +2080,25 @@ function postEl(p, opts = {}) {
   const header = nameLine(author);
   header.appendChild(el('span', 'time', ' · ' + ago(displayedPost.created_at)));
   body.appendChild(header);
+
+  if ((isReply || showReplyContext) && displayedPost.parent_id) {
+    const parentPost = posts.find(x => x.id === displayedPost.parent_id);
+    const parentAuthor = parentPost
+      ? (parentPost.profiles || profilesById[parentPost.user_id])
+      : null;
+    if (parentAuthor?.handle) {
+      const rCtx = el('div', 'reply-target-label');
+      rCtx.append(document.createTextNode('Replying to '));
+      const hSpan = el('span', 'reply-handle', '@' + parentAuthor.handle);
+      hSpan.onclick = e => {
+        e.stopPropagation();
+        if (parentPost) openPostDetail(parentPost.id);
+        else openProfile(parentAuthor.handle);
+      };
+      rCtx.appendChild(hSpan);
+      body.appendChild(rCtx);
+    }
+  }
 
   const qId = getQuoteOfId(displayedPost);
   const qOriginal = qId ? posts.find(x => x.id === qId) : null;
@@ -2128,7 +2188,6 @@ function postEl(p, opts = {}) {
     card.appendChild(body);
     wrapper.appendChild(card);
 
-    // Sub-bar matching screenshot 1 & 2 ("Relevant v" and "View quotes >")
     const subBar = el('div', 'detail-subbar');
     const filterBtn = el('button', null, detailSubView === 'quotes' ? 'Quotes' : 'Relevant ▾');
     filterBtn.onclick = () => {
@@ -2392,7 +2451,7 @@ function renderPostDetail(feed, topbar) {
   }
 
   function appendReplyTree(replyPost) {
-    feed.appendChild(postEl(replyPost, { isReply: true }));
+    feed.appendChild(postEl(replyPost, { isReply: true, showReplyContext: true }));
     const children = posts
       .filter(p => p.parent_id === replyPost.id)
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -2539,7 +2598,10 @@ function render() {
     }
 
     list.forEach(p => {
-      feed.appendChild(postEl(p, { isReply: profileTab === 'replies' }));
+      feed.appendChild(postEl(p, {
+        isReply: profileTab === 'replies',
+        showReplyContext: profileTab === 'replies'
+      }));
     });
     return;
   }
@@ -2555,7 +2617,7 @@ function render() {
   const fol=new Set(follows.filter(x=>x.follower===me.id).map(x=>x.followee)); fol.add(me.id);
   let top=posts.filter(p=>!p.parent_id);
   if (view.t==='following') top=top.filter(p=>fol.has(p.user_id));
-  if (view.t==='tag') top=posts.filter(p=>(p.body||'').toLowerCase().includes(view.v.toLowerCase()));
+  if (view.t==='tag') top=posts.filter(p=>!p.parent_id && (p.body||'').toLowerCase().includes(view.v.toLowerCase()));
   if (searchQuery) {
     top = top.filter(p =>
       (p.body||'').toLowerCase().includes(searchQuery) ||
@@ -2580,7 +2642,7 @@ function render() {
 
     if (postReplies.length) {
       const visibleReplies = isHomeFeed ? postReplies.slice(0, 1) : postReplies;
-      visibleReplies.forEach(x => wrap.appendChild(postEl(x, { isReply: true })));
+      visibleReplies.forEach(x => wrap.appendChild(postEl(x, { isReply: true, showReplyContext: true })));
 
       if (isHomeFeed && postReplies.length > 1) {
         const moreBtn = el('button', 'more-replies-btn', `View all ${postReplies.length} replies`);
@@ -2738,7 +2800,6 @@ async function doPost(body, file, isModal=false) {
 
   let res = await sb.from('posts').insert(insertPayload).select().maybeSingle();
   if (res.error && qId) {
-    // Fallback if quote_of_id column does not exist in DB
     res = await sb.from('posts').insert({
       user_id: me.id,
       body: body.trim(),
