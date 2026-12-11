@@ -52,6 +52,7 @@ dialog::backdrop{background:#0009}
     <input id="aHandle" placeholder="Handle (letters, numbers, _)" maxlength="20">
     <input id="aName" placeholder="Display name" maxlength="30">
     <div class="row" style="align-items:center;margin-top:8px"><span class="sub" style="flex:1">Avatar color</span><input id="aColor" type="color" value="#8b9cff" style="width:64px;padding:2px;margin:0" aria-label="Avatar color"></div>
+    <label class="sub" style="display:block;margin-top:10px">Profile picture (optional)<input id="aFile" type="file" accept="image/*"></label>
   </div>
   <input id="aEmail" type="email" placeholder="Email" autocomplete="email">
   <input id="aPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -118,8 +119,10 @@ $('aGo').onclick = async () => {
   const { data: taken } = await sb.from('profiles').select('id').eq('handle', handle).maybeSingle();
   if (taken) { err.textContent = 'That handle is taken.'; return }
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { handle, name: $('aName').value.trim(), color: $('aColor').value } } });
-  if (error) err.textContent = error.message;
-  else if (!data.session) err.textContent = 'Check your email to confirm, then sign in.';
+  if (error) { err.textContent = error.message; return }
+  if (!data.session) { err.textContent = 'Check your email to confirm, then sign in. You can add a photo later in Edit profile.'; return }
+  const af = $('aFile').files[0];
+  if (af) { const u = await upl(af, data.user.id); if (u) { await sb.from('profiles').update({ avatar_url: u }).eq('id', data.user.id); boot(data.user.id) } }
 };
 $('outBtn').onclick = () => sb.auth.signOut();
 sb.auth.onAuthStateChange((_e, s) => { if (s) boot(s.user.id); else { me = null; showAuth(true) } });
@@ -194,9 +197,10 @@ $('admBtn').onclick = async () => {
 };
 
 $('pFile').onchange = e => { pending = e.target.files[0] || null; $('pName').textContent = pending ? pending.name : '' };
-async function upl(file) {
+async function upl(file, uid) {
+  uid = uid || me.id;
   if (!file.type.startsWith('image/') || file.size > 3e6) { alert('Pick an image under 3 MB.'); return null }
-  const path = me.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + (file.name.split('.').pop().replace(/\W/g, '') || 'png');
+  const path = uid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + (file.name.split('.').pop().replace(/\W/g, '') || 'png');
   const { error } = await sb.storage.from('uploads').upload(path, file);
   if (error) { alert(error.message); return null }
   return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
