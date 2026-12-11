@@ -9,22 +9,15 @@
 <style>
   :root {
     --bg: #000000;
-    --card: #16181c;
-    --border: #2f3336;
+    --card: #0f0f0f;
+    --border: #222;
     --text: #e7e9ea;
     --muted: #71767b;
     --accent: #1d9bf0;
     --pink: #f91880;
     --danger: #f4212e;
-    --hover: rgba(231,233,234,0.1);
-  }
-  [data-theme="light"] {
-    --bg: #ffffff;
-    --card: #f7f9f9;
-    --border: #eff3f4;
-    --text: #0f1419;
-    --muted: #536471;
-    --hover: rgba(15,20,25,0.1);
+    --hover: rgba(231,233,234,0.08);
+    --glow: 0 0 20px rgba(29, 155, 240, 0.25);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,129 +26,115 @@
     color: var(--text);
     font-family: Inter, system-ui, sans-serif;
     font-size: 15px;
-    line-height: 1.4;
+    line-height: 1.45;
     min-height: 100vh;
+    overflow-x: hidden;
   }
+
   button, input, textarea, select { font: inherit; color: inherit; border: none; outline: none; background: none; }
-  button { cursor: pointer; }
+  button { cursor: pointer; transition: all 0.2s ease; }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 
   /* ===== BAN PAGE ===== */
   .ban-screen {
     min-height: 100vh;
     display: grid;
     place-items: center;
-    background: #000;
+    background: radial-gradient(ellipse at center, #1a0000 0%, #000 70%);
     padding: 24px;
     text-align: center;
+    animation: fadeIn 0.4s ease;
   }
-  .ban-card {
-    max-width: 480px;
-    width: 100%;
-  }
-  .ban-icon {
-    font-size: 64px;
-    margin-bottom: 16px;
-  }
-  .ban-title {
-    font-size: 28px;
-    font-weight: 800;
-    margin-bottom: 8px;
-  }
+  .ban-card { max-width: 440px; width: 100%; }
+  .ban-icon { font-size: 64px; margin-bottom: 16px; filter: drop-shadow(0 0 12px rgba(244,33,46,0.5)); }
+  .ban-title { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
   .ban-type {
     display: inline-block;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 999px;
     font-size: 13px;
     font-weight: 700;
     margin-bottom: 20px;
   }
-  .ban-type.permanent {
-    background: rgba(244, 33, 46, 0.15);
-    color: #f4212e;
-  }
-  .ban-type.temporary {
-    background: rgba(255, 173, 31, 0.15);
-    color: #ffad1f;
-  }
-  .ban-reason {
-    color: var(--muted);
-    margin-bottom: 24px;
-    font-size: 15px;
-    line-height: 1.5;
-  }
+  .ban-type.permanent { background: rgba(244,33,46,0.15); color: #f4212e; box-shadow: 0 0 12px rgba(244,33,46,0.2); }
+  .ban-type.temporary { background: rgba(255,173,31,0.15); color: #ffad1f; }
+  .ban-reason { color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
   .ban-until {
-    background: #16181c;
-    border: 1px solid #2f3336;
+    background: #111;
+    border: 1px solid #333;
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 24px;
   }
-  .ban-until-label {
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .ban-until-date {
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .ban-footer {
-    color: var(--muted);
-    font-size: 13px;
-  }
+  .ban-until-label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .ban-until-date { font-size: 18px; font-weight: 700; }
+  .ban-footer { color: var(--muted); font-size: 13px; }
 
+  /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: 275px minmax(0, 600px) 350px;
-    max-width: 1280px;
+    grid-template-columns: 260px minmax(0, 600px) 320px;
+    max-width: 1260px;
     margin: 0 auto;
     min-height: 100vh;
   }
 
+  /* Sidebar */
   .sidebar {
-    padding: 4px 12px 0 8px;
+    padding: 8px 8px 0;
     position: sticky;
     top: 0;
     height: 100vh;
     display: flex;
     flex-direction: column;
   }
-  .logo { font-size: 28px; padding: 12px; }
+  .logo {
+    font-size: 28px;
+    padding: 12px;
+    filter: drop-shadow(0 0 8px rgba(29,155,240,0.4));
+  }
   .nav button {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
     width: 100%;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-radius: 999px;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 500;
   }
   .nav button:hover { background: var(--hover); }
   .nav button.active { font-weight: 700; }
-  .nav svg { width: 26px; height: 26px; }
+  .nav svg { width: 25px; height: 25px; }
   .post-btn {
     background: var(--accent);
     color: white;
     font-weight: 700;
-    font-size: 17px;
-    padding: 16px;
+    font-size: 16px;
+    padding: 14px;
     border-radius: 999px;
-    margin: 16px 8px 0;
-    width: calc(100% - 16px);
+    margin: 14px 6px 0;
+    width: calc(100% - 12px);
+    box-shadow: var(--glow);
   }
+  .post-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 0 28px rgba(29,155,240,0.4); }
   .user-pill {
     margin-top: auto;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
+    padding: 10px 12px;
     border-radius: 999px;
     cursor: pointer;
   }
   .user-pill:hover { background: var(--hover); }
 
+  /* Main */
   .main {
     border-left: 1px solid var(--border);
     border-right: 1px solid var(--border);
@@ -164,23 +143,25 @@
   .topbar {
     position: sticky;
     top: 0;
-    background: rgba(0,0,0,0.85);
-    backdrop-filter: blur(12px);
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     padding: 0 16px;
     height: 53px;
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-size: 20px;
+    gap: 18px;
+    font-size: 19px;
     font-weight: 700;
     z-index: 10;
   }
-  [data-theme="light"] .topbar { background: rgba(255,255,255,0.85); }
   .topbar .back {
     font-size: 20px;
-    padding: 8px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
+    display: grid;
+    place-items: center;
   }
   .topbar .back:hover { background: var(--hover); }
   .topbar small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -191,7 +172,7 @@
   }
   .tabs button {
     flex: 1;
-    padding: 16px;
+    padding: 15px;
     font-weight: 500;
     color: var(--muted);
     position: relative;
@@ -208,54 +189,63 @@
     width: 56px;
     height: 4px;
     background: var(--accent);
-    border-radius: 2px;
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 0 12px var(--accent);
   }
 
-  #feed {
-    animation: fadeSlide 0.25s ease;
-  }
+  #feed { animation: fadeSlide 0.3s ease; }
   @keyframes fadeSlide {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
   }
 
   .composer {
     display: flex;
     gap: 12px;
-    padding: 16px;
+    padding: 14px 16px;
     border-bottom: 1px solid var(--border);
   }
   .composer textarea {
     width: 100%;
-    font-size: 20px;
+    font-size: 19px;
     resize: none;
-    min-height: 80px;
+    min-height: 70px;
     background: transparent;
   }
   .composer-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
+    margin-top: 10px;
   }
-  .composer-icons { display: flex; gap: 4px; color: var(--accent); }
+  .composer-icons { display: flex; gap: 2px; color: var(--accent); }
   .composer-icons label {
-    width: 36px; height: 36px;
+    width: 34px; height: 34px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     cursor: pointer;
   }
-  .composer-icons label:hover { background: rgba(29,155,240,0.1); }
+  .composer-icons label:hover { background: rgba(29,155,240,0.12); }
   .btn-post {
     background: var(--accent);
     color: white;
     font-weight: 700;
-    padding: 8px 16px;
+    padding: 8px 18px;
     border-radius: 999px;
     font-size: 14px;
+    box-shadow: 0 0 12px rgba(29,155,240,0.3);
   }
-  .btn-post:disabled { opacity: 0.5; }
+  .btn-post:hover { filter: brightness(1.1); }
+  .btn-post:disabled { opacity: 0.45; box-shadow: none; }
   .reply-ctx {
     color: var(--accent);
     font-size: 13px;
@@ -263,33 +253,38 @@
     cursor: pointer;
   }
 
-  .profile-banner { height: 200px; background: #333; }
-  .profile-header { padding: 12px 16px 16px; position: relative; }
+  /* Profile */
+  .profile-banner {
+    height: 180px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+  }
+  .profile-header { padding: 12px 16px 16px; }
   .profile-avatar-wrap {
-    margin-top: -70px;
+    margin-top: -65px;
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
   }
   .profile-avatar {
-    width: 133px;
-    height: 133px;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     border: 4px solid var(--bg);
     background-size: cover;
     background-position: center;
     display: grid;
     place-items: center;
-    font-size: 48px;
+    font-size: 42px;
     font-weight: 700;
+    box-shadow: 0 0 0 2px #222;
   }
   .profile-actions { display: flex; gap: 8px; }
   .btn-outline {
     border: 1px solid var(--border);
     color: var(--text);
     font-weight: 700;
-    padding: 8px 16px;
+    padding: 7px 16px;
     border-radius: 999px;
   }
   .btn-outline:hover { background: var(--hover); }
@@ -297,7 +292,7 @@
     background: var(--text);
     color: var(--bg);
     font-weight: 700;
-    padding: 8px 18px;
+    padding: 7px 18px;
     border-radius: 999px;
   }
   .profile-name {
@@ -307,7 +302,7 @@
     align-items: center;
     gap: 4px;
   }
-  .profile-handle { color: var(--muted); margin-top: 2px; }
+  .profile-handle { color: var(--muted); margin-top: 1px; }
   .profile-bio { margin-top: 12px; white-space: pre-wrap; }
   .profile-meta {
     display: flex;
@@ -319,21 +314,22 @@
   }
   .profile-stats {
     display: flex;
-    gap: 20px;
+    gap: 18px;
     margin-top: 12px;
     font-size: 14px;
   }
   .profile-stats strong { color: var(--text); }
 
+  /* Posts */
   .post {
     display: flex;
     gap: 12px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
   }
-  .post:hover { background: rgba(255,255,255,0.03); }
-  [data-theme="light"] .post:hover { background: rgba(0,0,0,0.03); }
-  .post.reply { padding-left: 40px; }
+  .post:hover { background: rgba(255,255,255,0.025); }
+  .post.reply { padding-left: 36px; }
   .avatar {
     width: 40px;
     height: 40px;
@@ -354,17 +350,18 @@
     font-size: 11px;
     background: var(--accent);
     color: white;
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 4px;
     font-weight: 600;
   }
-  .check { width: 16px; height: 16px; }
+  .check { width: 16px; height: 16px; filter: drop-shadow(0 0 4px rgba(29,155,240,0.5)); }
   .content { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .content .tag { color: var(--accent); cursor: pointer; }
+  .content .tag:hover { text-decoration: underline; }
   .post-img {
     margin-top: 12px;
     max-width: 100%;
-    max-height: 400px;
+    max-height: 380px;
     border-radius: 16px;
     border: 1px solid var(--border);
     display: block;
@@ -372,8 +369,8 @@
   }
   .actions {
     display: flex;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 8px;
+    margin-top: 10px;
     color: var(--muted);
   }
   .actions button {
@@ -387,92 +384,134 @@
   .actions button:hover { background: rgba(29,155,240,0.1); color: var(--accent); }
   .actions button.liked { color: var(--pink); }
 
+  /* Right */
   .right {
-    padding: 12px 0 0 30px;
+    padding: 12px 0 0 24px;
     position: sticky;
     top: 0;
     height: 100vh;
   }
   .search {
-    background: var(--card);
+    background: #111;
     border-radius: 999px;
-    padding: 12px 16px;
+    padding: 11px 16px;
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     color: var(--muted);
+    border: 1px solid transparent;
   }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .widget {
-    background: var(--card);
+    background: #111;
     border-radius: 16px;
     overflow: hidden;
+    border: 1px solid #1a1a1a;
   }
-  .widget h3 { padding: 12px 16px; font-size: 20px; font-weight: 800; }
-  .widget-item { padding: 12px 16px; }
+  .widget h3 { padding: 12px 16px; font-size: 18px; font-weight: 800; }
+  .widget-item { padding: 11px 16px; }
 
-  .auth-screen { min-height: 100vh; display: grid; place-items: center; }
-  .auth-box { width: 100%; max-width: 400px; padding: 32px; }
-  .auth-box h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  /* Auth */
+  .auth-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at top, #0a1628 0%, #000 60%);
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px;
+    animation: scaleIn 0.35s ease;
+  }
+  .auth-box h1 { font-size: 32px; font-weight: 800; margin-bottom: 6px; }
   .auth-box p { color: var(--muted); margin-bottom: 24px; }
   .auth-box input {
     width: 100%;
     border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 14px;
-    margin-bottom: 16px;
-    background: transparent;
+    border-radius: 8px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+    background: #0a0a0a;
+    transition: border-color 0.2s;
   }
+  .auth-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,155,240,0.15); }
   .auth-box .btn {
     width: 100%;
     background: var(--text);
-    color: var(--bg);
+    color: #000;
     font-weight: 700;
-    padding: 14px;
+    padding: 13px;
     border-radius: 999px;
+    margin-top: 6px;
   }
+  .auth-box .btn:hover { filter: brightness(0.92); }
   .err { color: #f4212e; font-size: 14px; min-height: 20px; }
 
   .empty { padding: 48px 20px; text-align: center; color: var(--muted); }
   .hide { display: none !important; }
 
+  /* ===== MODALS (centered + clean) ===== */
   .modal-backdrop {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.6);
-    display: grid; place-items: center;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: grid;
+    place-items: center;
     z-index: 100;
+    animation: fadeIn 0.2s ease;
+    padding: 16px;
   }
   .modal {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: #0a0a0a;
+    border: 1px solid #222;
     border-radius: 16px;
-    width: min(600px, 95vw);
+    width: min(560px, 100%);
     max-height: 90vh;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    animation: scaleIn 0.25s ease;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
   }
   .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
+    border-bottom: 1px solid #1a1a1a;
   }
-  .modal-body { padding: 0 16px 16px; }
+  .modal-body { padding: 16px; }
+
   .settings-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 14px 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #1a1a1a;
   }
 
-  /* Edit Profile */
+  /* Edit Profile - fixed & centered */
+  dialog {
+    border: none;
+    background: transparent;
+    padding: 0;
+    max-width: 100%;
+  }
+  dialog::backdrop {
+    background: rgba(0,0,0,0.7);
+    animation: fadeIn 0.2s ease;
+  }
   .edit-modal {
-    width: min(600px, 96vw);
+    width: min(560px, 96vw);
     max-height: 90vh;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
     border-radius: 16px;
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: #0a0a0a;
+    border: 1px solid #222;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    animation: scaleIn 0.25s ease;
   }
   .edit-header {
     display: flex;
@@ -481,19 +520,20 @@
     padding: 12px 16px;
     position: sticky;
     top: 0;
-    background: var(--bg);
+    background: #0a0a0a;
     z-index: 5;
+    border-bottom: 1px solid #1a1a1a;
   }
   .edit-header-left {
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-size: 20px;
+    gap: 18px;
+    font-size: 19px;
     font-weight: 700;
   }
   .edit-banner {
-    height: 200px;
-    background: #333;
+    height: 160px;
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
     position: relative;
   }
   .edit-banner-btn {
@@ -501,28 +541,29 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(0,0,0,0.4);
+    background: rgba(0,0,0,0.35);
     color: white;
-    font-size: 24px;
+    font-size: 22px;
     cursor: pointer;
+    transition: background 0.2s;
   }
+  .edit-banner-btn:hover { background: rgba(0,0,0,0.5); }
   .edit-avatar-wrap {
-    margin: -70px 16px 0;
+    margin: -55px 16px 0;
     position: relative;
-    width: 112px;
+    width: 100px;
   }
   .edit-avatar {
-    width: 112px;
-    height: 112px;
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
-    border: 4px solid var(--bg);
+    border: 4px solid #0a0a0a;
     background-size: cover;
     background-position: center;
     display: grid;
     place-items: center;
-    font-size: 40px;
+    font-size: 36px;
     font-weight: 700;
-    position: relative;
   }
   .edit-avatar-btn {
     position: absolute;
@@ -532,43 +573,60 @@
     display: grid;
     place-items: center;
     color: white;
-    font-size: 22px;
+    font-size: 20px;
     cursor: pointer;
   }
-  .edit-fields { padding: 20px 16px 32px; }
-  .field { margin-bottom: 20px; }
+  .edit-fields { padding: 20px 16px 28px; }
+  .field { margin-bottom: 18px; }
   .field label {
     display: block;
     font-size: 13px;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
-  .field input, .field textarea, .field select {
+  .field input, .field textarea {
     width: 100%;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px;
-    font-size: 16px;
+    background: #000;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 15px;
+    transition: border-color 0.2s;
   }
-  .field input:focus, .field textarea:focus, .field select:focus {
+  .field input:focus, .field textarea:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29,155,240,0.15);
   }
-  .field textarea { min-height: 90px; resize: vertical; }
+  .field textarea { min-height: 80px; resize: vertical; }
   .char-count {
     text-align: right;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--muted);
     margin-top: 4px;
   }
 
-  /* Admin ban controls */
+  /* Admin panel */
+  #admD {
+    border: none;
+    background: transparent;
+  }
+  #admD .admin-panel {
+    width: min(480px, 96vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #0a0a0a;
+    border: 1px solid #222;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    animation: scaleIn 0.25s ease;
+  }
   .ban-controls {
     margin-top: 12px;
     padding: 12px;
-    background: #1a1a1a;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    background: #111;
+    border-radius: 10px;
+    border: 1px solid #2a2a2a;
   }
   .ban-controls label {
     display: block;
@@ -576,32 +634,22 @@
     color: var(--muted);
     margin-bottom: 4px;
   }
-  .ban-controls input, .ban-controls select, .ban-controls textarea {
+  .ban-controls input,
+  .ban-controls select,
+  .ban-controls textarea {
     width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 8px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 8px 10px;
     margin-bottom: 8px;
     background: #000;
   }
 
-  dialog {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 0;
-    width: min(600px, 96vw);
-    max-height: 90vh;
-    overflow: auto;
-  }
-  dialog::backdrop { background: rgba(0,0,0,0.7); }
-
   @media (max-width: 1000px) {
-    .layout { grid-template-columns: 80px minmax(0, 1fr); }
+    .layout { grid-template-columns: 72px minmax(0, 1fr); }
     .right { display: none; }
     .nav span, .post-btn span, .user-pill .meta { display: none; }
-    .post-btn { width: 50px; padding: 14px; margin: 12px auto; }
+    .post-btn { width: 48px; padding: 13px; margin: 12px auto; }
   }
 </style>
 </head>
@@ -633,16 +681,16 @@
     <div id="signupFields" class="hide">
       <input id="aHandle" placeholder="Handle" maxlength="20">
       <input id="aName" placeholder="Display name" maxlength="30">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
         <span style="color:var(--muted)">Avatar color</span>
-        <input id="aColor" type="color" value="#1d9bf0" style="width:40px;height:32px;border:none">
+        <input id="aColor" type="color" value="#1d9bf0" style="width:42px;height:32px;border:none;border-radius:6px">
       </div>
     </div>
     <input id="aEmail" type="email" placeholder="Email">
     <input id="aPass" type="password" placeholder="Password">
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">Sign in</button>
-    <div style="margin-top:20px;text-align:center">
+    <div style="margin-top:18px;text-align:center">
       <button id="aSwap" style="color:var(--accent)">Create an account</button>
     </div>
   </div>
@@ -720,14 +768,14 @@
 <div id="composeModal" class="modal-backdrop hide">
   <div class="modal">
     <div class="modal-header">
-      <button onclick="closeCompose()" style="font-size:20px">✕</button>
+      <button onclick="closeCompose()" style="font-size:20px;width:34px;height:34px;border-radius:50%">✕</button>
       <button class="btn-post" id="modalSend" disabled>Post</button>
     </div>
     <div class="modal-body">
       <div style="display:flex;gap:12px">
         <div id="modalAv" class="avatar"></div>
         <div style="flex:1">
-          <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:20px;min-height:120px;background:transparent"></textarea>
+          <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:19px;min-height:110px;background:transparent"></textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
             <label style="color:var(--accent);cursor:pointer">🖼 Media<input id="modalFile" type="file" accept="image/*" hidden></label>
             <span id="modalCnt" style="color:var(--muted);font-size:13px">0/500</span>
@@ -741,7 +789,7 @@
 
 <!-- Settings -->
 <div id="settingsModal" class="modal-backdrop hide">
-  <div class="modal" style="width:min(400px,95vw)">
+  <div class="modal" style="width:min(380px,96vw)">
     <div class="modal-header">
       <button onclick="closeSettings()" style="font-size:20px">✕</button>
       <strong>Settings</strong>
@@ -769,7 +817,7 @@
   <div class="edit-modal">
     <div class="edit-header">
       <div class="edit-header-left">
-        <button onclick="editD.close()" style="font-size:20px">✕</button>
+        <button onclick="editD.close()" style="font-size:20px;width:34px;height:34px;border-radius:50%">✕</button>
         <span>Edit profile</span>
       </div>
       <button class="btn-post" id="eSave">Save</button>
@@ -794,15 +842,16 @@
       </div>
       <div class="field">
         <label>Avatar color</label>
-        <input id="eColor" type="color" style="width:60px;height:36px;padding:0;border:1px solid var(--border);border-radius:4px">
+        <input id="eColor" type="color" style="width:56px;height:34px;padding:0;border:1px solid #333;border-radius:6px">
       </div>
     </div>
   </div>
 </dialog>
 
+<!-- Admin -->
 <dialog id="admD">
-  <div style="padding:20px">
-    <h2 style="margin-bottom:16px">Admin · Members</h2>
+  <div class="admin-panel">
+    <h2 style="margin-bottom:16px;font-size:20px">Admin · Members</h2>
     <div id="admList"></div>
     <button onclick="admD.close()" style="margin-top:16px;color:var(--muted)">Close</button>
   </div>
@@ -865,35 +914,29 @@ function toggleTheme() {
 }
 (function(){ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme','light'); })();
 
-// ===== BAN SYSTEM =====
 function showBanPage(profile) {
   $('authView').classList.add('hide');
   $('appView').classList.add('hide');
   $('banView').classList.remove('hide');
-
   const isPermanent = !profile.banned_until;
   const typeEl = $('banType');
   typeEl.textContent = isPermanent ? 'Permanent Ban' : 'Temporary Ban';
   typeEl.className = 'ban-type ' + (isPermanent ? 'permanent' : 'temporary');
-
   $('banReason').textContent = profile.ban_reason || 'No reason provided.';
-
   if (isPermanent) {
     $('banUntilWrap').classList.add('hide');
   } else {
     $('banUntilWrap').classList.remove('hide');
-    const until = new Date(profile.banned_until);
-    $('banUntilDate').textContent = until.toLocaleString();
+    $('banUntilDate').textContent = new Date(profile.banned_until).toLocaleString();
   }
 }
 
 function isCurrentlyBanned(profile) {
   if (!profile.is_banned) return false;
-  if (!profile.banned_until) return true; // permanent
-  return new Date(profile.banned_until) > new Date(); // still in effect
+  if (!profile.banned_until) return true;
+  return new Date(profile.banned_until) > new Date();
 }
 
-// Auth
 function showAuth(on){ $('authView').classList.toggle('hide',!on); $('appView').classList.toggle('hide',on); }
 function setSignup(v){
   signup=v;
@@ -925,13 +968,7 @@ sb.auth.onAuthStateChange((_e,s)=>{ if(s) boot(s.user.id); else { me=null; showA
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
-
-  // BAN CHECK - happens early
-  if (isCurrentlyBanned(data)) {
-    showBanPage(data);
-    return; // stop everything
-  }
-
+  if (isCurrentlyBanned(data)) { showBanPage(data); return; }
   me=data;
   $('banView').classList.add('hide');
   showAuth(false);
@@ -1048,13 +1085,11 @@ function render() {
     const u = view.u;
     const banner = el('div','profile-banner');
     head.appendChild(banner);
-
     const header = el('div','profile-header');
     const avWrap = el('div','profile-avatar-wrap');
     const av = el('div','profile-avatar');
     avatar(u, av, true);
     avWrap.appendChild(av);
-
     const actions = el('div','profile-actions');
     if (u.id === me.id) {
       const editBtn = el('button','btn-outline','Edit profile');
@@ -1072,7 +1107,6 @@ function render() {
     }
     avWrap.appendChild(actions);
     header.appendChild(avWrap);
-
     const nameRow = el('div','profile-name');
     nameRow.appendChild(document.createTextNode(u.display_name));
     if (u.verified) { const s = el('span'); s.innerHTML = CHECK; nameRow.appendChild(s); }
@@ -1080,22 +1114,18 @@ function render() {
     header.appendChild(nameRow);
     header.appendChild(el('div','profile-handle', '@'+u.handle));
     if (u.bio) header.appendChild(el('div','profile-bio', u.bio));
-
     const meta = el('div','profile-meta');
     const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     meta.innerHTML = `📅 Joined ${joined}`;
     header.appendChild(meta);
-
     const followers = follows.filter(x => x.followee === u.id).length;
     const following = follows.filter(x => x.follower === u.id).length;
     const stats = el('div','profile-stats');
     stats.innerHTML = `<span><strong>${following}</strong> Following</span><span><strong>${followers}</strong> Followers</span>`;
     header.appendChild(stats);
     head.appendChild(header);
-
     const tabPosts = el('button','active','Posts');
     tabs.appendChild(tabPosts);
-
     topbar.innerHTML = `
       <button class="back" onclick="goHome()">←</button>
       <div>
@@ -1131,7 +1161,6 @@ function render() {
   });
 }
 
-// Routing
 function goHome() {
   view = { t: 'all' };
   location.hash = '';
@@ -1139,9 +1168,7 @@ function goHome() {
   $('navHome').classList.add('active');
   render();
 }
-function openMyProfile() {
-  openProfile(me.handle);
-}
+function openMyProfile() { openProfile(me.handle); }
 function openProfile(handle) {
   location.hash = '#/profile/' + handle;
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
@@ -1153,23 +1180,14 @@ async function handleRoute() {
   if (hash.startsWith('/profile/')) {
     const handle = hash.replace('/profile/', '').toLowerCase();
     const { data } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
-    if (data) {
-      view = { t: 'user', u: data };
-      render();
-      return;
-    }
+    if (data) { view = { t: 'user', u: data }; render(); return; }
   }
-  if (hash === '/following') {
-    view = { t: 'following' };
-    render();
-    return;
-  }
+  if (hash === '/following') { view = { t: 'following' }; render(); return; }
   view = { t: 'all' };
   render();
 }
 window.addEventListener('hashchange', handleRoute);
 
-// Compose + Settings
 function openCompose() {
   $('composeModal').classList.remove('hide');
   $('modalTxt').value = '';
@@ -1193,8 +1211,7 @@ function openEdit() {
   $('eColor').value = me.color || '#1d9bf0';
   $('eNameCount').textContent = (me.display_name || '').length;
   $('eBioCount').textContent = (me.bio || '').length;
-  const preview = $('eAvatarPreview');
-  avatar(me, preview, true);
+  avatar(me, $('eAvatarPreview'), true);
   $('editD').showModal();
 }
 
@@ -1275,36 +1292,26 @@ $('eSave').onclick = async () => {
   boot(me.id);
 };
 
-// ===== ADMIN with Ban controls =====
 async function openAdmin() {
   const { data } = await sb.from('profiles').select('*').order('created_at');
   const box = $('admList'); box.textContent = '';
-
   (data||[]).forEach(u => {
     const row = el('div');
-    row.style.cssText = 'margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)';
-
+    row.style.cssText = 'margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #222';
     row.innerHTML = `<div style="font-weight:700;margin-bottom:8px">${u.display_name} @${u.handle}</div>`;
-
-    // Normal fields
-    const nm = el('input'); nm.value = u.display_name; nm.placeholder = 'Display name';
-    const bd = el('input'); bd.value = u.badge || ''; bd.placeholder = 'Badge';
+    const nm = el('input'); nm.value = u.display_name; nm.placeholder = 'Display name'; nm.style.cssText = 'width:100%;border:1px solid #333;border-radius:6px;padding:8px;margin-bottom:6px;background:#000';
+    const bd = el('input'); bd.value = u.badge || ''; bd.placeholder = 'Badge'; bd.style.cssText = 'width:100%;border:1px solid #333;border-radius:6px;padding:8px;margin-bottom:6px;background:#000';
     const lab = el('label'); lab.style.cssText = 'display:flex;gap:8px;margin:8px 0;align-items:center';
     const cb = el('input'); cb.type = 'checkbox'; cb.checked = u.verified;
     lab.append(cb, document.createTextNode(' Verified'));
 
-    // Ban controls
     const banBox = el('div', 'ban-controls');
     banBox.innerHTML = `<div style="font-weight:600;margin-bottom:8px;color:${u.is_banned ? '#f4212e' : 'inherit'}">${u.is_banned ? '🚫 Currently Banned' : 'Ban controls'}</div>`;
-
     const banCheck = el('label');
     const banCb = el('input'); banCb.type = 'checkbox'; banCb.checked = u.is_banned;
     banCheck.append(banCb, document.createTextNode(' Banned'));
     banCheck.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
-
     const reason = el('textarea'); reason.placeholder = 'Ban reason'; reason.value = u.ban_reason || ''; reason.rows = 2;
-
-    const durationLabel = el('label'); durationLabel.textContent = 'Duration';
     const duration = el('select');
     duration.innerHTML = `
       <option value="permanent">Permanent</option>
@@ -1313,12 +1320,13 @@ async function openAdmin() {
       <option value="7d">7 days</option>
       <option value="30d">30 days</option>
     `;
-    if (u.banned_until) duration.value = '24h'; // rough default
-
-    banBox.append(banCheck, reason, durationLabel, duration);
+    banBox.append(banCheck, reason, el('label'), duration);
+    banBox.querySelector('label:last-of-type')?.remove();
+    const durLabel = el('label'); durLabel.textContent = 'Duration';
+    banBox.insertBefore(durLabel, duration);
 
     const go = el('button','btn-post','Save');
-    go.style.marginTop = '12px';
+    go.style.marginTop = '10px';
     go.onclick = async () => {
       let banned_until = null;
       if (banCb.checked && duration.value !== 'permanent') {
@@ -1329,8 +1337,6 @@ async function openAdmin() {
         if (duration.value === '30d') now.setDate(now.getDate() + 30);
         banned_until = now.toISOString();
       }
-
-      // Update profile
       const { error } = await sb.from('profiles').update({
         display_name: nm.value.trim() || u.display_name,
         badge: bd.value.trim() || null,
@@ -1339,14 +1345,10 @@ async function openAdmin() {
         ban_reason: reason.value.trim(),
         banned_until: banCb.checked ? banned_until : null
       }).eq('id', u.id);
-
-      // Also call the old admin_set for compatibility
       await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
-
       go.textContent = error ? 'Failed' : 'Saved';
-      if (!error) setTimeout(() => openAdmin(), 600);
+      if (!error) setTimeout(() => openAdmin(), 500);
     };
-
     row.append(nm, bd, lab, banBox, go);
     box.appendChild(row);
   });
