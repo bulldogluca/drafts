@@ -17,6 +17,7 @@
     --text: #f1f3f5;
     --muted: #8b929a;
     --accent: #38bdf8;
+    --gold: #fbbf24;
     --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
     --pink: #f43f5e;
     --danger: #ef4444;
@@ -443,9 +444,12 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
   .profile-handle { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .profile-bio { margin-top: 12px; white-space: pre-wrap; line-height: 1.5; }
+  .profile-bio { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  .bio-link { color: var(--accent); cursor: pointer; font-weight: 500; }
+  .bio-link:hover { text-decoration: underline; }
   .profile-meta {
     display: flex;
     align-items: center;
@@ -464,7 +468,7 @@
   }
   .profile-stats strong { color: var(--text); }
 
-  /* ===== POSTS ===== */
+  /* ===== POSTS & BADGES ===== */
   .post {
     display: flex;
     gap: 12px;
@@ -513,7 +517,47 @@
     border-radius: 6px;
     font-weight: 700;
   }
-  .check { width: 16px; height: 16px; display: block; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45)); }
+  .check { width: 16px; height: 16px; display: inline-flex; align-items: center; flex-shrink: 0; }
+  .check svg { width: 16px; height: 16px; display: block; }
+  .check-blue { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45)); }
+  .check-gold { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.45)); }
+
+  .aff-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 7px 1px 3px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: all 0.15s ease;
+  }
+  .aff-pill:hover {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: var(--text);
+  }
+  .aff-mark {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+  }
+
   .content { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .content .tag { color: var(--accent); cursor: pointer; font-weight: 500; }
   .content .tag:hover { text-decoration: underline; }
@@ -883,7 +927,14 @@
     border: 1px solid var(--border);
     border-radius: 14px;
   }
-  .admin-input {
+  .admin-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 6px 0 4px;
+  }
+  .admin-input, .admin-field-select {
     width: 100%;
     background: var(--input-bg);
     color: var(--text);
@@ -893,7 +944,7 @@
     margin-bottom: 8px;
     font-size: 14px;
   }
-  .admin-input:focus { border-color: var(--accent); }
+  .admin-input:focus, .admin-field-select:focus { border-color: var(--accent); }
   .ban-controls {
     margin-top: 10px;
     padding: 12px;
@@ -973,7 +1024,7 @@
   <div class="auth-box">
     <div class="auth-logo-wrap" data-brand-slot></div>
     <h1>Drafts</h1>
-    <p id="authSub">Sign in to Drafts</p>
+    <p id="authSub">Sign in to the flock</p>
     <div id="signupFields" class="hide">
       <input id="aHandle" placeholder="Handle" maxlength="20">
       <input id="aName" placeholder="Display name" maxlength="30">
@@ -1058,7 +1109,7 @@
         <h3>Roleplay tips</h3>
         <div class="widget-item">
           <div style="font-weight:700;font-size:14px">Use @handles</div>
-          <div style="color:var(--muted);font-size:13px;margin-top:2px">Mention your friend with @theirhandle</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:2px">Mention characters in posts or bios with @handle</div>
         </div>
         <div class="widget-item">
           <div style="font-weight:700;font-size:14px">Hashtags work</div>
@@ -1162,7 +1213,7 @@
       </div>
       <div class="field">
         <label>Bio</label>
-        <textarea id="eBio" maxlength="160" placeholder="Bio"></textarea>
+        <textarea id="eBio" maxlength="160" placeholder="Bio — use @handle to mention someone"></textarea>
         <div class="char-count"><span id="eBioCount">0</span>/160</div>
       </div>
       <div class="field">
@@ -1208,10 +1259,13 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
 
-let me=null, posts=[], likes=[], follows=[], view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
+let me=null, posts=[], likes=[], follows=[], profilesMap={}, view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
+
+const BADGE_PATH = "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z";
 
 const ICONS = {
-  check: `<svg class="check" viewBox="0 0 24 24"><path fill="#38bdf8" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z"/></svg>`,
+  checkBlue: `<span class="check check-blue" title="Verified"><svg viewBox="0 0 24 24"><path fill="#38bdf8" d="${BADGE_PATH}"/></svg></span>`,
+  checkGold: `<span class="check check-gold" title="Verified Organization"><svg viewBox="0 0 24 24"><path fill="#fbbf24" d="${BADGE_PATH}"/></svg></span>`,
   heart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   heartFill: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   reply: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
@@ -1219,6 +1273,45 @@ const ICONS = {
   calendar: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   arrowLeft: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`
 };
+
+function getVerifyType(p) {
+  if (!p) return 'none';
+  if (p.verify_type === 'gold' || p.verify_type === 'blue') return p.verify_type;
+  return p.verified ? 'blue' : 'none';
+}
+
+function verifyBadgeEl(p) {
+  const vt = getVerifyType(p);
+  if (vt === 'gold') {
+    const s = el('span');
+    s.innerHTML = ICONS.checkGold;
+    return s;
+  }
+  if (vt === 'blue') {
+    const s = el('span');
+    s.innerHTML = ICONS.checkBlue;
+    return s;
+  }
+  return null;
+}
+
+function affiliatedEl(p) {
+  const raw = (p?.affiliated_handle || '').replace(/^@+/, '').trim().toLowerCase();
+  if (!raw) return null;
+  const target = profilesMap[raw];
+  const label = target?.display_name || raw;
+  const pill = el('span', 'aff-pill');
+  pill.title = `Affiliated with @${raw}`;
+  const mark = el('span', 'aff-mark');
+  if (target?.avatar_url) {
+    mark.style.backgroundImage = `url("${target.avatar_url}")`;
+  } else {
+    mark.textContent = label[0].toUpperCase();
+  }
+  pill.append(mark, document.createTextNode(label));
+  pill.onclick = e => { e.stopPropagation(); openProfile(raw); };
+  return pill;
+}
 
 function avatar(p, node, big=false) {
   const a = node || el('div', big ? 'profile-avatar' : 'avatar');
@@ -1243,7 +1336,10 @@ function nameLine(p) {
   const n = el('span','name', p.display_name);
   n.onclick = e => { e.stopPropagation(); openProfile(p.handle); };
   wrap.appendChild(n);
-  if (p.verified) { const s=el('span'); s.innerHTML=ICONS.check; wrap.appendChild(s); }
+  const vb = verifyBadgeEl(p);
+  if (vb) wrap.appendChild(vb);
+  const aff = affiliatedEl(p);
+  if (aff) wrap.appendChild(aff);
   if (p.badge) wrap.appendChild(el('span','badge', p.badge));
   wrap.appendChild(el('span','handle', '@'+p.handle));
   return wrap;
@@ -1342,24 +1438,27 @@ async function boot(uid) {
 }
 
 async function load() {
-  const [p,l,f] = await Promise.all([
+  const [p,l,f,pr] = await Promise.all([
     sb.from('posts')
-      .select('*, profiles!posts_user_id_fkey(handle,display_name,color,verified,badge,avatar_url)')
+      .select('*, profiles!posts_user_id_fkey(*)')
       .order('created_at',{ascending:false})
       .limit(300),
     sb.from('likes').select('*'),
-    sb.from('follows').select('*')
+    sb.from('follows').select('*'),
+    sb.from('profiles').select('*')
   ]);
   posts = p.data || [];
   likes = l.data || [];
   follows = f.data || [];
+  profilesMap = {};
+  (pr.data || []).forEach(u => { if (u.handle) profilesMap[u.handle.toLowerCase()] = u; });
   render();
 }
 
-function rich(box,text) {
+function rich(box, text, linkClass = 'tag') {
   text.split(/(#\w+|@\w+)/g).forEach(s=>{
     if (/^[#@]\w+$/.test(s)) {
-      const a=el('span','tag',s);
+      const a=el('span', linkClass, s);
       a.onclick=e=>{ e.stopPropagation(); s[0]==='#' ? (view={t:'tag',v:s},render()) : openProfile(s.slice(1).toLowerCase()); };
       box.appendChild(a);
     } else box.appendChild(document.createTextNode(s));
@@ -1473,11 +1572,18 @@ function render() {
     header.appendChild(avWrap);
     const nameRow = el('div','profile-name');
     nameRow.appendChild(document.createTextNode(u.display_name));
-    if (u.verified) { const s = el('span'); s.innerHTML = ICONS.check; nameRow.appendChild(s); }
+    const vb = verifyBadgeEl(u);
+    if (vb) nameRow.appendChild(vb);
+    const aff = affiliatedEl(u);
+    if (aff) nameRow.appendChild(aff);
     if (u.badge) nameRow.appendChild(el('span','badge', u.badge));
     header.appendChild(nameRow);
     header.appendChild(el('div','profile-handle', '@'+u.handle));
-    if (u.bio) header.appendChild(el('div','profile-bio', u.bio));
+    if (u.bio) {
+      const bioEl = el('div','profile-bio');
+      rich(bioEl, u.bio, 'bio-link');
+      header.appendChild(bioEl);
+    }
     const meta = el('div','profile-meta');
     const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     meta.innerHTML = `${ICONS.calendar}<span>Joined ${joined}</span>`;
@@ -1710,7 +1816,7 @@ async function openAdmin(selectedId = '') {
     editorWrap.textContent = '';
     const u = users.find(x => x.id === uid);
     if (!u) {
-      editorWrap.appendChild(el('div', 'admin-empty', 'Choose a member from the dropdown above to edit their profile, badge, or ban status.'));
+      editorWrap.appendChild(el('div', 'admin-empty', 'Choose a member from the dropdown above to edit their profile, verification, affiliation, or ban status.'));
       return;
     }
 
@@ -1718,13 +1824,25 @@ async function openAdmin(selectedId = '') {
     row.style.marginBottom = '0';
     row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${u.display_name} <span style="color:var(--muted);font-weight:500">@${u.handle}</span></div>`;
 
+    const nmLabel = el('label', 'admin-label', 'Display name');
     const nm = el('input', 'admin-input'); nm.value = u.display_name; nm.placeholder = 'Display name';
+
+    const bdLabel = el('label', 'admin-label', 'Role / Title badge');
     const bd = el('input', 'admin-input'); bd.value = u.badge || ''; bd.placeholder = 'Badge (e.g. Mod, VIP)';
 
-    const lab = el('label', 'checkbox-row');
-    lab.style.margin = '8px 0 10px';
-    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!u.verified;
-    lab.append(cb, document.createTextNode('Verified checkmark'));
+    const verLabel = el('label', 'admin-label', 'Verification type');
+    const verSelect = el('select', 'admin-field-select');
+    verSelect.innerHTML = `
+      <option value="none">None</option>
+      <option value="blue">Blue checkmark (Meets requirements)</option>
+      <option value="gold">Gold checkmark (Official business / org)</option>
+    `;
+    verSelect.value = getVerifyType(u);
+
+    const affLabel = el('label', 'admin-label', 'Affiliated with (handle)');
+    const affInput = el('input', 'admin-input');
+    affInput.value = u.affiliated_handle || '';
+    affInput.placeholder = 'e.g. org_handle (optional)';
 
     const banBox = el('div', 'ban-controls');
     const banTitle = el('div');
@@ -1764,21 +1882,25 @@ async function openAdmin(selectedId = '') {
         if (duration.value === '30d') now.setDate(now.getDate() + 30);
         banned_until = now.toISOString();
       }
+      const vt = verSelect.value;
+      const cleanAff = affInput.value.replace(/^@+/, '').trim().toLowerCase() || null;
       const { error } = await sb.from('profiles').update({
         display_name: nm.value.trim() || u.display_name,
         badge: bd.value.trim() || null,
-        verified: cb.checked,
+        verified: vt !== 'none',
+        verify_type: vt,
+        affiliated_handle: cleanAff,
         is_banned: banCb.checked,
         ban_reason: reason.value.trim(),
         banned_until: banCb.checked ? banned_until : null
       }).eq('id', u.id);
-      await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
+      await sb.rpc('admin_set', { target: u.id, v: vt !== 'none', b: bd.value.trim(), n: nm.value.trim() });
       go.disabled = false;
       go.textContent = error ? 'Failed' : 'Saved';
       if (!error) setTimeout(() => openAdmin(u.id), 600);
     };
 
-    row.append(nm, bd, lab, banBox, go);
+    row.append(nmLabel, nm, bdLabel, bd, verLabel, verSelect, affLabel, affInput, banBox, go);
     editorWrap.appendChild(row);
   }
 
