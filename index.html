@@ -156,6 +156,36 @@
   .ban-until-date { font-size: 17px; font-weight: 700; }
   .ban-footer { color: var(--muted); font-size: 13px; }
 
+  /* ===== INLINE PROFILE SUSPENDED NOTICE (BELOW RED LINE) ===== */
+  .profile-suspended-box {
+    padding: 44px 28px;
+    text-align: left;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .profile-suspended-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .profile-suspended-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .profile-suspended-sub .accent-link {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .profile-suspended-meta {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
   /* ===== LAYOUT ===== */
   .layout {
     display: grid;
@@ -1024,7 +1054,7 @@
   <div class="auth-box">
     <div class="auth-logo-wrap" data-brand-slot></div>
     <h1>Drafts</h1>
-    <p id="authSub">Sign in to the flock</p>
+    <p id="authSub">Sign in to Drafts</p>
     <div id="signupFields" class="hide">
       <input id="aHandle" placeholder="Handle" maxlength="20">
       <input id="aName" placeholder="Display name" maxlength="30">
@@ -1106,7 +1136,7 @@
         <input id="searchInput" placeholder="Search posts or #tags">
       </div>
       <div class="widget">
-        <h3>Tips</h3>
+        <h3>Roleplay tips</h3>
         <div class="widget-item">
           <div style="font-weight:700;font-size:14px">Use @handles</div>
           <div style="color:var(--muted);font-size:13px;margin-top:2px">Mention characters in posts or bios with @handle</div>
@@ -1381,7 +1411,7 @@ function showBanPage(profile) {
 }
 
 function isCurrentlyBanned(profile) {
-  if (!profile.is_banned) return false;
+  if (!profile || !profile.is_banned) return false;
   if (!profile.banned_until) return true;
   return new Date(profile.banned_until) > new Date();
 }
@@ -1521,6 +1551,26 @@ function postEl(p, isReply) {
   return card;
 }
 
+function renderSuspendedFeedNotice(u) {
+  const box = el('div', 'profile-suspended-box');
+  box.appendChild(el('div', 'profile-suspended-title', 'Account suspended'));
+
+  const sub = el('div', 'profile-suspended-sub');
+  sub.append(
+    document.createTextNode('Drafts suspends accounts which violate the '),
+    el('span', 'accent-link', 'Drafts Rules')
+  );
+  box.appendChild(sub);
+
+  const details = [];
+  if (u.ban_reason) details.push(`Reason: ${u.ban_reason}`);
+  if (u.banned_until) details.push(`Suspended until: ${new Date(u.banned_until).toLocaleString()}`);
+  if (details.length) {
+    box.appendChild(el('div', 'profile-suspended-meta', details.join(' · ')));
+  }
+  return box;
+}
+
 function render() {
   const feed = $('feed');
   feed.style.animation = 'none';
@@ -1545,6 +1595,7 @@ function render() {
 
   if (view.t==='user') {
     const u = view.u;
+    const uBanned = isCurrentlyBanned(u);
     const banner = el('div','profile-banner');
     if (u.banner_url) banner.style.backgroundImage = `url("${u.banner_url}")`;
     head.appendChild(banner);
@@ -1600,9 +1651,15 @@ function render() {
       <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
       <div>
         <div>${u.display_name}</div>
-        <small>${posts.filter(p => p.user_id === u.id && !p.parent_id).length} posts</small>
+        <small>${uBanned ? 'Suspended' : posts.filter(p => p.user_id === u.id && !p.parent_id).length + ' posts'}</small>
       </div>
     `;
+
+    feed.textContent = '';
+    if (uBanned) {
+      feed.appendChild(renderSuspendedFeedNotice(u));
+      return;
+    }
   }
 
   if (view.t==='tag') {
