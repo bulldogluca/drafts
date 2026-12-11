@@ -1402,7 +1402,7 @@
         <input id="aColor" type="color" value="#38bdf8" style="width:38px;height:28px;border:none;border-radius:6px;cursor:pointer">
       </div>
     </div>
-    <input id="aEmail" type="email" placeholder="Email">
+    <input id="aEmail" type="text" placeholder="Email or username">
     <input id="aPass" type="password" placeholder="Password">
     <div class="err" id="aErr"></div>
     <button class="btn" id="aGo">Sign in</button>
@@ -1887,6 +1887,7 @@ function setSignup(v){
   $('aGo').textContent = v ? 'Create account' : 'Sign in';
   $('aSwap').textContent = v ? 'Already have an account? Sign in' : 'Create an account';
   $('authSub').textContent = v ? 'Join Drafts' : 'Sign in to Drafts';
+  $('aEmail').placeholder = v ? 'Email' : 'Email or username';
   $('aErr').textContent='';
 }
 $('aSwap').onclick = () => setSignup(!signup);
@@ -1894,10 +1895,17 @@ $('aGo').onclick = async () => {
   const email=$('aEmail').value.trim(), password=$('aPass').value, err=$('aErr');
   err.textContent='';
   if (!signup) {
-    const {error} = await sb.auth.signInWithPassword({email,password});
+    let loginEmail = email;
+    if (!email.includes('@')) {
+      const { data: found } = await sb.rpc('login_email', { h: email.toLowerCase(), pw: password });
+      if (!found) { err.textContent = 'Wrong username or password.'; return; }
+      loginEmail = found;
+    }
+    const {error} = await sb.auth.signInWithPassword({email: loginEmail, password});
     if (error) err.textContent=error.message;
     return;
   }
+  if (!email.includes('@')) { err.textContent = 'Enter a valid email to create an account.'; return; }
   const handle=$('aHandle').value.trim().toLowerCase();
   if (!/^\w{2,20}$/.test(handle)) { err.textContent='Handle: 2-20 letters, numbers or _'; return; }
   const {data:taken} = await sb.from('profiles').select('id').eq('handle',handle).maybeSingle();
