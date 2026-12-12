@@ -1392,33 +1392,6 @@
 .auth2-mark svg { width: min(34vw, 420px); height: auto; }
 .auth2-mark svg * { fill: none !important; stroke: var(--border-strong); stroke-width: 1.3; }
 @media (max-width: 860px) { .auth2-right { display: none; } .auth2-title { font-size: 38px; } }
-.admin-panel { width: min(900px, 95vw) !important; max-height: 88vh; padding: 0 !important; overflow: hidden !important; display: flex; flex-direction: column; border-radius: 26px !important; background: linear-gradient(180deg, rgba(var(--accent-rgb), .12), transparent 150px), var(--card) !important; }
-.admin-header { padding: 22px 26px 14px !important; margin: 0 !important; border: none !important; }
-#admList { padding: 0 26px 26px; overflow-y: auto; flex: 1; }
-.adm-tabs { display: flex; gap: 4px; background: var(--input-bg); padding: 4px; border-radius: 999px; width: max-content; margin-bottom: 16px; }
-.adm-tabs button { padding: 8px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); }
-.adm-tabs button.on { background: var(--accent-grad); color: #fff; box-shadow: var(--glow); }
-.adm-stats { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-.adm-stat { flex: 1; min-width: 110px; padding: 12px 16px; border-radius: 16px; background: var(--input-bg); border: 1px solid var(--border); }
-.adm-stat b { display: block; font-size: 24px; letter-spacing: -.02em; }
-.adm-stat span { font-size: 12px; color: var(--muted); }
-.adm-layout { display: grid; grid-template-columns: 270px 1fr; gap: 18px; min-height: 320px; }
-.adm-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.adm-search { width: 100%; padding: 11px 14px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); }
-.adm-search:focus { border-color: var(--accent); }
-.adm-users { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 46vh; }
-.adm-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; text-align: left; width: 100%; }
-.adm-user:hover { background: var(--hover); }
-.adm-user.on { background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .45); }
-.adm-user .avatar { width: 34px; height: 34px; font-size: 14px; cursor: inherit; }
-.adm-user small { color: var(--muted); display: block; }
-.adm-user .tag { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(239, 68, 68, .18); color: #f87171; }
-.adm-detail { min-width: 0; }
-.adm-report { padding: 14px 16px; border-radius: 16px; background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 10px; }
-.adm-report .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.adm-report .row button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 600; }
-.adm-report .row button.danger { color: #f87171; border-color: rgba(239, 68, 68, .4); }
-@media (max-width: 700px) { .adm-layout { grid-template-columns: 1fr; } }
 .mn-pop { position: fixed; z-index: 9999; min-width: 200px; padding: 6px; border-radius: 16px; background: var(--bg-elevated); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--border-strong); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); animation: scaleIn .14s ease; transform-origin: top right; }
 .mn-pop button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; font-weight: 600; font-size: 14px; }
 .mn-pop button:hover, .mn-pop button.on { background: var(--hover); }
@@ -1442,27 +1415,311 @@
 .rp-opt:hover { background: var(--hover); }
 .rp-opt.on { border-color: var(--accent); background: rgba(var(--accent-rgb), .12); }
 .rp-note { width: 100%; min-height: 70px; margin-top: 6px; padding: 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); resize: vertical; }
+
+/* ===================================================================
+   v4: motion system, login, checkmark, moderation screens, admin console
+   =================================================================== */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); --c-ban: #ef4444; --c-warn: #fbbf24; --c-ok: #22c55e; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes pulseRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+button { transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease), opacity .2s, filter .2s; }
+button:active:not(:disabled) { transform: scale(.97); }
+.nav button:hover { transform: translateX(3px); }
+.nav button:active { transform: scale(.97); }
+.modal, .edit-modal { animation: riseIn .35s var(--ease) both; }
+.modal-backdrop { animation: fadeIn .25s var(--ease) both; }
+.modal-backdrop.out { opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.modal-backdrop.out .modal { transform: translateY(8px) scale(.98); transition: transform .2s ease; }
+#feed { animation: fadeSlide .4s var(--ease); }
+.actions button { transition: background-color .2s var(--ease), color .2s var(--ease), transform .3s var(--spring); }
+.actions button:active { transform: scale(.88); }
+.swatch-btn { transition: transform .3s var(--spring), border-color .2s; }
+
+/* smooth open + close for every <dialog> */
+dialog { opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .28s var(--ease), transform .35s var(--ease), overlay .35s allow-discrete, display .35s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(14px) scale(.97); } }
+dialog::backdrop { animation: none; background: rgba(0, 0, 0, 0); transition: background .35s var(--ease), backdrop-filter .35s var(--ease), overlay .35s allow-discrete, display .35s allow-discrete; }
+dialog[open]::backdrop { background: rgba(0, 0, 0, .72); }
+@starting-style { dialog[open]::backdrop { background: rgba(0, 0, 0, 0); } }
+.edit-modal, .admin-panel { animation: none; }
+
+/* ---------- login page: bigger, logo + headline tighter ---------- */
+.auth2-inner { width: min(480px, 100%); }
+.auth2-logo { width: 72px; height: 72px; border-radius: 20px; padding: 12px; margin: 0 !important; }
+.auth2-logo svg { width: 100%; height: 100%; }
+.auth2-title { font-size: clamp(42px, min(5.8vw, 8.4vh), 80px); margin: 14px 0 clamp(18px, 3.4vh, 30px); line-height: 1; }
+.auth2-sub { font-size: 18px; margin-bottom: 18px; }
+.auth2 input:not([type="color"]) { height: clamp(54px, 7.4vh, 66px); font-size: 18px; padding: 0 18px; margin-bottom: 16px; border-radius: 12px; }
+.auth2-color { padding: 12px 18px; font-size: 17px; border-radius: 12px; margin-bottom: 16px; }
+.auth2-main { height: clamp(52px, 7vh, 62px); font-size: 18px; margin-top: 6px; }
+.auth2-alt { height: clamp(50px, 6.8vh, 60px); font-size: 18px; }
+.auth2-or { font-size: 16px; margin: clamp(12px, 2.2vh, 20px) 0; }
+.auth2-fine { font-size: 13.5px; margin-top: 26px; }
+.auth2 .err { font-size: 15px; }
+.auth2-inner > * { animation: riseIn .7s var(--ease) both; }
+.auth2-inner > *:nth-child(1) { animation-delay: .02s; } .auth2-inner > *:nth-child(2) { animation-delay: .08s; }
+.auth2-inner > *:nth-child(3) { animation-delay: .14s; } .auth2-inner > *:nth-child(4) { animation-delay: .18s; }
+.auth2-inner > *:nth-child(5) { animation-delay: .22s; } .auth2-inner > *:nth-child(6) { animation-delay: .26s; }
+.auth2-inner > *:nth-child(7) { animation-delay: .30s; } .auth2-inner > *:nth-child(8) { animation-delay: .34s; }
+.auth2-inner > *:nth-child(9) { animation-delay: .38s; } .auth2-inner > *:nth-child(10) { animation-delay: .42s; }
+.auth2-mark { animation: riseIn 1.1s var(--ease) .15s both; }
+.auth2-mark svg { width: min(36vw, 460px); }
+
+/* ---------- verified checkmark (clean, centered, no hole-through) ---------- */
+.check { width: 18px; height: 18px; margin: 0 1px !important; top: 0 !important; align-self: center; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; filter: none !important; }
+.check svg { width: 18px; height: 18px; display: block; overflow: visible; }
+.check-blue svg { filter: drop-shadow(0 1px 4px rgba(29, 155, 240, .35)); }
+.check-gold svg { filter: drop-shadow(0 1px 4px rgba(244, 180, 0, .4)); }
+.post-header { gap: 4px; }
+
+/* ---------- sidebar admin counter ---------- */
+.nav button { position: relative; }
+.nav-count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--c-ban); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; line-height: 1; box-shadow: 0 4px 12px rgba(239, 68, 68, .45); animation: popIn .4s var(--spring) both; }
+.nav-count.bump { animation: bump .45s var(--spring); }
+@media (max-width: 1000px) { .nav-count { position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; box-shadow: 0 0 0 2px var(--bg); } }
+
+/* ---------- toasts ---------- */
+.toast-host { position: fixed; inset: auto auto 28px 50%; transform: translateX(-50%); margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; width: max-content; max-width: 92vw; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; color: var(--text); }
+.toast-host:popover-open, .toast-host.fb { display: flex; }
+.toast { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: var(--bg-elevated); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--border-strong); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); font-weight: 600; font-size: 14px; animation: riseIn .4s var(--spring) both; }
+.toast i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; color: #111; background: var(--c-ok); flex: none; }
+.toast.err i { background: var(--c-ban); color: #fff; }
+.toast.out { opacity: 0; transform: translateY(8px); transition: all .3s var(--ease); }
+
+/* ---------- username modal ---------- */
+.uname-row { position: relative; margin-top: 4px; }
+.uname-row span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; font-size: 17px; }
+.uname-row input { width: 100%; height: 54px; padding: 0 16px 0 36px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--border-strong); font-size: 17px; font-weight: 600; transition: border-color .2s, box-shadow .2s; }
+.uname-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18); }
+.uname-hint { min-height: 20px; margin-top: 10px; font-size: 13px; color: var(--muted); transition: color .2s; }
+.uname-hint.bad { color: #f87171; } .uname-hint.good { color: var(--c-ok); }
+.settings-row small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+
+/* ===================== moderation screens (ban / warning / lifted) ===================== */
+.mod-screen { --mc: #ef4444; --mc-rgb: 239, 68, 68; position: fixed; inset: 0; z-index: 500; overflow-y: auto; display: grid; place-items: center; padding: 24px; background: var(--bg); animation: fadeIn .5s var(--ease) both; transition: opacity .35s var(--ease); }
+.mod-screen[data-kind="warning"] { --mc: #fbbf24; --mc-rgb: 251, 191, 36; }
+.mod-screen[data-kind="unban"] { --mc: #22c55e; --mc-rgb: 34, 197, 94; }
+.mod-screen.leaving { opacity: 0; }
+.mod-bg { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% -5%, rgba(var(--mc-rgb), .24), transparent 70%), radial-gradient(45% 40% at 90% 100%, rgba(var(--mc-rgb), .12), transparent 70%), radial-gradient(40% 35% at 5% 95%, rgba(var(--mc-rgb), .08), transparent 70%); transition: background .6s var(--ease); }
+.mod-card { position: relative; width: min(540px, 100%); padding: 42px 34px 28px; text-align: center; border-radius: 32px; background: linear-gradient(180deg, rgba(var(--mc-rgb), .09), transparent 45%), var(--card); border: 1px solid rgba(var(--mc-rgb), .3); box-shadow: 0 40px 100px rgba(0, 0, 0, .6), 0 0 90px rgba(var(--mc-rgb), .12); animation: riseIn .7s var(--ease) both; }
+.mod-card.fresh { animation: riseIn .7s var(--ease) both; }
+.mod-icon { position: relative; width: 88px; height: 88px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; color: var(--mc); background: rgba(var(--mc-rgb), .13); border: 1px solid rgba(var(--mc-rgb), .4); box-shadow: 0 0 40px rgba(var(--mc-rgb), .3); animation: popIn .7s var(--spring) .1s both; }
+.mod-icon::before, .mod-icon::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid rgba(var(--mc-rgb), .5); animation: pulseRing 2.6s var(--ease) infinite; }
+.mod-icon::after { animation-delay: 1.3s; }
+.mod-icon svg { width: 40px; height: 40px; }
+.mod-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mc); background: rgba(var(--mc-rgb), .13); border: 1px solid rgba(var(--mc-rgb), .35); margin-bottom: 16px; }
+.mod-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--mc); box-shadow: 0 0 10px var(--mc); }
+.mod-title { font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 12px; }
+.mod-lead { color: var(--muted); font-size: 15.5px; line-height: 1.55; max-width: 420px; margin: 0 auto; }
+.mod-reason { margin-top: 24px; text-align: left; padding: 16px 18px; border-radius: 20px; background: rgba(var(--mc-rgb), .07); border: 1px solid rgba(var(--mc-rgb), .22); }
+.mod-reason label { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--mc); margin-bottom: 8px; }
+.mod-reason div { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.6; }
+.mod-time { margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--input-bg); border: 1px solid var(--border); }
+.mod-time small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--muted); }
+.mod-cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 10px; }
+.mod-cd div { padding: 11px 4px 9px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+.mod-cd b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.mod-cd span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.mod-until { font-size: 13px; color: var(--muted); }
+.mod-ack { position: relative; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 16px 18px; border-radius: 20px; border: 1px solid var(--border-strong); text-align: left; cursor: pointer; user-select: none; font-size: 15px; font-weight: 600; line-height: 1.4; transition: border-color .25s var(--ease), background-color .25s var(--ease), transform .25s var(--ease); }
+.mod-ack:hover { border-color: rgba(var(--mc-rgb), .55); }
+.mod-ack:active { transform: scale(.99); }
+.mod-ack input { position: absolute; opacity: 0; pointer-events: none; }
+.mod-box { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--border-strong); display: grid; place-items: center; transition: background-color .25s var(--ease), border-color .25s var(--ease), box-shadow .3s var(--ease), transform .35s var(--spring); }
+.mod-box svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .4s var(--ease) .06s; }
+.mod-ack input:checked + .mod-box { background: var(--mc); border-color: var(--mc); box-shadow: 0 0 0 6px rgba(var(--mc-rgb), .18); transform: scale(1.06); }
+.mod-ack input:checked + .mod-box svg { stroke-dashoffset: 0; }
+.mod-ack input:focus-visible + .mod-box { outline: 2px solid var(--mc); outline-offset: 3px; }
+.mod-ack:has(input:checked) { border-color: rgba(var(--mc-rgb), .6); background: rgba(var(--mc-rgb), .07); }
+.mod-btn { width: 100%; height: 56px; margin-top: 14px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #111; background: var(--mc); box-shadow: 0 12px 32px rgba(var(--mc-rgb), .38); }
+.mod-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(var(--mc-rgb), .5); }
+.mod-btn:disabled { opacity: .32; box-shadow: none; cursor: not-allowed; filter: grayscale(.4); }
+.mod-link { margin-top: 12px; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.mod-link:hover { color: var(--text); background: var(--hover); }
+.mod-err { color: #f87171; font-size: 13px; min-height: 18px; margin-top: 10px; }
+.mod-foot { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.5; }
+.mod-card > * { animation: riseIn .6s var(--ease) both; }
+.mod-card > :nth-child(2) { animation-delay: .08s; } .mod-card > :nth-child(3) { animation-delay: .12s; } .mod-card > :nth-child(4) { animation-delay: .16s; }
+.mod-card > :nth-child(5) { animation-delay: .2s; } .mod-card > :nth-child(6) { animation-delay: .24s; } .mod-card > :nth-child(7) { animation-delay: .28s; }
+.mod-card > :nth-child(8) { animation-delay: .32s; } .mod-card > :nth-child(9) { animation-delay: .36s; } .mod-card > :nth-child(10) { animation-delay: .4s; }
+.mod-card > .mod-icon { animation: popIn .7s var(--spring) .1s both; }
+
+/* ===================== admin console ===================== */
+.admin-panel { position: relative; width: min(1080px, 96vw); height: min(780px, 92vh); max-height: none; padding: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 28px; border: 1px solid var(--border-strong); background: radial-gradient(70% 230px at 12% 0%, rgba(var(--accent-rgb), .17), transparent 70%), radial-gradient(50% 210px at 100% 0%, rgba(99, 102, 241, .11), transparent 70%), var(--card); box-shadow: 0 40px 120px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .03); }
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px 16px; flex-wrap: wrap; }
+.adm-brand { display: flex; align-items: center; gap: 14px; }
+.adm-shield { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: var(--accent-grad); box-shadow: 0 10px 28px rgba(var(--accent-rgb), .42), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.adm-shield svg { width: 25px; height: 25px; }
+.adm-brand h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.adm-brand p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.adm-head-r { display: flex; align-items: center; gap: 10px; }
+.adm-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--input-bg); border: 1px solid var(--border); }
+.adm-tabs button { display: flex; align-items: center; gap: 8px; padding: 9px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.adm-tabs button:hover { color: var(--text); }
+.adm-tabs button.on { background: var(--accent-grad); color: #fff; box-shadow: var(--glow); }
+.adm-pill { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--c-ban); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; animation: popIn .4s var(--spring) both; }
+#admList { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 24px 24px; gap: 16px; }
+.adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.adm-stat { --sr: var(--accent-rgb); display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: linear-gradient(135deg, rgba(var(--sr), .15), transparent 75%), var(--input-bg); border: 1px solid var(--border); animation: riseIn .55s var(--ease) both; animation-delay: calc(var(--i) * 60ms); transition: transform .35s var(--ease), border-color .3s; }
+.adm-stat:hover { transform: translateY(-3px); border-color: rgba(var(--sr), .5); }
+.adm-stat.s-verified { --sr: 29, 155, 240; } .adm-stat.s-banned { --sr: 239, 68, 68; } .adm-stat.s-reports { --sr: 251, 191, 36; }
+.adm-stat-ico { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; color: rgb(var(--sr)); background: rgba(var(--sr), .15); }
+.adm-stat-ico svg { width: 21px; height: 21px; }
+.adm-stat b { display: block; font-size: 27px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.adm-stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.adm-pane { flex: 1; min-height: 0; animation: paneIn .4s var(--ease) both; }
+.adm-layout { display: grid; grid-template-columns: 316px minmax(0, 1fr); gap: 16px; height: 100%; min-height: 0; }
+.adm-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 12px; border-radius: 22px; background: var(--input-bg); border: 1px solid var(--border); }
+.adm-search { position: relative; }
+.adm-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); }
+.adm-search input { width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius: 13px; background: var(--card); border: 1px solid var(--border); transition: border-color .2s, box-shadow .2s; }
+.adm-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .16); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.chip:hover { color: var(--text); border-color: var(--accent); }
+.chip.on { background: rgba(var(--accent-rgb), .16); border-color: rgba(var(--accent-rgb), .6); color: var(--text); }
+.adm-users { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 0; margin: 0 -4px; padding: 0 4px; }
+.adm-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 15px; text-align: left; width: 100%; animation: riseIn .45s var(--ease) both; animation-delay: calc(var(--i) * 28ms); }
+.adm-user:hover { background: var(--hover); transform: translateX(2px); }
+.adm-user.on { background: rgba(var(--accent-rgb), .15); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .5); }
+.adm-user .avatar { width: 36px; height: 36px; font-size: 14px; cursor: inherit; flex: none; }
+.adm-user-t { min-width: 0; }
+.adm-user-n { display: flex; align-items: center; gap: 3px; font-weight: 700; font-size: 14px; }
+.adm-user-n span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-user small { color: var(--muted); display: block; font-size: 12.5px; }
+.adm-tag { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
+.adm-tag.ban { background: rgba(239, 68, 68, .16); color: #f87171; } .adm-tag.warn { background: rgba(251, 191, 36, .16); color: #fbbf24; } .adm-tag.admin { background: rgba(var(--accent-rgb), .16); color: var(--accent); }
+.adm-none { padding: 26px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+.adm-detail { position: relative; min-height: 0; overflow-y: auto; border-radius: 22px; background: var(--input-bg); border: 1px solid var(--border); }
+.adm-ed { display: flex; flex-direction: column; min-height: 100%; animation: paneIn .4s var(--ease) both; }
+.adm-hero-banner { height: 96px; background: var(--accent-grad); background-size: cover; background-position: center; position: relative; }
+.adm-hero-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .35)); }
+.adm-hero-body { display: flex; align-items: flex-start; gap: 16px; padding: 0 22px 18px; position: relative; z-index: 1; }
+.adm-av { margin-top: -40px; border-radius: 50%; background: var(--input-bg); flex: none; }
+.adm-hero .avatar { width: 80px; height: 80px; font-size: 32px; border: 4px solid var(--input-bg); flex: none; cursor: default; box-sizing: border-box; }
+.adm-hero-t { min-width: 0; padding-top: 12px; }
+.adm-hero-n { display: flex; align-items: center; gap: 4px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.adm-hero-h { color: var(--muted); font-size: 14px; margin-top: 1px; }
+.adm-chipline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.adm-chip { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+.adm-chip.ban { color: #f87171; border-color: rgba(239, 68, 68, .4); background: rgba(239, 68, 68, .1); }
+.adm-chip.warn { color: #fbbf24; border-color: rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .1); }
+.adm-chip.acc { color: var(--accent); border-color: rgba(var(--accent-rgb), .4); background: rgba(var(--accent-rgb), .1); }
+.adm-sec { padding: 18px 22px; border-top: 1px solid var(--border); }
+.adm-sec-t { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 800; color: var(--muted); margin-bottom: 14px; }
+.adm-sec-t svg { width: 16px; height: 16px; }
+.adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.adm-f { min-width: 0; margin-bottom: 12px; } .adm-f:last-child { margin-bottom: 0; }
+.adm-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.adm-in { width: 100%; height: 46px; padding: 0 14px; border-radius: 13px; background: var(--card); border: 1px solid var(--border-strong); transition: border-color .2s, box-shadow .2s; }
+.adm-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .16); }
+.adm-in.ta { height: auto; min-height: 92px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+select.adm-in { cursor: pointer; } select option { background: var(--card); color: var(--text); }
+.adm-at { position: relative; }
+.adm-at > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
+.adm-at input { padding-left: 30px; }
+.adm-help { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.seg { --sc: var(--accent); position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 4px; border-radius: 17px; background: var(--card); border: 1px solid var(--border); }
+.seg-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 13px; background: color-mix(in srgb, var(--sc) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 65%, transparent); transform: translateX(calc(var(--i) * 100%)); transition: transform .45s var(--spring), background .3s, box-shadow .3s; }
+.seg-b { position: relative; z-index: 1; padding: 11px 8px; font-weight: 700; font-size: 13.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 13px; }
+.seg-b:hover { color: var(--text); } .seg-b.on { color: var(--text); }
+.seg-b svg { width: 17px; height: 17px; flex: none; }
+.adm-expand { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s var(--ease), opacity .3s var(--ease), margin .4s var(--ease); margin-top: 0; }
+.adm-expand > div { overflow: hidden; min-height: 0; }
+.adm-expand.open { grid-template-rows: 1fr; opacity: 1; margin-top: 14px; }
+.adm-dur { margin-top: 14px; }
+.adm-dur .chip.on { background: rgba(239, 68, 68, .16); border-color: rgba(239, 68, 68, .6); color: #fca5a5; }
+.adm-custom { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding-top: 2px; }
+.adm-custom .full { grid-column: 1 / -1; }
+.adm-preview { margin-top: 12px; font-size: 13px; color: var(--muted); padding: 10px 14px; border-radius: 12px; background: rgba(239, 68, 68, .07); border: 1px solid rgba(239, 68, 68, .2); }
+.adm-preview b { color: var(--text); } .adm-preview.bad { color: #fca5a5; }
+.adm-note { padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px dashed var(--border-strong); color: var(--muted); font-size: 14px; }
+.adm-danger { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px dashed rgba(239, 68, 68, .45); background: rgba(239, 68, 68, .05); }
+.adm-danger div { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.45; } .adm-danger b { color: var(--text); display: block; font-size: 14px; }
+.adm-savebar { position: sticky; bottom: 0; margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 14px 22px; z-index: 3; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--border); }
+.adm-dirty { margin-right: auto; display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
+.adm-dirty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: all .3s var(--ease); }
+.adm-dirty.on { color: var(--text); } .adm-dirty.on::before { background: var(--c-warn); box-shadow: 0 0 0 4px rgba(251, 191, 36, .2); }
+.adm-btn { height: 42px; padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; white-space: nowrap; }
+.adm-btn svg { width: 16px; height: 16px; }
+.adm-btn.primary { background: var(--accent-grad); color: #fff; box-shadow: var(--glow); }
+.adm-btn.primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.adm-btn.primary[data-tone="ban"] { background: linear-gradient(135deg, #f87171, #dc2626); box-shadow: 0 8px 26px rgba(239, 68, 68, .4); }
+.adm-btn.primary[data-tone="warn"] { background: linear-gradient(135deg, #fde047, #f59e0b); color: #2b1d00; box-shadow: 0 8px 26px rgba(251, 191, 36, .4); }
+.adm-btn.primary[data-tone="ok"] { background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 8px 26px rgba(34, 197, 94, .4); }
+.adm-btn.ghost { border-color: var(--border-strong); color: var(--text); } .adm-btn.ghost:hover { background: var(--hover); }
+.adm-btn.danger { color: #f87171; border-color: rgba(239, 68, 68, .5); } .adm-btn.danger:hover { background: #ef4444; color: #fff; }
+.adm-btn.solid-danger { background: #ef4444; color: #fff; }
+.adm-btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+.adm-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.adm-btn.busy::after { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+.adm-empty-big { height: 100%; min-height: 260px; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; color: var(--muted); padding: 30px; animation: paneIn .5s var(--ease) both; }
+.adm-empty-big .ic { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; color: var(--accent); background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .3); }
+.adm-empty-big .ic svg { width: 30px; height: 30px; } .adm-empty-big b { color: var(--text); font-size: 17px; }
+.adm-loading { padding: 40px; text-align: center; color: var(--muted); }
+.adm-reports { height: 100%; overflow-y: auto; padding-right: 4px; }
+.adm-rep { position: relative; padding: 16px 18px 16px 24px; border-radius: 20px; background: var(--input-bg); border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden; animation: riseIn .45s var(--ease) both; animation-delay: calc(var(--i) * 50ms); transition: border-color .25s, transform .3s var(--ease); }
+.adm-rep:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.adm-rep::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #fbbf24, #f97316); }
+.adm-rep-h { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+.adm-rep-h time { margin-left: auto; font-weight: 600; font-size: 12.5px; color: var(--muted); }
+.adm-rep-h .kind { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: rgba(251, 191, 36, .14); color: #fbbf24; }
+.adm-rep-reason { margin-top: 10px; font-size: 14.5px; }
+.adm-rep-target { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.adm-rep-by { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.adm-rep-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.adm-confirm { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: fadeIn .25s ease both; transition: opacity .22s; }
+.adm-confirm.out { opacity: 0; pointer-events: none; }
+.adm-confirm-card { width: min(450px, 100%); padding: 26px; border-radius: 26px; background: var(--card); border: 1px solid var(--border-strong); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); animation: popIn .4s var(--spring) both; }
+.adm-confirm-card h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+.adm-confirm-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.adm-confirm-bar { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.rs-box { margin: 16px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--input-bg); border: 1px solid var(--border); display: grid; gap: 8px; font-size: 13.5px; }
+.rs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .rs-row em { font-style: normal; flex-basis: 100%; color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.rs-old { color: var(--muted); text-decoration: line-through; } .rs-new { color: var(--accent); font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+@media (max-width: 860px) {
+  .adm-stats { grid-template-columns: repeat(2, 1fr); }
+  .adm-layout { grid-template-columns: 1fr; overflow-y: auto; grid-auto-rows: min-content; }
+  .adm-side { max-height: 300px; } .adm-detail { overflow: visible; }
+  .adm-grid { grid-template-columns: 1fr; }
+  .admin-panel { height: 94vh; }
+}
 </style>
 </head>
 <body>
 
-<!-- BAN SCREEN -->
-<div id="banView" class="ban-screen hide">
-  <div class="ban-card">
-    <div class="ban-icon">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+<!-- MODERATION SCREEN (ban / warning / ban lifted) -->
+<div id="banView" class="mod-screen hide" data-kind="ban">
+  <div class="mod-bg"></div>
+  <div class="mod-card">
+    <div class="mod-icon" id="modIcon"></div>
+    <div><span class="mod-pill" id="modPill">Permanent ban</span></div>
+    <h1 class="mod-title" id="modTitle"></h1>
+    <p class="mod-lead" id="modLead"></p>
+    <div class="mod-reason" id="modReason"><label id="modReasonLbl">Reason</label><div id="modReasonTxt"></div></div>
+    <div class="mod-time hide" id="modTime">
+      <small>Time remaining</small>
+      <div class="mod-cd">
+        <div><b id="cdD">00</b><span>Days</span></div><div><b id="cdH">00</b><span>Hours</span></div>
+        <div><b id="cdM">00</b><span>Min</span></div><div><b id="cdS">00</b><span>Sec</span></div>
+      </div>
+      <div class="mod-until" id="modUntil"></div>
     </div>
-    <div class="ban-title">You are banned</div>
-    <div id="banType" class="ban-type permanent">Permanent Ban</div>
-    <div id="banReason" class="ban-reason">No reason provided.</div>
-    <div id="banUntilWrap" class="ban-until hide">
-      <div class="ban-until-label">Banned until</div>
-      <div id="banUntilDate" class="ban-until-date">—</div>
-    </div>
-    <div class="ban-footer">
-      This restriction was applied by the Drafts moderators.<br>
-      If you believe this is a mistake, contact an admin.
-    </div>
+    <label class="mod-ack hide" id="modAck">
+      <input type="checkbox" id="modAckCb">
+      <span class="mod-box"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></span>
+      <span id="modAckTxt"></span>
+    </label>
+    <button class="mod-btn hide" id="modContinue" type="button" disabled>Continue</button>
+    <div class="mod-err" id="modErr"></div>
+    <button class="mod-link" id="modLogout" type="button">Log out</button>
+    <div class="mod-foot" id="modFoot">This restriction was applied by the Drafts moderators.<br>If you think this is a mistake, please contact an admin.</div>
   </div>
 </div>
 
@@ -1505,6 +1762,7 @@
         <button id="admBtn" class="hide" onclick="openAdmin()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Admin</span>
+          <b id="admCount" class="nav-count hide">0</b>
         </button>
         <button id="sidebarLogoutBtn" type="button" onclick="logoutUser()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -1640,6 +1898,10 @@
         </div>
       </div>
       <div class="settings-row">
+        <span>Username <small id="settingsHandle"></small></span>
+        <button type="button" onclick="openChangeUsername()">Change</button>
+      </div>
+      <div class="settings-row">
         <span>Edit profile</span>
         <button type="button" onclick="closeSettings(); openEdit()">Open</button>
       </div>
@@ -1706,11 +1968,17 @@
 <!-- Admin -->
 <dialog id="admD" onclick="if(event.target===this) this.close()">
   <div class="admin-panel">
-    <div class="admin-header">
-      <h2 style="font-size:22px;font-weight:800;letter-spacing:-.02em">Admin</h2>
-      <button class="icon-close" onclick="admD.close()" title="Close">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+    <div class="adm-head">
+      <div class="adm-brand">
+        <div class="adm-shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><h2>Admin Console</h2><p>Members, moderation &amp; reports</p></div>
+      </div>
+      <div class="adm-head-r">
+        <div class="adm-tabs" id="admTabs"></div>
+        <button class="icon-close" onclick="admD.close()" title="Close">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
     <div id="admList"></div>
   </div>
@@ -1755,9 +2023,10 @@ function getQuoteOfId(p) {
 
 const BADGE_PATH = "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z";
 
+const BADGE_OUTER = BADGE_PATH.split("z")[0] + "z"; // outline only, the tick is drawn separately
 const ICONS = {
-  checkBlue: `<span class="check check-blue" title="Verified"><svg viewBox="0 0 24 24"><path fill="#38bdf8" d="${BADGE_PATH}"/></svg></span>`,
-  checkGold: `<span class="check check-gold" title="Verified Organization"><svg viewBox="0 0 24 24"><path fill="#fbbf24" d="${BADGE_PATH}"/></svg></span>`,
+  badgeBlue: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d9bf0" d="${BADGE_OUTER}"/><path d="M8.3 12.4l2.5 2.5 4.9-5.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  badgeGold: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f4b400" d="${BADGE_OUTER}"/><path d="M8.3 12.4l2.5 2.5 4.9-5.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   heart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   heartFill: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
   reply: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
@@ -1828,6 +2097,7 @@ async function logoutUser() {
   });
 
   me = null;
+  clearInterval(modTick); modSig = '';
   $('banView').classList.add('hide');
   $('aPass').value = '';
   $('aErr').textContent = '';
@@ -1842,17 +2112,11 @@ function getVerifyType(p) {
 
 function verifyBadgeEl(p) {
   const vt = getVerifyType(p);
-  if (vt === 'gold') {
-    const s = el('span');
-    s.innerHTML = ICONS.checkGold;
-    return s;
-  }
-  if (vt === 'blue') {
-    const s = el('span');
-    s.innerHTML = ICONS.checkBlue;
-    return s;
-  }
-  return null;
+  if (vt === 'none') return null;
+  const s = el('span', 'check check-' + (vt === 'gold' ? 'gold' : 'blue'));
+  s.title = vt === 'gold' ? 'Verified organization' : 'Verified';
+  s.innerHTML = vt === 'gold' ? ICONS.badgeGold : ICONS.badgeBlue;
+  return s;
 }
 
 function affiliatedEl(p) {
@@ -1918,46 +2182,215 @@ function formatFullTime(t) {
     d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-let booted = false, liveCh = null, banTimer = null;
+let booted = false, liveCh = null, modTick = null, modSig = '';
+
+// which full-screen notice (if any) this profile has to see: 'ban' | 'warning' | 'unban' | null
+function modKind(p) {
+  if (!p) return null;
+  if (isCurrentlyBanned(p)) return 'ban';
+  if (p.notice_kind === 'warning') return 'warning';
+  if (p.notice_kind === 'unban' || p.is_banned) return 'unban'; // lifted by an admin, or a timed ban that ran out
+  return null;
+}
+
+async function syncModeration() {
+  if (!me) return;
+  const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
+  if (data) applyProfileRow(data);
+}
 async function banGuard() {
   if (!me) return true;
   const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
-  if (data && isCurrentlyBanned(data)) { me = { ...me, ...data }; showBanPage(data); return true; }
+  const k = modKind(data);
+  if (k) { me = { ...me, ...data }; showModScreen(data, k); return true; }
   return false;
 }
-function onSelfProfile(row) {
+function applyProfileRow(row) {
   me = { ...me, ...row };
-  if (isCurrentlyBanned(me)) showBanPage(me);
+  const k = modKind(me);
+  if (k) showModScreen(me, k);
   else if (!$('banView').classList.contains('hide')) boot(me.id);
 }
-setInterval(async () => {
-  if (!me) return;
-  if (!(await banGuard()) && !$('banView').classList.contains('hide')) boot(me.id);
-}, 20000);
-function showBanPage(profile) {
+setInterval(() => { if (me) syncModeration(); }, 20000);
+
+const MOD_ICONS = {
+  ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  unban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+const MOD_COPY = {
+  warning: { pill: 'Official warning', title: 'You’ve received a warning', lead: 'A moderator reviewed your account and left you a warning. It isn’t a ban, but further violations can lead to a suspension.', rl: 'Message from the moderators', ack: 'I have read and understood this warning', btn: 'I understand, continue' },
+  unban: { pill: 'Restriction lifted', title: 'Welcome back', lead: 'Your account is active again. Please keep the community rules in mind so it stays that way.', rl: 'Note from the moderators', ack: 'I understand and will follow the rules', btn: 'Back to Drafts' }
+};
+
+function showModScreen(p, kind) {
   try { closeCompose(); closeSettings(); closeFollowModal(); } catch (e) {}
-  clearTimeout(banTimer);
-  if (profile.banned_until) { const ms = new Date(profile.banned_until) - Date.now(); if (ms > 0) banTimer = setTimeout(() => boot(profile.id), Math.min(ms + 500, 2147000000)); }
   $('authView').classList.add('hide');
   $('appView').classList.add('hide');
-  $('banView').classList.remove('hide');
-  const isPermanent = !profile.banned_until;
-  const typeEl = $('banType');
-  typeEl.textContent = isPermanent ? 'Permanent Ban' : 'Temporary Ban';
-  typeEl.className = 'ban-type ' + (isPermanent ? 'permanent' : 'temporary');
-  $('banReason').textContent = profile.ban_reason || 'No reason provided.';
-  if (isPermanent) {
-    $('banUntilWrap').classList.add('hide');
+  const v = $('banView');
+  const sig = [kind, p.ban_reason, p.banned_until, p.notice_kind, p.notice_text].join('|');
+  const fresh = v.classList.contains('hide') || modSig !== sig;
+  v.classList.remove('hide', 'leaving');
+  v.dataset.kind = kind;
+  if (!fresh) return;
+  modSig = sig;
+  clearInterval(modTick);
+
+  const permanent = kind === 'ban' && !p.banned_until;
+  const copy = MOD_COPY[kind];
+  $('modIcon').innerHTML = MOD_ICONS[kind];
+  $('modErr').textContent = '';
+  $('modAckCb').checked = false;
+  $('modContinue').disabled = true;
+  $('modContinue').textContent = copy ? copy.btn : '';
+
+  if (kind === 'ban') {
+    $('modPill').textContent = permanent ? 'Permanent ban' : 'Temporary ban';
+    $('modTitle').textContent = 'Your account is suspended';
+    $('modLead').textContent = permanent
+      ? 'You can no longer post, reply or interact on Drafts with this account.'
+      : 'You can’t post, reply or interact on Drafts until this suspension ends. You’ll get back in automatically.';
+    $('modReasonLbl').textContent = 'Reason from the moderators';
+    $('modReasonTxt').textContent = p.ban_reason || 'No reason was provided.';
+    $('modReason').classList.remove('hide');
+    $('modAck').classList.add('hide'); $('modContinue').classList.add('hide');
+    $('modFoot').classList.remove('hide');
+    $('modTime').classList.toggle('hide', permanent);
+    if (!permanent) {
+      $('modUntil').textContent = 'Ends ' + new Date(p.banned_until).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const end = new Date(p.banned_until).getTime();
+      const tick = () => {
+        const ms = end - Date.now();
+        if (ms <= 0) { clearInterval(modTick); syncModeration(); return; }
+        const s = Math.floor(ms / 1000);
+        const set = (id, n) => { $(id).textContent = String(n).padStart(2, '0'); };
+        set('cdD', Math.floor(s / 86400)); set('cdH', Math.floor(s % 86400 / 3600)); set('cdM', Math.floor(s % 3600 / 60)); set('cdS', s % 60);
+      };
+      tick(); modTick = setInterval(tick, 1000);
+    }
   } else {
-    $('banUntilWrap').classList.remove('hide');
-    $('banUntilDate').textContent = new Date(profile.banned_until).toLocaleString();
+    $('modPill').textContent = copy.pill;
+    $('modTitle').textContent = copy.title;
+    $('modLead').textContent = copy.lead;
+    $('modReasonLbl').textContent = copy.rl;
+    $('modReasonTxt').textContent = p.notice_text || '';
+    $('modReason').classList.toggle('hide', !p.notice_text);
+    $('modTime').classList.add('hide');
+    $('modFoot').classList.add('hide');
+    $('modAckTxt').textContent = copy.ack;
+    $('modAck').classList.remove('hide'); $('modContinue').classList.remove('hide');
   }
+  // replay the entrance animation
+  const card = v.querySelector('.mod-card');
+  card.style.animation = 'none'; card.querySelectorAll(':scope > *').forEach(c => c.style.animation = 'none');
+  void card.offsetWidth;
+  card.style.animation = ''; card.querySelectorAll(':scope > *').forEach(c => c.style.animation = '');
 }
+
+$('modAckCb').onchange = () => { $('modContinue').disabled = !$('modAckCb').checked; };
+$('modContinue').onclick = async () => {
+  if (!$('modAckCb').checked) return;
+  const btn = $('modContinue'); btn.disabled = true; btn.textContent = 'One moment…';
+  const { error } = await sb.rpc('ack_notice');
+  if (error) { $('modErr').textContent = error.message; btn.disabled = false; btn.textContent = 'Try again'; return; }
+  $('banView').classList.add('leaving');
+  await new Promise(r => setTimeout(r, 360));
+  modSig = '';
+  boot(me.id);
+};
+$('modLogout').onclick = () => logoutUser();
 
 function isCurrentlyBanned(profile) {
   if (!profile || !profile.is_banned) return false;
   if (!profile.banned_until) return true;
   return new Date(profile.banned_until) > new Date();
+}
+
+// ===== v4: toasts, report counter, username change =====
+function toast(msg, kind = 'ok') {
+  let host = $('toastHost');
+  if (!host) {
+    host = el('div', 'toast-host'); host.id = 'toastHost';
+    if (host.showPopover) host.popover = 'manual'; else host.classList.add('fb');
+    document.body.appendChild(host);
+  }
+  const t = el('div', 'toast ' + kind);
+  const i = el('i', null, kind === 'err' ? '!' : '✓');
+  t.append(i, el('span', null, msg));
+  host.appendChild(t);
+  try { host.hidePopover(); host.showPopover(); } catch (e) {}   // pop to the front, even above open dialogs
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.remove(); try { if (!host.children.length) host.hidePopover(); } catch (e) {} }, 320); }, kind === 'err' ? 4200 : 2600);
+}
+
+function animNum(node, to) {
+  const from = +node.dataset.v || 0; node.dataset.v = to;
+  if (from === to) { node.textContent = to; return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 550); node.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+let reportCount = 0;
+function setReportCount(n) {
+  const changed = n !== reportCount; reportCount = n;
+  const b = $('admCount');
+  if (b) {
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.classList.toggle('hide', n === 0);
+    if (changed && n > 0) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  }
+  document.querySelectorAll('[data-rep-count]').forEach(x => { x.textContent = n; x.classList.toggle('hide', n === 0); });
+  document.querySelectorAll('[data-rep-num]').forEach(x => animNum(x, n));
+}
+async function refreshReportCount() {
+  if (!me || !me.is_admin) return;
+  const { count, error } = await sb.from('reports').select('id', { count: 'exact', head: true }).or('resolved.is.null,resolved.eq.false');
+  if (!error) setReportCount(count || 0);
+}
+
+let admHook = null;
+function ensureLive() {
+  if (liveCh) return;
+  liveCh = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public' }, pl => {
+    if (pl.table === 'profiles' && pl.new && me && pl.new.id === me.id) applyProfileRow(pl.new);
+    if (pl.table === 'reports') { refreshReportCount(); if (admHook) admHook(); }
+    if (!booted) return;
+    clearTimeout(timer); timer = setTimeout(load, 300);
+  }).subscribe();
+}
+
+function openChangeUsername() {
+  closeSettings();
+  const wrap = el('div');
+  const p = el('p', null, 'Your username is how people find and @mention you. Your old one becomes available to others straight away.');
+  p.style.cssText = 'color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:14px';
+  const row = el('div', 'uname-row'); const at = el('span', null, '@');
+  const inp = el('input'); inp.value = me.handle; inp.maxLength = 20; inp.autocomplete = 'off'; inp.spellcheck = false;
+  row.append(at, inp);
+  const hint = el('div', 'uname-hint', '2–20 letters, numbers or _');
+  wrap.append(p, row, hint);
+  let ok = true;
+  const check = () => {
+    const v = inp.value.trim().replace(/^@+/, '').toLowerCase();
+    const taken = profilesByHandle[v] && profilesByHandle[v].id !== me.id;
+    if (v === me.handle.toLowerCase()) { ok = false; hint.className = 'uname-hint'; hint.textContent = 'That’s already your username'; }
+    else if (!/^\w{2,20}$/.test(v)) { ok = false; hint.className = 'uname-hint bad'; hint.textContent = '2–20 letters, numbers or _'; }
+    else if (taken) { ok = false; hint.className = 'uname-hint bad'; hint.textContent = '@' + v + ' is already taken'; }
+    else { ok = true; hint.className = 'uname-hint good'; hint.textContent = '@' + v + ' is available'; }
+  };
+  inp.oninput = check;
+  mkModal('Change username', wrap, [['Cancel', 'btn-outline', c => c()], ['Save', 'btn-post', async (c, bt) => {
+    check(); if (!ok) return;
+    const v = inp.value.trim().replace(/^@+/, '').toLowerCase();
+    bt.disabled = true;
+    const { error } = await sb.rpc('change_username', { new_handle: v });
+    if (error) { hint.className = 'uname-hint bad'; hint.textContent = error.message; bt.disabled = false; return; }
+    const old = me.handle;
+    if (location.hash.toLowerCase() === '#/profile/' + old.toLowerCase()) history.replaceState(null, '', '#/profile/' + v);
+    c(); toast('Username changed to @' + v);
+    boot(me.id);
+  }]]);
+  setTimeout(() => { inp.focus(); inp.select(); }, 60);
 }
 
 function showAuth(on){ $('authView').classList.toggle('hide',!on); $('appView').classList.toggle('hide',on); }
@@ -1994,16 +2427,18 @@ $('aGo').onclick = async () => {
   if (error) err.textContent=error.message;
   else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
 };
-sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } showAuth(true); $('banView').classList.add('hide'); } });
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
 
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
-  if (isCurrentlyBanned(data)) { showBanPage(data); return; }
+  const mk = modKind(data);
+  if (mk) { me = data; booted = false; ensureLive(); showModScreen(data, mk); return; }
   me=data; booted=true;
-  $('banView').classList.add('hide');
+  $('banView').classList.add('hide'); $('banView').classList.remove('leaving');
   showAuth(false);
   $('admBtn').classList.toggle('hide', !me.is_admin);
+  if (me.is_admin) refreshReportCount(); else setReportCount(0);
   avatar(me, $('composerAv'));
   avatar(me, $('modalAv'));
   const pill=$('mePill'); pill.innerHTML='';
@@ -2016,8 +2451,7 @@ async function boot(uid) {
   await load();
   handleRoute();
   clearTimeout(timer);
-  if (liveCh) sb.removeChannel(liveCh);
-  liveCh = sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},pl=>{ if (pl.table==='profiles' && pl.new && me && pl.new.id===me.id) onSelfProfile(pl.new); clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
+  ensureLive();
 }
 
 async function load() {
@@ -2904,6 +3338,7 @@ function closeCompose() {
 
 function openSettings() {
   applyThemeState();
+  if (me && $('settingsHandle')) $('settingsHandle').textContent = '@' + me.handle;
   $('settingsModal').classList.remove('hide');
 }
 function closeSettings() { $('settingsModal').classList.add('hide'); }
@@ -3035,135 +3470,390 @@ $('eSave').onclick = async () => {
   boot(me.id);
 };
 
-async function openAdmin(selectedId = '') {
-  const { data } = await sb.from('profiles').select('*').order('created_at');
-  const users = data || [];
-  const box = $('admList');
-  box.textContent = '';
+// ===== v4: admin console =====
+const AI = {
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  badge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 2.1 3.2-.3 1 3 2.7 1.8-1 3 1 3-2.7 1.8-1 3-3.2-.3L12 22l-2.4-2.1-3.2.3-1-3-2.7-1.8 1-3-1-3 2.7-1.8 1-3 3.2.3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+};
+const DUR_PRESETS = [['1h', '1 hour', 36e5], ['6h', '6 hours', 6 * 36e5], ['24h', '24 hours', 864e5], ['3d', '3 days', 3 * 864e5], ['7d', '7 days', 7 * 864e5], ['30d', '30 days', 30 * 864e5]];
+const UNIT_MS = { minutes: 6e4, hours: 36e5, days: 864e5, weeks: 6048e5, months: 30 * 864e5 };
+const fmtDT = d => new Date(d).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const toLocalInput = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+const iso = d => (d ? new Date(d).toISOString() : null);
 
-  const editorWrap = el('div', 'adm-detail');
-  const search = el('input', 'adm-search'); search.placeholder = 'Search members…';
-  const listEl = el('div', 'adm-users');
-  let curId = selectedId;
-  const stats = el('div', 'adm-stats');
-  [[users.length, 'Members'], [users.filter(u => u.verified).length, 'Verified'], [users.filter(u => u.is_banned).length, 'Banned']].forEach(([n, l]) => { const c = el('div', 'adm-stat'); c.append(el('b', null, String(n)), el('span', null, l)); stats.appendChild(c); });
-  function drawList() {
-    listEl.textContent = ''; const q = search.value.trim().toLowerCase();
-    users.filter(u => !q || (u.handle + ' ' + u.display_name).toLowerCase().includes(q)).forEach(u => {
-      const b = el('button', 'adm-user' + (u.id === curId ? ' on' : '')); b.type = 'button';
+function seg(opts, val, onChange) {
+  const s = el('div', 'seg'); s.style.setProperty('--n', opts.length);
+  s.appendChild(el('i', 'seg-ind'));
+  const btns = opts.map(([v, html, c]) => {
+    const b = el('button', 'seg-b'); b.type = 'button'; b.innerHTML = html; b.dataset.v = v; if (c) b.dataset.c = c;
+    b.onclick = () => set(v); s.appendChild(b); return b;
+  });
+  function set(v, silent) {
+    const i = opts.findIndex(o => o[0] === v);
+    s.style.setProperty('--i', i);
+    if (opts[i][2]) s.style.setProperty('--sc', opts[i][2]);
+    btns.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if (!silent) onChange(v);
+  }
+  set(val, true);
+  return s;
+}
+const expand = (...kids) => { const o = el('div', 'adm-expand'), i = el('div'); i.append(...kids); o.appendChild(i); return o; };
+
+function admConfirm({ title, text, node, okText, danger, onOk }) {
+  const panel = $('admD').querySelector('.admin-panel');
+  const ov = el('div', 'adm-confirm'), card = el('div', 'adm-confirm-card');
+  card.appendChild(el('h3', null, title));
+  if (text) card.appendChild(el('p', null, text));
+  if (node) card.appendChild(node);
+  const bar = el('div', 'adm-confirm-bar');
+  const no = el('button', 'adm-btn ghost', 'Cancel'), ok = el('button', 'adm-btn ' + (danger ? 'solid-danger' : 'primary'), okText || 'Confirm');
+  no.type = ok.type = 'button';
+  const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 240); };
+  no.onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  ok.onclick = async () => { ok.disabled = true; ok.classList.add('busy'); try { await onOk(); close(); } catch (e) { ok.disabled = false; ok.classList.remove('busy'); toast(e.message || 'Something went wrong', 'err'); } };
+  bar.append(no, ok); card.appendChild(bar); ov.appendChild(card); panel.appendChild(ov);
+}
+
+async function openAdmin(selectedId = '', tab = 'members') {
+  const admD = $('admD'), box = $('admList'), tabsHost = $('admTabs');
+  let users = [];
+  const fetchUsers = async () => { const { data } = await sb.from('profiles').select('*').order('created_at'); users = data || []; };
+  await fetchUsers();
+  box.textContent = ''; tabsHost.textContent = '';
+  let curId = selectedId, filter = 'all', active = tab;
+
+  // ---- stat cards
+  const stats = el('div', 'adm-stats'), nums = {};
+  [['users', 'Members', 'users'], ['verified', 'Verified', 'badge'], ['banned', 'Banned', 'ban'], ['reports', 'Open reports', 'flag']].forEach(([k, label, ic], i) => {
+    const c = el('div', 'adm-stat s-' + k); c.style.setProperty('--i', i);
+    const ico = el('div', 'adm-stat-ico'); ico.innerHTML = AI[ic];
+    const t = el('div'), n = el('b', null, '0'); if (k === 'reports') n.setAttribute('data-rep-num', '');
+    t.append(n, el('span', null, label)); c.append(ico, t); stats.appendChild(c); nums[k] = n;
+  });
+  const updateStats = () => {
+    animNum(nums.users, users.length);
+    animNum(nums.verified, users.filter(u => getVerifyType(u) !== 'none').length);
+    animNum(nums.banned, users.filter(isCurrentlyBanned).length);
+    animNum(nums.reports, reportCount);
+  };
+
+  // ---- member list
+  const side = el('div', 'adm-side');
+  const sWrap = el('div', 'adm-search'); sWrap.innerHTML = AI.search;
+  const search = el('input'); search.placeholder = 'Search members…'; sWrap.appendChild(search);
+  const chips = el('div', 'chips');
+  [['all', 'All'], ['banned', 'Banned'], ['verified', 'Verified'], ['admins', 'Admins']].forEach(([k, l]) => {
+    const c = el('button', 'chip' + (k === filter ? ' on' : ''), l); c.type = 'button';
+    c.onclick = () => { filter = k; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); drawList(false); };
+    chips.appendChild(c);
+  });
+  const list = el('div', 'adm-users');
+  side.append(sWrap, chips, list);
+  function drawList(animate = false) {
+    list.textContent = '';
+    const q = search.value.trim().toLowerCase();
+    const arr = users.filter(u => {
+      if (filter === 'banned' && !isCurrentlyBanned(u)) return false;
+      if (filter === 'verified' && getVerifyType(u) === 'none') return false;
+      if (filter === 'admins' && !u.is_admin) return false;
+      return !q || (u.handle + ' ' + u.display_name).toLowerCase().includes(q);
+    });
+    if (!arr.length) { list.appendChild(el('div', 'adm-none', 'No members match.')); return; }
+    arr.forEach((u, i) => {
+      const b = el('button', 'adm-user' + (u.id === curId ? ' on' : '')); b.type = 'button'; b.dataset.id = u.id;
+      b.style.setProperty('--i', Math.min(i, 14)); if (!animate) b.style.animation = 'none';
       const av = avatar(u); av.onclick = null;
-      const t = el('div'); t.append(el('div', 'name', u.display_name), el('small', null, '@' + u.handle));
-      b.append(av, t); if (u.is_banned) b.appendChild(el('span', 'tag', 'Banned'));
-      b.onclick = () => { curId = u.id; drawList(); renderUserForm(u.id); };
-      listEl.appendChild(b);
+      const t = el('div', 'adm-user-t'), nm = el('div', 'adm-user-n'); nm.appendChild(el('span', null, u.display_name));
+      const vb = verifyBadgeEl(u); if (vb) nm.appendChild(vb);
+      t.append(nm, el('small', null, '@' + u.handle)); b.append(av, t);
+      if (isCurrentlyBanned(u)) b.appendChild(el('span', 'adm-tag ban', 'Banned'));
+      else if (u.notice_kind === 'warning') b.appendChild(el('span', 'adm-tag warn', 'Warned'));
+      else if (u.is_admin) b.appendChild(el('span', 'adm-tag admin', 'Admin'));
+      b.onclick = () => { curId = u.id; list.querySelectorAll('.adm-user').forEach(x => x.classList.toggle('on', x === b)); renderUserForm(u.id); };
+      list.appendChild(b);
     });
   }
-  search.oninput = drawList;
+  search.oninput = () => drawList(false);
 
-
-  function renderUserForm(uid) {
-    editorWrap.textContent = '';
-    const u = users.find(x => x.id === uid);
-    if (!u) {
-      editorWrap.appendChild(el('div', 'admin-empty', 'Choose a member from the list to edit their profile, verification, affiliation, or ban status.'));
-      return;
-    }
-
-    const row = el('div', 'admin-member');
-    row.style.marginBottom = '0';
-    row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${esc(u.display_name)} <span style="color:var(--muted);font-weight:500">@${esc(u.handle)}</span></div>`;
-
-    const nmLabel = el('label', 'admin-label', 'Display name');
-    const nm = el('input', 'admin-input'); nm.value = u.display_name; nm.placeholder = 'Display name';
-
-    const bdLabel = el('label', 'admin-label', 'Role / Title badge');
-    const bd = el('input', 'admin-input'); bd.value = u.badge || ''; bd.placeholder = 'Badge (e.g. Mod, VIP)';
-
-    const verLabel = el('label', 'admin-label', 'Verification type');
-    const verSelect = el('select', 'admin-field-select');
-    verSelect.innerHTML = `
-      <option value="none">None</option>
-      <option value="blue">Blue checkmark (Meets requirements)</option>
-      <option value="gold">Gold checkmark (Official business / org)</option>
-    `;
-    verSelect.value = getVerifyType(u);
-
-    const affLabel = el('label', 'admin-label', 'Affiliated with (handle)');
-    const affInput = el('input', 'admin-input');
-    affInput.value = u.affiliated_handle || '';
-    affInput.placeholder = 'e.g. org_handle (optional)';
-
-    const banBox = el('div', 'ban-controls');
-    const banTitle = el('div');
-    banTitle.style.cssText = `font-weight:700;font-size:13px;margin-bottom:8px;color:${u.is_banned ? '#f87171' : 'var(--muted)'}`;
-    banTitle.textContent = u.is_banned ? 'Currently Banned' : 'Moderation & Bans';
-
-    const banCheck = el('label', 'checkbox-row');
-    banCheck.style.marginBottom = '8px';
-    const banCb = el('input'); banCb.type = 'checkbox'; banCb.checked = !!u.is_banned;
-    banCheck.append(banCb, document.createTextNode('Restrict / Ban account'));
-
-    const reason = el('textarea'); reason.placeholder = 'Ban reason shown to user...'; reason.value = u.ban_reason || ''; reason.rows = 2;
-
-    const durLabel = el('label', 'field-lbl', 'Duration');
-    const duration = el('select');
-    duration.innerHTML = `
-      <option value="permanent">Permanent</option>
-      <option value="1h">1 hour</option>
-      <option value="24h">24 hours</option>
-      <option value="7d">7 days</option>
-      <option value="30d">30 days</option>
-    `;
-
-    banBox.append(banTitle, banCheck, reason, durLabel, duration);
-
-    const go = el('button', 'btn-post', 'Save changes');
-    go.style.marginTop = '12px';
-    go.onclick = async () => {
-      go.disabled = true;
-      go.textContent = 'Saving...';
-      let banned_until = null;
-      if (banCb.checked && duration.value !== 'permanent') {
-        const now = new Date();
-        if (duration.value === '1h') now.setHours(now.getHours() + 1);
-        if (duration.value === '24h') now.setDate(now.getDate() + 1);
-        if (duration.value === '7d') now.setDate(now.getDate() + 7);
-        if (duration.value === '30d') now.setDate(now.getDate() + 30);
-        banned_until = now.toISOString();
-      }
-      const vt = verSelect.value;
-      const cleanAff = affInput.value.replace(/^@+/, '').trim().toLowerCase() || null;
-      const { error } = await sb.from('profiles').update({
-        display_name: nm.value.trim() || u.display_name,
-        badge: bd.value.trim() || null,
-        verified: vt !== 'none',
-        verify_type: vt,
-        affiliated_handle: cleanAff,
-        is_banned: banCb.checked,
-        ban_reason: reason.value.trim(),
-        banned_until: banCb.checked ? banned_until : null
-      }).eq('id', u.id);
-      go.disabled = false;
-      go.textContent = error ? 'Failed' : 'Saved';
-      if (!error) setTimeout(() => openAdmin(u.id), 600);
-    };
-
-    row.append(nmLabel, nm, bdLabel, bd, verLabel, verSelect, affLabel, affInput, banBox, go);
-    editorWrap.appendChild(row);
+  // ---- member editor
+  const editor = el('div', 'adm-detail');
+  function emptyState() {
+    const d = el('div', 'adm-empty-big');
+    d.innerHTML = `<div class="ic">${AI.user}</div><b>Select a member</b><span>Edit their profile, verification, username and moderation status.</span>`;
+    return d;
+  }
+  async function refreshAll(keepScroll) {
+    const sc = editor.scrollTop;
+    await fetchUsers(); updateStats(); drawList(false); renderUserForm(curId);
+    if (keepScroll) editor.scrollTop = sc;
+    load();
   }
 
-  drawList();
-  const side = el('div', 'adm-side'); side.append(search, listEl);
-  const layout = el('div', 'adm-layout'); layout.append(side, editorWrap);
-  const repWrap = el('div'); repWrap.style.display = 'none';
-  const tabs = el('div', 'adm-tabs'), tM = el('button', 'on', 'Members'), tR = el('button', null, 'Reports');
+  function renderUserForm(uid) {
+    editor.textContent = '';
+    const u = users.find(x => x.id === uid);
+    if (!u) { editor.appendChild(emptyState()); return; }
+    const isSelf = u.id === me.id;
+    const wasBan = isCurrentlyBanned(u);
+    const S = {
+      name: u.display_name || '', handle: u.handle || '', badge: u.badge || '', vt: getVerifyType(u), aff: u.affiliated_handle || '',
+      status: wasBan ? 'ban' : 'good', reason: wasBan ? (u.ban_reason || '') : '',
+      durKey: wasBan ? (u.banned_until ? 'keep' : 'perm') : '24h', mode: 'rel', n: '3', unit: 'days', abs: '',
+      unbanNote: '', withdraw: false
+    };
+    const root = el('div', 'adm-ed');
+
+    // hero
+    const hero = el('div', 'adm-hero');
+    const hb = el('div', 'adm-hero-banner'); if (u.banner_url) hb.style.backgroundImage = `url("${u.banner_url}")`;
+    const body = el('div', 'adm-hero-body');
+    const av = avatar(u); av.onclick = null;
+    const ht = el('div', 'adm-hero-t'), hn = el('div', 'adm-hero-n'); hn.appendChild(el('span', null, u.display_name));
+    const vb = verifyBadgeEl(u); if (vb) hn.appendChild(vb);
+    ht.append(hn, el('div', 'adm-hero-h', '@' + u.handle));
+    const cl = el('div', 'adm-chipline');
+    if (u.is_admin) cl.appendChild(el('span', 'adm-chip acc', 'Admin'));
+    if (wasBan) cl.appendChild(el('span', 'adm-chip ban', u.banned_until ? 'Banned until ' + fmtDT(u.banned_until) : 'Permanently banned'));
+    if (u.notice_kind === 'warning') cl.appendChild(el('span', 'adm-chip warn', 'Warning not yet acknowledged'));
+    if (u.badge) cl.appendChild(el('span', 'adm-chip', u.badge));
+    if (u.created_at) cl.appendChild(el('span', 'adm-chip', 'Joined ' + new Date(u.created_at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })));
+    ht.appendChild(cl); const avw = el('div', 'adm-av'); avw.appendChild(av); body.append(avw, ht); hero.append(hb, body); hero.className = 'adm-hero';
+    root.appendChild(hero);
+
+    // identity
+    const sec1 = el('div', 'adm-sec'); sec1.appendChild(el('div', 'adm-sec-t', 'Identity'));
+    const g1 = el('div', 'adm-grid');
+    const fName = el('div', 'adm-f'); fName.appendChild(el('div', 'adm-lbl', 'Display name'));
+    const inName = el('input', 'adm-in'); inName.value = S.name; inName.maxLength = 50; inName.oninput = () => { S.name = inName.value; }; fName.appendChild(inName);
+    const fHandle = el('div', 'adm-f'); fHandle.appendChild(el('div', 'adm-lbl', 'Username'));
+    const atw = el('div', 'adm-at'); atw.appendChild(el('span', null, '@'));
+    const inHandle = el('input', 'adm-in'); inHandle.value = S.handle; inHandle.maxLength = 20; inHandle.spellcheck = false; inHandle.oninput = () => { S.handle = inHandle.value; };
+    atw.appendChild(inHandle); fHandle.appendChild(atw);
+    g1.append(fName, fHandle); sec1.appendChild(g1); root.appendChild(sec1);
+
+    // badges
+    const sec2 = el('div', 'adm-sec'); sec2.appendChild(el('div', 'adm-sec-t', 'Badges & verification'));
+    const g2 = el('div', 'adm-grid');
+    const fBadge = el('div', 'adm-f'); fBadge.appendChild(el('div', 'adm-lbl', 'Role / title badge'));
+    const inBadge = el('input', 'adm-in'); inBadge.value = S.badge; inBadge.placeholder = 'e.g. Mod, VIP'; inBadge.maxLength = 20; inBadge.oninput = () => { S.badge = inBadge.value; }; fBadge.appendChild(inBadge);
+    const fAff = el('div', 'adm-f'); fAff.appendChild(el('div', 'adm-lbl', 'Affiliated with'));
+    const atw2 = el('div', 'adm-at'); atw2.appendChild(el('span', null, '@'));
+    const inAff = el('input', 'adm-in'); inAff.value = S.aff; inAff.placeholder = 'org_handle (optional)'; inAff.oninput = () => { S.aff = inAff.value; };
+    atw2.appendChild(inAff); fAff.appendChild(atw2);
+    g2.append(fBadge, fAff); sec2.appendChild(g2);
+    const fVer = el('div', 'adm-f'); fVer.style.marginTop = '12px'; fVer.appendChild(el('div', 'adm-lbl', 'Verification'));
+    fVer.appendChild(seg([['none', AI.none + 'None'], ['blue', ICONS.badgeBlue + 'Blue'], ['gold', ICONS.badgeGold + 'Gold']], S.vt, v => { S.vt = v; recompute(); }));
+    sec2.appendChild(fVer); root.appendChild(sec2);
+
+    // moderation
+    const sec3 = el('div', 'adm-sec'); sec3.appendChild(el('div', 'adm-sec-t', 'Moderation'));
+    let pWarnBan, pUnban, pWithdraw, lblReason, taReason, durBlock, preview, customRow, chipsEl;
+    if (isSelf) {
+      sec3.appendChild(el('div', 'adm-note', 'You can’t warn or ban your own account.'));
+    } else {
+      sec3.appendChild(seg([['good', AI.ok + 'Good standing', '#22c55e'], ['warn', AI.warn + 'Warning', '#fbbf24'], ['ban', AI.ban + 'Ban', '#ef4444']], S.status, v => { S.status = v; syncMod(); recompute(); }));
+
+      // warning / ban text + duration
+      const wb = el('div'); lblReason = el('div', 'adm-lbl'); lblReason.style.marginTop = '2px';
+      taReason = el('textarea', 'adm-in ta'); taReason.value = S.reason; taReason.maxLength = 500; taReason.oninput = () => { S.reason = taReason.value; recompute(); };
+      wb.append(lblReason, taReason);
+      durBlock = el('div', 'adm-dur'); durBlock.appendChild(el('div', 'adm-lbl', 'Duration'));
+      chipsEl = el('div', 'chips');
+      const keys = [...(wasBan && u.banned_until ? [['keep', 'Keep current']] : []), ...DUR_PRESETS.map(p => [p[0], p[1]]), ['perm', 'Permanent'], ['custom', 'Custom…']];
+      keys.forEach(([k, l]) => {
+        const c = el('button', 'chip', l); c.type = 'button'; c.dataset.k = k;
+        c.onclick = () => { S.durKey = k; drawChips(); recompute(); }; chipsEl.appendChild(c);
+      });
+      customRow = expand((() => {
+        const g = el('div', 'adm-custom');
+        const n = el('input', 'adm-in'); n.type = 'number'; n.min = '1'; n.value = S.n;
+        const unit = el('select', 'adm-in'); unit.innerHTML = '<option value="minutes">minutes</option><option value="hours">hours</option><option value="days" selected>days</option><option value="weeks">weeks</option><option value="months">months</option>';
+        const dt = el('input', 'adm-in full'); dt.type = 'datetime-local'; dt.min = toLocalInput(Date.now()); dt.title = 'Or pick an exact end date';
+        const lab = el('div', 'adm-help full'); lab.textContent = 'Type an amount, or pick an exact end date and time below.'; lab.style.margin = '0';
+        n.oninput = () => { S.n = n.value; S.mode = 'rel'; dt.value = ''; recompute(); };
+        unit.onchange = () => { S.unit = unit.value; S.mode = 'rel'; dt.value = ''; recompute(); };
+        dt.oninput = () => { S.abs = dt.value; S.mode = dt.value ? 'abs' : 'rel'; recompute(); };
+        g.append(n, unit, lab, dt); return g;
+      })());
+      preview = el('div', 'adm-preview');
+      durBlock.append(chipsEl, customRow, preview);
+      wb.appendChild(durBlock);
+      pWarnBan = expand(wb);
+
+      // lifting a ban
+      const ub = el('div'); ub.appendChild(el('div', 'adm-lbl', 'Message shown on the “restriction lifted” screen (optional)'));
+      const taUn = el('textarea', 'adm-in ta'); taUn.placeholder = 'e.g. Your ban has been lifted. Please keep the rules in mind.'; taUn.maxLength = 500;
+      taUn.oninput = () => { S.unbanNote = taUn.value; recompute(); };
+      ub.appendChild(taUn); pUnban = expand(ub);
+
+      // withdraw an unacknowledged warning
+      const wl = el('label', 'mod-ack'); wl.style.cssText = '--mc:var(--accent);--mc-rgb:var(--accent-rgb);margin-top:0;padding:12px 14px;font-size:14px';
+      const cb = el('input'); cb.type = 'checkbox'; cb.onchange = () => { S.withdraw = cb.checked; recompute(); };
+      const bx = el('span', 'mod-box'); bx.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>';
+      wl.append(cb, bx, el('span', null, 'Withdraw the pending ' + (u.notice_kind || 'notice') + ' (user hasn’t acknowledged it yet)'));
+      pWithdraw = expand(wl);
+      sec3.append(pWarnBan, pUnban, pWithdraw);
+    }
+    root.appendChild(sec3);
+
+    function drawChips() {
+      chipsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.k === S.durKey));
+      customRow.classList.toggle('open', S.durKey === 'custom');
+    }
+    function getUntil() {
+      const k = S.durKey;
+      if (k === 'perm') return null;
+      if (k === 'keep') return u.banned_until;
+      if (k === 'custom') {
+        if (S.mode === 'abs') { const t = new Date(S.abs).getTime(); return t > Date.now() ? new Date(t).toISOString() : undefined; }
+        const n = parseFloat(S.n); return n > 0 ? new Date(Date.now() + n * UNIT_MS[S.unit]).toISOString() : undefined;
+      }
+      return new Date(Date.now() + DUR_PRESETS.find(p => p[0] === k)[2]).toISOString();
+    }
+    function drawPreview() {
+      const t = getUntil();
+      preview.classList.toggle('bad', t === undefined);
+      if (t === undefined) preview.textContent = 'Enter a valid duration, or pick a date in the future.';
+      else if (t === null) preview.innerHTML = '<b>Permanent.</b> The ban never expires until you lift it.';
+      else preview.innerHTML = 'The ban ends on <b>' + esc(fmtDT(t)) + '</b>.';
+    }
+    function syncMod() {
+      if (isSelf) return;
+      pWarnBan.classList.toggle('open', S.status !== 'good');
+      durBlock.style.display = S.status === 'ban' ? '' : 'none';
+      lblReason.textContent = S.status === 'ban' ? 'Reason shown to the user' : 'Warning message shown to the user';
+      taReason.placeholder = S.status === 'ban' ? 'Why is this account being suspended?' : 'What should they know or stop doing?';
+      pUnban.classList.toggle('open', S.status === 'good' && wasBan);
+      pWithdraw.classList.toggle('open', S.status === 'good' && !wasBan && !!u.notice_kind);
+      if (S.status === 'ban') { drawChips(); drawPreview(); }
+    }
+
+    // danger zone
+    if (!isSelf) {
+      const sec4 = el('div', 'adm-sec'); sec4.appendChild(el('div', 'adm-sec-t', 'Danger zone'));
+      const dz = el('div', 'adm-danger');
+      const dt = el('div'); dt.innerHTML = '<b>Reset profile</b>Wipes the username, display name, bio, avatar and banner. Their posts stay.';
+      const rb = el('button', 'adm-btn danger', 'Reset profile'); rb.type = 'button'; rb.innerHTML = AI.reset + 'Reset profile';
+      rb.onclick = () => {
+        const nn = 'drafts_user_' + u.id.replace(/-/g, '').slice(0, 8);
+        const bx = el('div', 'rs-box');
+        bx.innerHTML = `<div class="rs-row"><em>Username</em><span class="rs-old">@${esc(u.handle)}</span>→<span class="rs-new">@${esc(nn)}</span></div>
+          <div class="rs-row"><em>Display name</em><span class="rs-old">${esc(u.display_name)}</span>→<span class="rs-new">${esc(nn)}</span></div>
+          <div class="rs-row"><em>Bio, avatar, banner</em><span class="rs-new">cleared</span></div>`;
+        admConfirm({ title: 'Reset this profile?', text: 'This can’t be undone. The member will keep their account and posts.', node: bx, okText: 'Reset profile', danger: true,
+          onOk: async () => { const { error } = await sb.rpc('admin_reset_profile', { target: u.id }); if (error) throw error; toast('Profile reset to ' + nn); await refreshAll(true); } });
+      };
+      dz.append(dt, rb); sec4.appendChild(dz); root.appendChild(sec4);
+    }
+
+    // save bar
+    const bar = el('div', 'adm-savebar');
+    const dirty = el('div', 'adm-dirty', 'No changes');
+    const discard = el('button', 'adm-btn ghost', 'Discard'); discard.type = 'button';
+    const save = el('button', 'adm-btn primary', 'Save changes'); save.type = 'button';
+    bar.append(dirty, discard, save); root.appendChild(bar);
+
+    function buildPatch() {
+      const p = {}, errs = [];
+      const nm = S.name.trim(); if (nm && nm !== u.display_name) p.display_name = nm;
+      const h = S.handle.trim().replace(/^@+/, '').toLowerCase();
+      if (h !== u.handle) {
+        if (!/^\w{2,20}$/.test(h)) errs.push('Username must be 2–20 letters, numbers or _');
+        else if (users.some(x => x.id !== u.id && (x.handle || '').toLowerCase() === h)) errs.push('@' + h + ' is already taken');
+        else p.handle = h;
+      }
+      if (S.badge.trim() !== (u.badge || '')) p.badge = S.badge.trim();
+      if (S.vt !== getVerifyType(u)) { p.verify_type = S.vt; p.verified = S.vt !== 'none'; }
+      const aff = S.aff.replace(/^@+/, '').trim().toLowerCase();
+      if (aff !== (u.affiliated_handle || '')) p.affiliated_handle = aff;
+      if (!isSelf) {
+        if (S.status === 'ban') {
+          const until = getUntil(), reason = S.reason.trim();
+          if (until === undefined) errs.push('Choose a valid ban duration');
+          else if (!(wasBan && reason === (u.ban_reason || '') && iso(until) === iso(u.banned_until))) {
+            Object.assign(p, { is_banned: true, ban_reason: reason, banned_until: until || '', notice_kind: '', notice_text: '' });
+          }
+        } else if (S.status === 'warn') {
+          if (!S.reason.trim()) errs.push('Write the warning message first');
+          Object.assign(p, { is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'warning', notice_text: S.reason.trim() });
+        } else if (wasBan) {
+          Object.assign(p, { is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'unban', notice_text: S.unbanNote.trim() });
+        } else if (S.withdraw && u.notice_kind) {
+          Object.assign(p, { notice_kind: '', notice_text: '' });
+        }
+      }
+      return { p, errs };
+    }
+    function recompute() {
+      if (!isSelf && S.status === 'ban') drawPreview();
+      const { p } = buildPatch();
+      const n = Object.keys(p).length;
+      dirty.classList.toggle('on', n > 0);
+      dirty.textContent = n ? 'Unsaved changes' : 'No changes';
+      save.disabled = n === 0; discard.disabled = n === 0;
+      let label = 'Save changes', tone = '';
+      if (p.notice_kind === 'warning') { label = 'Send warning'; tone = 'warn'; }
+      else if (p.is_banned === true) { label = wasBan ? 'Update ban' : 'Apply ban'; tone = 'ban'; }
+      else if (p.notice_kind === 'unban') { label = 'Lift ban'; tone = 'ok'; }
+      save.textContent = label; save.dataset.tone = tone;
+    }
+    discard.onclick = () => renderUserForm(u.id);
+    save.onclick = async () => {
+      const { p, errs } = buildPatch();
+      if (errs.length) { toast(errs[0], 'err'); return; }
+      if (!Object.keys(p).length) return;
+      save.disabled = true; save.classList.add('busy');
+      const { error } = await sb.rpc('admin_update_profile', { target: u.id, patch: p });
+      save.classList.remove('busy');
+      if (error) {
+        toast(/function|schema cache|does not exist/i.test(error.message) ? 'Run update4.sql in the Supabase SQL editor first.' : /duplicate|unique/i.test(error.message) ? 'That username is already taken.' : error.message, 'err');
+        save.disabled = false; return;
+      }
+      toast(p.notice_kind === 'warning' ? 'Warning sent to @' + u.handle : p.is_banned === true ? '@' + u.handle + ' was banned' : p.notice_kind === 'unban' ? '@' + u.handle + ' was unbanned' : 'Changes saved');
+      await refreshAll(true);
+    };
+
+    editor.appendChild(root);
+    syncMod(); recompute();
+  }
+
+  // ---- panes + tabs
+  const membersPane = el('div', 'adm-pane'), reportsPane = el('div', 'adm-pane adm-reports');
+  const layout = el('div', 'adm-layout'); layout.append(side, editor); membersPane.appendChild(layout);
+  const tM = el('button', null, 'Members'), tR = el('button', null, 'Reports');
   tM.type = tR.type = 'button';
-  tM.onclick = () => { tM.className = 'on'; tR.className = ''; layout.style.display = ''; stats.style.display = ''; repWrap.style.display = 'none'; };
-  tR.onclick = () => { tR.className = 'on'; tM.className = ''; layout.style.display = 'none'; stats.style.display = 'none'; repWrap.style.display = ''; renderReports(repWrap); };
-  tabs.append(tM, tR);
-  box.append(tabs, stats, layout, repWrap);
-  renderUserForm(selectedId);
+  const pill = el('span', 'adm-pill hide', String(reportCount)); pill.setAttribute('data-rep-count', ''); tR.appendChild(pill);
+  tabsHost.append(tM, tR);
+  const goUser = id => { curId = id; switchTab('members'); list.querySelectorAll('.adm-user').forEach(x => x.classList.toggle('on', x.dataset.id === id)); renderUserForm(id); const row = list.querySelector('.adm-user.on'); if (row) row.scrollIntoView({ block: 'nearest' }); };
+  function switchTab(t) {
+    active = t;
+    tM.classList.toggle('on', t === 'members'); tR.classList.toggle('on', t === 'reports');
+    membersPane.classList.toggle('hide', t !== 'members'); reportsPane.classList.toggle('hide', t !== 'reports');
+    const pane = t === 'members' ? membersPane : reportsPane;
+    pane.style.animation = 'none'; void pane.offsetWidth; pane.style.animation = '';
+    if (t === 'reports') renderReports(reportsPane, false, goUser);
+  }
+  tM.onclick = () => switchTab('members'); tR.onclick = () => switchTab('reports');
+  admHook = () => { if (active === 'reports' && admD.open) renderReports(reportsPane, true, goUser); };
+  admD.addEventListener('close', () => { admHook = null; }, { once: true });
+
+  box.append(stats, membersPane, reportsPane);
+  setReportCount(reportCount);
+  drawList(true); updateStats(); renderUserForm(selectedId);
+  switchTab(tab);
   if (!admD.open) admD.showModal();
+  refreshReportCount();
+  if (selectedId) { const row = list.querySelector('.adm-user.on'); if (row) row.scrollIntoView({ block: 'nearest' }); }
 }
 
 document.addEventListener('keydown', e => {
@@ -3193,7 +3883,7 @@ function mkModal(title, node, buttons) {
   h.append(x, el('strong', null, title), sp);
   const b = el('div', 'modal-body'), bar = el('div'); b.appendChild(node);
   bar.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:16px';
-  const close = () => bd.remove();
+  const close = () => { bd.classList.add('out'); setTimeout(() => bd.remove(), 200); };
   buttons.forEach(([t, cls, fn]) => { const bt = el('button', cls, t); bt.type = 'button'; bt.onclick = () => fn(close, bt); bar.appendChild(bt); });
   b.appendChild(bar); m.append(h, b); bd.appendChild(m); document.body.appendChild(bd);
   x.onclick = close; bd.onclick = e => { if (e.target === bd) close(); };
@@ -3217,28 +3907,51 @@ function openReport(target) {
       msg.style.color = 'var(--green)'; msg.textContent = 'Thanks, your report was sent to the admins.'; setTimeout(c, 1100);
     }]]);
 }
-async function renderReports(wrap) {
-  wrap.textContent = 'Loading…';
+async function renderReports(wrap, quiet, goUser) {
+  if (!quiet) { wrap.textContent = ''; wrap.appendChild(el('div', 'adm-loading', 'Loading reports…')); }
   const { data, error } = await sb.from('reports').select('*').order('created_at', { ascending: false }).limit(100);
-  wrap.textContent = '';
-  if (error) { wrap.appendChild(el('div', 'admin-empty', 'Could not load reports: ' + error.message)); return; }
-  const open = (data || []).filter(r => !r.resolved);
-  if (!open.length) { wrap.appendChild(el('div', 'admin-empty', 'No open reports. All clear.')); return; }
-  open.forEach(r => {
-    const c = el('div', 'adm-report'), by = profilesById[r.reporter_id], post = r.post_id && posts.find(x => x.id === r.post_id), tp = r.profile_id && profilesById[r.profile_id];
-    c.appendChild(el('div', 'name', r.post_id ? 'Reported post' : 'Reported profile'));
-    c.appendChild(el('div', 'sub', r.reason));
-    const tgt = post ? '“' + (post.body || '').slice(0, 140) + '” by @' + (post.profiles?.handle || '?') : tp ? '@' + tp.handle : 'Target no longer available';
-    const t = el('div', 'body', tgt); t.style.cssText = 'margin:8px 0 2px;font-size:14px';
-    c.appendChild(t);
-    c.appendChild(el('div', 'sub', 'Reported by @' + (by?.handle || '?') + ' · ' + ago(r.created_at)));
-    const row = el('div', 'row');
-    const view = el('button', null, 'View'); view.onclick = () => { $('admD').close(); if (post) openPostDetail(post.id); else if (tp) openProfile(tp.handle); };
-    const done = el('button', null, 'Resolve'); done.onclick = async () => { await sb.from('reports').update({ resolved: true }).eq('id', r.id); renderReports(wrap); };
-    row.append(view, done);
-    if (post) { const del = el('button', 'danger', 'Delete post'); del.onclick = async () => { if (!confirm('Delete this post?')) return; await sb.from('posts').delete().eq('id', post.id); await sb.from('reports').update({ resolved: true }).eq('id', r.id); load(); renderReports(wrap); }; row.appendChild(del); }
-    c.appendChild(row); wrap.appendChild(c);
-  });
+  const frag = document.createDocumentFragment();
+  if (error) {
+    const d = el('div', 'adm-empty-big'); d.innerHTML = '<b>Could not load reports</b>'; d.appendChild(el('span', null, error.message)); frag.appendChild(d);
+  } else {
+    const open = (data || []).filter(r => !r.resolved);
+    setReportCount(open.length);
+    if (!open.length) {
+      const d = el('div', 'adm-empty-big');
+      d.innerHTML = `<div class="ic">${AI.ok}</div><b>All clear</b><span>No reports waiting for review.</span>`;
+      frag.appendChild(d);
+    }
+    open.forEach((r, i) => {
+      const by = profilesById[r.reporter_id], post = r.post_id && posts.find(x => x.id === r.post_id), tp = r.profile_id && profilesById[r.profile_id];
+      const c = el('div', 'adm-rep'); c.style.setProperty('--i', Math.min(i, 10)); if (quiet) c.style.animation = 'none';
+      const h = el('div', 'adm-rep-h');
+      h.append(el('span', 'kind', r.post_id ? 'Post' : 'Profile'), el('span', null, r.post_id ? 'Reported post' : 'Reported profile'), el('time', null, ago(r.created_at)));
+      c.appendChild(h);
+      c.appendChild(el('div', 'adm-rep-reason', r.reason));
+      const tgt = post ? '“' + (post.body || '').slice(0, 220) + '”\n— @' + (post.profiles?.handle || '?') : tp ? '@' + tp.handle + ' (' + tp.display_name + ')' : 'This target is no longer available.';
+      c.appendChild(el('div', 'adm-rep-target', tgt));
+      c.appendChild(el('div', 'adm-rep-by', 'Reported by @' + (by?.handle || '?')));
+      const act = el('div', 'adm-rep-act');
+      const targetUser = post ? post.user_id : r.profile_id;
+      const view = el('button', 'adm-btn ghost sm', 'View'); view.type = 'button';
+      view.onclick = () => { $('admD').close(); if (post) openPostDetail(post.id); else if (tp) openProfile(tp.handle); };
+      act.appendChild(view);
+      if (targetUser && goUser && profilesById[targetUser]) {
+        const mod = el('button', 'adm-btn ghost sm', 'Moderate user'); mod.type = 'button'; mod.onclick = () => goUser(targetUser); act.appendChild(mod);
+      }
+      const done = el('button', 'adm-btn primary sm', 'Resolve'); done.type = 'button';
+      done.onclick = async () => { done.disabled = true; await sb.from('reports').update({ resolved: true }).eq('id', r.id); toast('Report resolved'); renderReports(wrap, true, goUser); };
+      act.appendChild(done);
+      if (post) {
+        const del = el('button', 'adm-btn danger sm', 'Delete post'); del.type = 'button';
+        del.onclick = () => admConfirm({ title: 'Delete this post?', text: 'The post is removed for everyone and this report is marked as resolved.', okText: 'Delete post', danger: true,
+          onOk: async () => { const { error: e1 } = await sb.from('posts').delete().eq('id', post.id); if (e1) throw e1; await sb.from('reports').update({ resolved: true }).eq('id', r.id); toast('Post deleted'); load(); renderReports(wrap, true, goUser); } });
+        act.appendChild(del);
+      }
+      c.appendChild(act); frag.appendChild(c);
+    });
+  }
+  wrap.textContent = ''; wrap.appendChild(frag);
 }
 function openDeleteAccount() {
   closeSettings();
