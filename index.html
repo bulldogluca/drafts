@@ -1855,6 +1855,19 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
 /* pure black stays pure black with every accent */
 html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --auth-top: #0b0b0b; }
 .nf-box { padding-top: 48px; } .nf-title { font-size: 22px; font-weight: 800; color: var(--text); } .nf-sub { margin: 6px 0 18px; }
+
+/* ===== changelog posts ===== */
+.cl-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
+.cl-btn:hover { background: rgba(var(--accent-rgb), .1); } .cl-btn.on { background: rgba(var(--accent-rgb), .18); }
+.cl-mode { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: 14px !important; }
+.cl-block { margin: 6px 0 2px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(128, 128, 160, .1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.7; overflow-x: auto; }
+.cl-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-line span { padding: 1px 4px; border-radius: 4px; }
+.cl-add span { color: #4ade80; background: rgba(34, 197, 94, .16); }
+.cl-del span { color: #f87171; background: rgba(239, 68, 68, .18); }
+.cl-chg span { color: #fbbf24; background: rgba(251, 191, 36, .16); }
+[data-theme="light"] .cl-add span { color: #15803d; } [data-theme="light"] .cl-del span { color: #b91c1c; } [data-theme="light"] .cl-chg span { color: #b45309; }
 </style>
 </head>
 <body>
@@ -1974,6 +1987,7 @@ html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --
                 <input id="pFile" type="file" accept="image/*" hidden>
               </label>
               <span id="pName" style="font-size:13px;color:var(--muted)"></span>
+              <button type="button" class="cl-btn hide" id="clBtn" onclick="toggleCl(false)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Changelog</button>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
               <span id="cnt" style="color:var(--muted);font-size:12px">0/500</span>
@@ -2043,6 +2057,7 @@ html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --
               Media
               <input id="modalFile" type="file" accept="image/*" hidden>
             </label>
+            <button type="button" class="cl-btn hide" id="clBtnM" style="margin-right:auto;margin-left:14px" onclick="toggleCl(true)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Changelog</button>
             <span id="modalCnt" style="color:var(--muted);font-size:12px">0/500</span>
           </div>
           <div id="modalFileName" style="color:var(--muted);font-size:13px;margin-top:6px"></div>
@@ -2384,6 +2399,7 @@ async function banGuard() {
 function applyProfileRow(row) {
   me = { ...me, ...row };
   if ($('admBtn')) $('admBtn').classList.toggle('hide', !(me.is_admin || me.is_bug_tester));
+  applyOfficial();
   const k = modKind(me);
   if (k) showModScreen(me, k);
   else if (!$('banView').classList.contains('hide')) boot(me.id);
@@ -2639,6 +2655,7 @@ async function boot(uid) {
   $('banView').classList.add('hide'); $('banView').classList.remove('leaving');
   showAuth(false);
   $('admBtn').classList.toggle('hide', !(me.is_admin || me.is_bug_tester));
+  applyOfficial();
   if (me.is_admin) refreshReportCount(); else setReportCount(0);
   refreshTicketCount();
   avatar(me, $('composerAv'));
@@ -2780,7 +2797,7 @@ function buildQuoteCard(qPost) {
 
   if (qPost.body) {
     const qBody = el('div', 'quote-body');
-    rich(qBody, qPost.body);
+    renderBody(qBody, qPost.body, qPost.user_id);
     card.appendChild(qBody);
   }
   if (qPost.image_url) {
@@ -2879,7 +2896,7 @@ function postEl(p, opts = {}) {
 
   if (displayedPost.body) {
     const content = el('div', 'content');
-    rich(content, displayedPost.body);
+    renderBody(content, displayedPost.body, displayedPost.user_id);
     body.appendChild(content);
   }
 
@@ -3553,7 +3570,7 @@ function openCompose(opts = {}) {
 
   $('composeModal').classList.remove('hide');
   $('modalTxt').value = '';
-  $('modalCnt').textContent = '0/500';
+  $('modalCnt').textContent = cntText(0);
   $('modalSend').disabled = !quoteTarget;
   modalPending = null;
   $('modalFileName').textContent = '';
@@ -3614,11 +3631,11 @@ $('eName').addEventListener('input', () => { $('eNameCount').textContent = $('eN
 $('eBio').addEventListener('input', () => { $('eBioCount').textContent = $('eBio').value.length; });
 
 $('txt').oninput = () => {
-  $('cnt').textContent = $('txt').value.length + '/500';
+  $('cnt').textContent = cntText($('txt').value.length);
   $('send').disabled = !$('txt').value.trim() && !quoteTarget;
 };
 $('modalTxt').oninput = () => {
-  $('modalCnt').textContent = $('modalTxt').value.length + '/500';
+  $('modalCnt').textContent = cntText($('modalTxt').value.length);
   $('modalSend').disabled = !$('modalTxt').value.trim() && !quoteTarget;
 };
 $('ctx').onclick = () => {
@@ -3632,6 +3649,8 @@ $('modalFile').onchange = e => { modalPending = e.target.files[0]||null; $('moda
 async function doPost(body, file, isModal=false) {
   const btn = isModal ? $('modalSend') : $('send');
   btn.disabled = true;
+  const wasCl = isOfficial(me) && (isModal ? clState.modal : clState.inline);
+  if (wasCl && body.trim()) { body = '```changelog\n' + body.trim() + '\n```'; setCl(isModal, false); }
   let img = '';
   if (file) {
     img = await upl(file);
@@ -3651,13 +3670,14 @@ async function doPost(body, file, isModal=false) {
   let res = await sb.from('posts').insert(insertPayload).select().maybeSingle();
 
   if (res.error) {
+    if (wasCl) setCl(isModal, true);
     alert(res.error.message + (/repost_of_id|quote_of_id/.test(res.error.message) ? '\n\nYour database is missing the repost/quote columns. Run the repost SQL in Supabase, then try again.' : ''));
     btn.disabled = false;
   } else {
     if (isModal) closeCompose();
     else {
       $('txt').value = '';
-      $('cnt').textContent = '0/500';
+      $('cnt').textContent = cntText(0);
       pending = null;
       $('pFile').value = '';
       $('pName').textContent = '';
@@ -4460,7 +4480,7 @@ function renderTrending() {
 ['txt', 'modalTxt'].forEach(id => {
   const t = $(id); if (!t) return;
   const c = el('div', 'char-count'); t.insertAdjacentElement('afterend', c);
-  const u = () => { const n = t.value.length; c.textContent = n >= 350 ? String(500 - n) : ''; c.classList.toggle('low', 500 - n <= 20); };
+  const u = () => { if (isOfficial(me)) { c.textContent = ''; return; } const n = t.value.length; c.textContent = n >= 350 ? String(500 - n) : ''; c.classList.toggle('low', 500 - n <= 20); };
   t.addEventListener('input', u); setInterval(u, 500);
 });
 
@@ -4656,6 +4676,36 @@ async function openInstall() {
   } else {
     row(null, 'Browser hasn’t offered the install yet', 'Open the browser menu and look for “Install app” or “Add to Home Screen”. In-app browsers (Discord, Instagram) can’t install apps, so open the link in Chrome or Safari.');
   }
+}
+
+// ===== official account: no post limit + changelog posts =====
+const isOfficial = u => !!u && (u.handle || '').toLowerCase() === 'drafts';
+const cntText = n => isOfficial(me) ? String(n) : n + '/500';
+const clState = { inline: false, modal: false };
+function setCl(modal, on) {
+  clState[modal ? 'modal' : 'inline'] = on;
+  const t = $(modal ? 'modalTxt' : 'txt'), b = $(modal ? 'clBtnM' : 'clBtn');
+  t.classList.toggle('cl-mode', on); b.classList.toggle('on', on);
+  t.placeholder = on ? '+ added\n- removed\n* changed' : "What's happening?";
+}
+function toggleCl(modal) { setCl(modal, !clState[modal ? 'modal' : 'inline']); (modal ? $('modalTxt') : $('txt')).focus(); }
+function applyOfficial() {
+  const off = isOfficial(me);
+  ['clBtn', 'clBtnM'].forEach(id => $(id).classList.toggle('hide', !off));
+  ['txt', 'modalTxt'].forEach(id => { if (off) $(id).removeAttribute('maxlength'); else $(id).setAttribute('maxlength', '500'); });
+  if (!off) { setCl(false, false); setCl(true, false); }
+  $('cnt').textContent = cntText($('txt').value.length); $('modalCnt').textContent = cntText($('modalTxt').value.length);
+}
+function renderBody(box, text, authorId) {
+  const m = /^```changelog\n([\s\S]*?)\n?```\s*$/.exec(text || '');
+  const author = profilesById[authorId];
+  if (!m || !isOfficial(author)) return rich(box, text);
+  const pre = el('div', 'cl-block');
+  m[1].split('\n').forEach(line => {
+    const k = line[0], row = el('div', 'cl-line' + (k === '+' ? ' cl-add' : k === '-' ? ' cl-del' : (k === '*' || k === '!') ? ' cl-chg' : ''));
+    row.appendChild(el('span', null, line || ' ')); pre.appendChild(row);
+  });
+  box.appendChild(pre);
 }
 </script>
 </body>
