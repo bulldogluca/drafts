@@ -2020,6 +2020,16 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
 #editD .char-count{text-align:left;color:var(--muted);font-size:13px;margin-top:6px}
 .ep-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:520px){.ep-two{grid-template-columns:1fr}.ep-prev span{display:none}.ep-prev{padding:0 10px}}
+
+/* ===== avatar shapes ===== */
+[data-shape="square"],.edit-avatar-wrap[data-shape="square"]>*{border-radius:0!important}
+[data-shape="rounded"],.edit-avatar-wrap[data-shape="rounded"]>*{border-radius:24%!important}
+.shape-pick{display:flex;gap:10px}
+.shape-pick button{display:grid;place-items:center;gap:8px;padding:10px 6px 8px;flex:1;max-width:110px;border:1px solid var(--border-strong);border-radius:14px;font-size:13px;font-weight:600;color:var(--muted);transition:border-color .2s,color .2s,box-shadow .2s}
+.shape-pick button:hover{border-color:var(--accent);color:var(--text)}
+.shape-pick button.on{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.shape-pick i{width:38px;height:38px;background:var(--accent);opacity:.9}
+.shape-pick .s-circle{border-radius:50%}.shape-pick .s-rounded{border-radius:24%}.shape-pick .s-square{border-radius:0}
 </style>
 </head>
 <body>
@@ -2307,6 +2317,11 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
         <div class="field"><label>Location</label><input id="eLoc" maxlength="30"><div class="char-count"><span id="eLocCount">0</span> / 30</div></div>
         <div class="field"><label>Website</label><input id="eWeb" maxlength="92" placeholder="example.com"><div class="char-count"><span id="eWebCount">0</span> / 92</div></div>
       </div>
+      <div class="field"><label>Photo shape</label><div class="shape-pick" id="eShape">
+        <button type="button" data-v="circle" onclick="setEditShape('circle')"><i class="s-circle"></i>Circle</button>
+        <button type="button" data-v="rounded" onclick="setEditShape('rounded')"><i class="s-rounded"></i>Rounded</button>
+        <button type="button" data-v="square" onclick="setEditShape('square')"><i class="s-square"></i>Square</button>
+      </div></div>
       <div class="field"><label>Avatar color</label><input id="eColor" type="color" style="width:52px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer"></div>
     </div>
   </div>
@@ -2472,6 +2487,7 @@ function avatar(p, node, big=false) {
   const safeP = p || { display_name: '?', handle: '' };
   const a = node || el('div', big ? 'profile-avatar' : 'avatar');
   if (!node) a.className = big ? 'profile-avatar' : 'avatar';
+  a.dataset.shape = safeP.avatar_shape || 'circle';
   if (safeP.avatar_url) {
     a.style.backgroundImage = `url("${safeP.avatar_url}")`;
     a.textContent = '';
@@ -2929,7 +2945,7 @@ function buildQuoteCard(qPost) {
   };
   const qAuthor = qPost.profiles || profilesById[qPost.user_id] || { display_name: 'Unknown', handle: 'unknown' };
   const qHdr = el('div', 'quote-header');
-  const qAv = el('span', 'quote-avatar');
+  const qAv = el('span', 'quote-avatar'); qAv.dataset.shape = qAuthor.avatar_shape || 'circle';
   if (qAuthor.avatar_url) {
     qAv.style.backgroundImage = `url("${qAuthor.avatar_url}")`;
   } else {
@@ -3799,7 +3815,12 @@ $('modalCtx').onclick = () => {
 const EP_ICO = { pin: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>', link: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>', eye: '<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>' };
 function webUrl(w) { w = String(w || '').trim(); if (!w) return ''; if (!/^https?:\/\//i.test(w)) w = 'https://' + w; return /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(w) ? w : ''; }
 const webShow = u => u.replace(/^https?:\/\//i, '').replace(/\/$/, '');
-let bannerGone = false;
+let bannerGone = false, editShape = 'circle';
+function setEditShape(v) {
+  editShape = v;
+  document.querySelectorAll('#eShape button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('eAvatarPreview').dataset.shape = v; $('eAvatarPreview').parentNode.dataset.shape = v;
+}
 function epMeta() {
   const m = el('div', 'profile-meta'), loc = $('eLoc').value.trim(), web = webUrl($('eWeb').value);
   const add = (ic, n) => { const x = el('span', 'ep-m'); x.innerHTML = ic; x.appendChild(n); m.appendChild(x); };
@@ -3837,7 +3858,7 @@ function openEdit() {
   [['eName', 'eNameCount'], ['eBio', 'eBioCount'], ['eLoc', 'eLocCount'], ['eWeb', 'eWebCount']].forEach(([i, c]) => { $(c).textContent = $(i).value.length; });
   $('eBannerPreview').style.backgroundImage = me.banner_url ? `url("${me.banner_url}")` : '';
   $('eBannerClear').classList.toggle('hide', !me.banner_url);
-  avatar(me, $('eAvatarPreview'), true);
+  avatar(me, $('eAvatarPreview'), true); setEditShape(me.avatar_shape || 'circle');
   $('editD').classList.remove('previewing'); setEditPreview(false);
   $('editD').showModal();
 }
@@ -3951,12 +3972,12 @@ $('eSave').onclick = async () => {
   let av = me.avatar_url || '', bn = bannerGone ? '' : (me.banner_url || '');
   const f = $('eFile').files[0]; if (f) { const u = await upl(f); if (u) av = u; }
   const bf = $('eBanner').files[0]; if (bf) { const u = await upl(bf); if (u) bn = u; }
-  const patch = { display_name: $('eName').value.trim() || me.display_name, bio: $('eBio').value, color: $('eColor').value, avatar_url: av, banner_url: bn || null, location: $('eLoc').value.trim(), website: web ? webUrl(web) : '' };
+  const patch = { display_name: $('eName').value.trim() || me.display_name, bio: $('eBio').value, color: $('eColor').value, avatar_url: av, banner_url: bn || null, location: $('eLoc').value.trim(), website: web ? webUrl(web) : '', avatar_shape: editShape };
   let { error } = await sb.from('profiles').update(patch).eq('id', me.id);
   if (error && /location|website|column|schema/i.test(error.message)) {
-    delete patch.location; delete patch.website;
+    delete patch.location; delete patch.website; delete patch.avatar_shape;
     ({ error } = await sb.from('profiles').update(patch).eq('id', me.id));
-    if (!error) toast('Saved, but run update11.sql to keep location and website.', 'err');
+    if (!error) toast('Saved, but run update12.sql to keep location, website and photo shape.', 'err');
   }
   saveBtn.disabled = false; saveBtn.textContent = 'Save';
   if (error) return toast(error.message, 'err');
