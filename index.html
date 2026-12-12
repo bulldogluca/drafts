@@ -3793,6 +3793,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
       else if (u.notice_kind === 'warning') b.appendChild(el('span', 'adm-tag warn', 'Warned'));
       else if (u.is_admin) b.appendChild(el('span', 'adm-tag admin', 'Admin'));
       else if (u.is_bug_tester) b.appendChild(el('span', 'adm-tag admin', 'Tester'));
+      if (u.is_hidden) b.appendChild(el('span', 'adm-tag', 'Hidden'));
       b.onclick = () => { curId = u.id; list.querySelectorAll('.adm-user').forEach(x => x.classList.toggle('on', x === b)); renderUserForm(u.id); };
       list.appendChild(b);
     });
@@ -3820,7 +3821,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
     const isSelf = u.id === me.id;
     const wasBan = isCurrentlyBanned(u), wasReview = !!u.under_review && !wasBan;
     const S = {
-      name: u.display_name || '', handle: u.handle || '', badge: u.badge || '', vt: getVerifyType(u), aff: u.affiliated_handle || '', bt: u.is_bug_tester ? 'yes' : 'no',
+      name: u.display_name || '', handle: u.handle || '', badge: u.badge || '', vt: getVerifyType(u), aff: u.affiliated_handle || '', bt: u.is_bug_tester ? 'yes' : 'no', hid: u.is_hidden ? 'hidden' : 'visible',
       status: wasBan ? 'ban' : wasReview ? 'review' : 'good', reason: wasBan ? (u.ban_reason || '') : wasReview ? (u.notice_text || '') : '',
       durKey: wasBan ? (u.banned_until ? 'keep' : 'perm') : '24h', mode: 'rel', n: '3', unit: 'days', abs: '',
       unbanNote: '', withdraw: false
@@ -3838,6 +3839,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
     const cl = el('div', 'adm-chipline');
     if (u.is_admin) cl.appendChild(el('span', 'adm-chip acc', 'Admin'));
     if (u.is_bug_tester) cl.appendChild(el('span', 'adm-chip acc', 'Bug tester'));
+    if (u.is_hidden) cl.appendChild(el('span', 'adm-chip', 'Hidden from others'));
     if (wasBan) cl.appendChild(el('span', 'adm-chip ban', u.banned_until ? 'Banned until ' + fmtDT(u.banned_until) : 'Permanently banned'));
     if (u.under_review && !wasBan) cl.appendChild(el('span', 'adm-chip warn', 'Under review'));
     if (u.notice_kind === 'warning') cl.appendChild(el('span', 'adm-chip warn', 'Warning not yet acknowledged'));
@@ -3876,6 +3878,10 @@ async function openAdmin(selectedId = '', tab = 'members') {
       fBt.appendChild(seg([['no', 'Off'], ['yes', 'Bug tester']], S.bt, v => { S.bt = v; recompute(); }));
       sec2.appendChild(fBt);
     }
+    const fHid = el('div', 'adm-f'); fHid.style.marginTop = '12px';
+    fHid.appendChild(el('div', 'adm-lbl', 'Visibility (hidden accounts look like they don’t exist to everyone but admins and the owner)'));
+    fHid.appendChild(seg([['visible', 'Visible'], ['hidden', 'Hidden']], S.hid, v => { S.hid = v; recompute(); }));
+    sec2.appendChild(fHid);
     root.appendChild(sec2);
 
     // moderation
@@ -4000,6 +4006,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
       const aff = S.aff.replace(/^@+/, '').trim().toLowerCase();
       if (aff !== (u.affiliated_handle || '')) p.affiliated_handle = aff;
       if (!u.is_admin && (S.bt === 'yes') !== !!u.is_bug_tester) p.is_bug_tester = S.bt === 'yes';
+      if ((S.hid === 'hidden') !== !!u.is_hidden) p.is_hidden = S.hid === 'hidden';
       if (!isSelf) {
         if (S.status === 'ban') {
           const until = getUntil(), reason = S.reason.trim();
@@ -4486,7 +4493,7 @@ function openBlocked() {
 }
 
 // audit log tab in the admin console
-const AUD = { ban: 'banned', under_review: 'put under review', warning: 'warned', restore: 'restored', bug_tester_on: 'made a bug tester', bug_tester_off: 'removed bug tester from', verification: 'changed verification for', profile_edit: 'edited', reset_profile: 'reset the profile of', maintenance_on: 'turned maintenance mode on', maintenance_off: 'turned maintenance mode off' };
+const AUD = { ban: 'banned', under_review: 'put under review', warning: 'warned', restore: 'restored', bug_tester_on: 'made a bug tester', bug_tester_off: 'removed bug tester from', verification: 'changed verification for', profile_edit: 'edited', reset_profile: 'reset the profile of', hidden: 'hid', unhidden: 'made visible again', maintenance_on: 'turned maintenance mode on', maintenance_off: 'turned maintenance mode off' };
 async function renderAudit(pane) {
   pane.textContent = '';
   const wrap = el('div', 'aud-wrap'); pane.appendChild(wrap);
@@ -4526,7 +4533,7 @@ function applyMaint() {
     b.append(el('span', null, 'Maintenance mode is on. Everyone except admins sees a maintenance screen.'), off);
   } else if (b) b.className = 'ann-bar hide';
   const was = maintBlocked; maintBlocked = block;
-  if (was && !block && me && !booted) boot(me.id);
+  if (was && !block && me) { if (!booted) boot(me.id); else load(); }
 }
 async function setMaintenance(on, msg) {
   const { data, error } = await sb.from('site_state').update({ maintenance: on, maintenance_msg: msg || '', updated_at: new Date().toISOString(), updated_by: me.id }).eq('id', 1).select();
@@ -4583,7 +4590,10 @@ async function renderSite(pane) {
   a.append(field('New message', ta), field('Style', kind), go); wrap.appendChild(a);
 }
 
-loadMaint(); setInterval(loadMaint, 30000);
+loadMaint(); setInterval(loadMaint, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMaint(); });
+window.addEventListener('focus', loadMaint);
+sb.channel('maint').on('postgres_changes', { event: '*', schema: 'public', table: 'site_state' }, () => loadMaint()).subscribe();
 </script>
 </body>
 </html>
