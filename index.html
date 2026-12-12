@@ -1991,6 +1991,35 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
 .pe-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pe-row select{margin-left:auto}
 .pe-b{color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 8px;border-radius:8px}.pe-b:hover{background:rgba(var(--accent-rgb),.12)}.pe-b.danger{color:#f87171}
 .pe-tgl{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--accent)}.pe-tgl:hover{background:rgba(var(--accent-rgb),.14)}
+
+/* ===== edit profile v2 ===== */
+#editD .edit-modal{width:min(600px,96vw);max-height:90vh;border-radius:18px}
+#editD .edit-header{padding:10px 14px}
+.ep-actions{display:flex;gap:10px;align-items:center}
+.ep-prev,.ep-save{height:34px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,opacity .2s}
+.ep-prev{border:1px solid var(--border-strong);color:var(--text)}.ep-prev:hover{background:var(--hover)}
+.ep-prev .ico{width:18px;height:18px}
+.ep-save{background:var(--text);color:var(--bg)}.ep-save:hover{opacity:.88}.ep-save:disabled{opacity:.5}
+#editD .edit-banner{height:200px;background-color:var(--input-bg)}
+.ep-bbtns{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.32)}
+.ep-cam{width:44px;height:44px;cursor:pointer;color:#fff;transition:background .2s}.ep-cam:hover{background:rgba(15,23,42,.9)}
+#editD .edit-avatar-wrap{width:132px;margin:-66px 16px 0;z-index:2}
+#editD .edit-avatar{width:132px;height:132px;border-width:4px;font-size:46px}
+.ep-id,.ep-prevbox{padding:12px 20px 4px}
+.ep-id b,.ep-prevbox .profile-name{font-size:20px;font-weight:800}
+.ep-id small{display:block;color:var(--muted);font-size:15px}
+#editD .profile-meta,.ep-id .profile-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;color:var(--muted);font-size:14.5px}
+.ep-m{display:inline-flex;align-items:center;gap:6px}
+.ep-stats{display:flex;gap:18px;margin:10px 0 6px;color:var(--muted);font-size:14.5px}.ep-stats strong{color:var(--text);font-weight:700}
+.ep-hint{margin:18px 0 8px;padding:12px 14px;border-radius:12px;background:var(--input-bg);color:var(--muted);font-size:13.5px}
+.ep-prevbox{display:none;padding-bottom:20px}
+#editD.previewing .ep-prevbox{display:block}
+#editD.previewing .ep-id,#editD.previewing #eForm,#editD.previewing .ep-bbtns,#editD.previewing .edit-avatar-btn{display:none}
+#editD .edit-fields{padding:12px 20px 26px;border-top:1px solid var(--border);margin-top:12px}
+#editD .field label{color:var(--text);font-size:15px;font-weight:700}
+#editD .char-count{text-align:left;color:var(--muted);font-size:13px;margin-top:6px}
+.ep-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:520px){.ep-two{grid-template-columns:1fr}.ep-prev span{display:none}.ep-prev{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -2248,45 +2277,37 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
   <div class="edit-modal">
     <div class="edit-header">
       <div class="edit-header-left">
-        <button class="icon-close" onclick="editD.close()" title="Close">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <button class="icon-close" onclick="editD.close()" title="Close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         <span>Edit profile</span>
       </div>
-      <button class="btn-post" id="eSave">Save</button>
+      <div class="ep-actions">
+        <button type="button" class="ep-prev" id="ePrevBtn" onclick="setEditPreview(!$('editD').classList.contains('previewing'))"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+        <button type="button" class="ep-save" id="eSave">Save</button>
+      </div>
     </div>
     <div class="edit-banner" id="eBannerPreview">
-      <label class="edit-banner-btn" title="Add banner">
-        <span class="edit-cam-pill">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </span>
-        <input id="eBanner" type="file" accept="image/*" hidden>
-      </label>
+      <div class="ep-bbtns">
+        <label class="edit-cam-pill ep-cam" title="Add banner photo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input id="eBanner" type="file" accept="image/*" hidden></label>
+        <button type="button" class="edit-cam-pill ep-cam" id="eBannerClear" title="Remove banner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
     </div>
     <div class="edit-avatar-wrap">
       <div class="edit-avatar" id="eAvatarPreview"></div>
       <label class="edit-avatar-btn" title="Change photo">
-        <span class="edit-cam-pill" style="width:36px;height:36px">
-          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </span>
+        <span class="edit-cam-pill" style="width:40px;height:40px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
         <input id="eFile" type="file" accept="image/*" hidden>
       </label>
     </div>
-    <div class="edit-fields">
-      <div class="field">
-        <label>Name</label>
-        <input id="eName" maxlength="50" placeholder="Name">
-        <div class="char-count"><span id="eNameCount">0</span>/50</div>
+    <div class="ep-id" id="eIdent"></div>
+    <div class="ep-prevbox" id="ePreview"></div>
+    <div class="edit-fields" id="eForm">
+      <div class="field"><label>Name</label><input id="eName" maxlength="50" placeholder="Name"><div class="char-count"><span id="eNameCount">0</span> / 50</div></div>
+      <div class="field"><label>Bio</label><textarea id="eBio" maxlength="160" placeholder="Bio (use @handle to mention someone)"></textarea><div class="char-count"><span id="eBioCount">0</span> / 160</div></div>
+      <div class="ep-two">
+        <div class="field"><label>Location</label><input id="eLoc" maxlength="30"><div class="char-count"><span id="eLocCount">0</span> / 30</div></div>
+        <div class="field"><label>Website</label><input id="eWeb" maxlength="92" placeholder="example.com"><div class="char-count"><span id="eWebCount">0</span> / 92</div></div>
       </div>
-      <div class="field">
-        <label>Bio</label>
-        <textarea id="eBio" maxlength="160" placeholder="Bio — use @handle to mention someone"></textarea>
-        <div class="char-count"><span id="eBioCount">0</span>/160</div>
-      </div>
-      <div class="field">
-        <label>Avatar color</label>
-        <input id="eColor" type="color" style="width:52px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer">
-      </div>
+      <div class="field"><label>Avatar color</label><input id="eColor" type="color" style="width:52px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer"></div>
     </div>
   </div>
 </dialog>
@@ -3549,7 +3570,7 @@ function render(animate = true) {
     }
     const meta = el('div','profile-meta');
     const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    meta.innerHTML = `${ICONS.calendar}<span>Joined ${joined}</span>`;
+    { const wu = webUrl(u.website); meta.innerHTML = (u.location ? `${EP_ICO.pin}<span>${esc(u.location)}</span>` : '') + (wu ? `${EP_ICO.link}<a class="bio-link" href="${esc(wu)}" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation()">${esc(webShow(wu))}</a>` : '') + `${ICONS.calendar}<span>Joined ${joined}</span>`; }
     header.appendChild(meta);
     const followersCount = follows.filter(x => x.followee === u.id).length;
     const followingCount = follows.filter(x => x.follower === u.id).length;
@@ -3775,14 +3796,49 @@ $('modalCtx').onclick = () => {
   $('modalTxt').placeholder = "What's happening?";
 };
 
+const EP_ICO = { pin: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>', link: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>', eye: '<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>' };
+function webUrl(w) { w = String(w || '').trim(); if (!w) return ''; if (!/^https?:\/\//i.test(w)) w = 'https://' + w; return /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(w) ? w : ''; }
+const webShow = u => u.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+let bannerGone = false;
+function epMeta() {
+  const m = el('div', 'profile-meta'), loc = $('eLoc').value.trim(), web = webUrl($('eWeb').value);
+  const add = (ic, n) => { const x = el('span', 'ep-m'); x.innerHTML = ic; x.appendChild(n); m.appendChild(x); };
+  if (loc) add(EP_ICO.pin, el('span', null, loc));
+  if (web) add(EP_ICO.link, el('span', 'bio-link', webShow(web)));
+  add(ICONS.calendar, el('span', null, 'Joined ' + new Date(me.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })));
+  return m;
+}
+function epStats() {
+  const d = el('div', 'ep-stats');
+  d.innerHTML = `<span><strong>${follows.filter(x => x.follower === me.id).length}</strong> Following</span><span><strong>${follows.filter(x => x.followee === me.id).length}</strong> Followers</span>`;
+  return d;
+}
+function drawEditIdent() {
+  const box = $('eIdent'); box.textContent = '';
+  const n = el('b', null, $('eName').value.trim() || me.display_name); box.append(n, el('small', null, '@' + me.handle), epMeta(), epStats());
+}
+function setEditPreview(on) {
+  $('editD').classList.toggle('previewing', on);
+  $('ePrevBtn').innerHTML = (on ? ICONS.quote : EP_ICO.eye) + '<span>' + (on ? 'Edit' : 'Preview') + '</span>';
+  if (on) {
+    const box = $('ePreview'); box.textContent = '';
+    const nm = el('div', 'profile-name'); nm.appendChild(document.createTextNode($('eName').value.trim() || me.display_name));
+    const vb = verifyBadgeEl(me); if (vb) nm.appendChild(vb); const af = affiliatedEl(me); if (af) nm.appendChild(af); if (me.badge) nm.appendChild(el('span', 'badge', me.badge));
+    box.append(nm, el('div', 'profile-handle', '@' + me.handle));
+    const bio = $('eBio').value.trim(); if (bio) { const bb = el('div', 'profile-bio'); rich(bb, bio, 'bio-link'); box.appendChild(bb); }
+    box.append(epMeta(), epStats(), el('div', 'ep-hint', 'This is how your profile will look to other people.'));
+  } else drawEditIdent();
+  $('editD').querySelector('.edit-modal').scrollTop = 0;
+}
 function openEdit() {
-  $('eName').value = me.display_name || '';
-  $('eBio').value = me.bio || '';
+  bannerGone = false; $('eFile').value = ''; $('eBanner').value = '';
+  $('eName').value = me.display_name || ''; $('eBio').value = me.bio || ''; $('eLoc').value = me.location || ''; $('eWeb').value = me.website || '';
   $('eColor').value = me.color || '#38bdf8';
-  $('eNameCount').textContent = (me.display_name || '').length;
-  $('eBioCount').textContent = (me.bio || '').length;
+  [['eName', 'eNameCount'], ['eBio', 'eBioCount'], ['eLoc', 'eLocCount'], ['eWeb', 'eWebCount']].forEach(([i, c]) => { $(c).textContent = $(i).value.length; });
   $('eBannerPreview').style.backgroundImage = me.banner_url ? `url("${me.banner_url}")` : '';
+  $('eBannerClear').classList.toggle('hide', !me.banner_url);
   avatar(me, $('eAvatarPreview'), true);
+  $('editD').classList.remove('previewing'); setEditPreview(false);
   $('editD').showModal();
 }
 
@@ -3795,8 +3851,10 @@ $('eFile').addEventListener('change', e => {
 });
 $('eBanner').addEventListener('change', e => {
   const f = e.target.files[0];
-  if (f) $('eBannerPreview').style.backgroundImage = `url("${URL.createObjectURL(f)}")`;
+  if (f) { bannerGone = false; $('eBannerPreview').style.backgroundImage = `url("${URL.createObjectURL(f)}")`; $('eBannerClear').classList.remove('hide'); }
 });
+$('eBannerClear').onclick = e => { e.preventDefault(); bannerGone = true; $('eBanner').value = ''; $('eBannerPreview').style.backgroundImage = ''; $('eBannerClear').classList.add('hide'); };
+[['eLoc', 'eLocCount'], ['eWeb', 'eWebCount']].forEach(([i, c]) => $(i).addEventListener('input', () => { $(c).textContent = $(i).value.length; }));
 
 $('eName').addEventListener('input', () => { $('eNameCount').textContent = $('eName').value.length; });
 $('eBio').addEventListener('input', () => { $('eBioCount').textContent = $('eBio').value.length; });
@@ -3887,23 +3945,21 @@ async function upl(file) {
 }
 
 $('eSave').onclick = async () => {
-  const saveBtn = $('eSave');
-  saveBtn.disabled = true;
-  saveBtn.textContent = 'Saving...';
-  let av = me.avatar_url || '';
-  const f = $('eFile').files[0];
-  if (f) {
-    const u = await upl(f);
-    if (u) av = u;
+  const saveBtn = $('eSave'), web = $('eWeb').value.trim();
+  if (web && !webUrl(web)) return toast('That website doesn’t look right', 'err');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  let av = me.avatar_url || '', bn = bannerGone ? '' : (me.banner_url || '');
+  const f = $('eFile').files[0]; if (f) { const u = await upl(f); if (u) av = u; }
+  const bf = $('eBanner').files[0]; if (bf) { const u = await upl(bf); if (u) bn = u; }
+  const patch = { display_name: $('eName').value.trim() || me.display_name, bio: $('eBio').value, color: $('eColor').value, avatar_url: av, banner_url: bn || null, location: $('eLoc').value.trim(), website: web ? webUrl(web) : '' };
+  let { error } = await sb.from('profiles').update(patch).eq('id', me.id);
+  if (error && /location|website|column|schema/i.test(error.message)) {
+    delete patch.location; delete patch.website;
+    ({ error } = await sb.from('profiles').update(patch).eq('id', me.id));
+    if (!error) toast('Saved, but run update11.sql to keep location and website.', 'err');
   }
-  await sb.from('profiles').update({
-    display_name: $('eName').value.trim() || me.display_name,
-    bio: $('eBio').value,
-    color: $('eColor').value,
-    avatar_url: av
-  }).eq('id', me.id);
-  saveBtn.disabled = false;
-  saveBtn.textContent = 'Save';
+  saveBtn.disabled = false; saveBtn.textContent = 'Save';
+  if (error) return toast(error.message, 'err');
   editD.close();
   boot(me.id);
 };
