@@ -1868,6 +1868,7 @@ html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --
 .cl-del span { color: #f87171; background: rgba(239, 68, 68, .18); }
 .cl-chg span { color: #fbbf24; background: rgba(251, 191, 36, .16); }
 [data-theme="light"] .cl-add span { color: #15803d; } [data-theme="light"] .cl-del span { color: #b91c1c; } [data-theme="light"] .cl-chg span { color: #b45309; }
+.subbar-title { font-weight: 700; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -2980,16 +2981,13 @@ function postEl(p, opts = {}) {
     wrapper.appendChild(card);
 
     const subBar = el('div', 'detail-subbar');
-    const filterBtn = el('button', null, detailSubView === 'quotes' ? 'Quotes' : 'Relevant ▾');
-    filterBtn.onclick = () => {
-      detailSubView = detailSubView === 'quotes' ? 'replies' : 'quotes';
-      render();
-    };
+    const filterBtn = el('span', 'subbar-title', detailSubView === 'quotes' ? 'Quotes' : '');
     const quotesLink = el('span', 'quotes-link', detailSubView === 'quotes' ? 'Back to replies ‹' : 'View quotes ›');
     quotesLink.onclick = () => {
       detailSubView = detailSubView === 'quotes' ? 'replies' : 'quotes';
       render();
     };
+    quotesLink.style.marginLeft = 'auto';
     subBar.append(filterBtn, quotesLink);
     wrapper.appendChild(subBar);
 
