@@ -2901,18 +2901,23 @@ async function refreshReportCount() {
 }
 
 /* ===== Direct messages (needs sql/update13_dms.sql) ===== */
-const dm = { convs: [], mem: {}, unread: {}, msgs: [], list: null, replyTo: null, more: false, ch: null, loaded: false, urls: {} };
+const dm = { convs: [], mem: {}, unread: {}, msgs: [], list: null, replyTo: null, more: false, ch: null, loaded: false, urls: {}, seq: 0, last: null, split: null, shown: '', ready: null, pend: [], drawList: null, titleEl: null };
+// true while the Messages view is on screen and already built for the conversation in the URL
+const dmOpen = () => !!(dm.split && dm.split.isConnected && dm.shown === (view.cid || ''));
 const mySeat = id => (dm.mem[id] || []).find(m => m.user_id === me.id) || {};
 const otherOf = c => (dm.mem[c.id] || []).map(m => profilesById[m.user_id]).find(p => p && p.id !== me.id);
 const dmTitle = c => c.is_group ? (c.name || 'Group') : (otherOf(c)?.display_name || 'Unknown');
 const dmAv = c => avatar(c.is_group ? { display_name: c.name || 'G', avatar_url: c.avatar_url, color: '#6366f1' } : otherOf(c));
 const dmErr = e => toast((e && e.message) || 'Something went wrong', 'err');
 const scrollEnd = () => { if (dm.list) dm.list.scrollTop = dm.list.scrollHeight; };
-async function loadDMs() {
+function loadDMs() { const my = ++dm.seq; return (dm.last = dmFetch(my)); }
+async function dmFetch(my) {
   const [c, m, u] = await Promise.all([sb.from('dm_conversations').select('*').order('last_message_at', { ascending: false }), sb.from('dm_members').select('*'), sb.rpc('dm_unread')]);
-  if (c.error) { dm.loaded = true; return; }
+  if (my !== dm.seq) return dm.last;   // a newer load is in flight: ignore this stale answer, wait for the newer one
+  if (c.error || m.error) { dm.loaded = true; return; }   // keep what we already have rather than show a half-empty inbox
   dm.convs = c.data || []; dm.mem = {}; (m.data || []).forEach(x => (dm.mem[x.conversation_id] ||= []).push(x));
-  dm.unread = {}; (u.data || []).forEach(x => dm.unread[x.conversation_id] = x.unread); dm.loaded = true; dmBadge();
+  if (!u.error) { dm.unread = {}; (u.data || []).forEach(x => dm.unread[x.conversation_id] = x.unread); }
+  dm.loaded = true; dmBadge();
 }
 function dmBadge() {
   const b = $('dmCount'); if (!b) return;
@@ -2945,12 +2950,19 @@ function dmNew() {
     if (r.error) throw r.error; await loadDMs(); location.hash = '#/messages/' + r.data;
   } });
 }
-function dmRefresh() { if (view.t === 'dm' && dm.paneL) dmList(dm.paneL); }
+function dmRefresh() {
+  if (view.t !== 'dm' || !dm.paneL) return;
+  if (dm.drawList && dm.paneL.isConnected) dm.drawList(); else dmList(dm.paneL);   // redraw rows only, so a search box keeps focus
+}
+function dmHead() {   // refresh the chat title/avatar in place (names can change); never touches the composer
+  const c = dm.convs.find(x => x.id === view.cid); if (!c || !dm.titleEl || !dm.titleEl.isConnected) return;
+  dm.titleEl.textContent = ''; dm.titleEl.append(dmAv(c), el('b', '', dmTitle(c)));
+}
 function renderDM(feed, tabs, topbar) {
   tabs.textContent = ''; $('head').textContent = ''; topbar.textContent = ''; feed.textContent = ''; window.scrollTo(0, 0);
-  const split = el('div', 'dm-split' + (view.cid ? ' has-chat' : '')), left = el('div', 'dm-left'), right = el('div', 'dm-right'); split.append(left, right); feed.appendChild(split); dm.paneL = left;
+  const split = el('div', 'dm-split' + (view.cid ? ' has-chat' : '')), left = el('div', 'dm-left'), right = el('div', 'dm-right'); split.append(left, right); feed.appendChild(split); dm.paneL = left; dm.split = split; dm.shown = view.cid || ''; dm.drawList = null;
   const go = () => {
-    if (view.t !== 'dm') return; dmList(left);
+    if (view.t !== 'dm' || dm.split !== split) return; dmList(left);
     if (view.cid) renderChat(right); else { const n = el('div', 'dm-none'); n.append(el('b', '', 'Select a message'), el('p', '', 'Choose from your conversations, or start a new one.')); right.appendChild(n); }
   };
   dm.loaded ? go() : loadDMs().then(go);
@@ -2981,7 +2993,7 @@ function dmList(L) {
     });
     if (!cs.length && !sug.length) list.appendChild(el('div', 'empty', dm.convs.length ? 'No matches.' : 'No messages yet. Tap the compose button to start a chat or a group.'));
   };
-  q.oninput = draw; draw();
+  q.oninput = draw; draw(); dm.drawList = draw;
 }
 async function renderChat(R) {
   const cid = view.cid, c = dm.convs.find(x => x.id === cid);
@@ -2990,6 +3002,7 @@ async function renderChat(R) {
   back.title = 'Back'; back.innerHTML = ICONS.arrowLeft; back.onclick = () => { location.hash = '#/messages'; };
   tt.append(dmAv(c), el('b', '', dmTitle(c))); info.title = 'Details'; info.setAttribute('aria-label', 'Details'); info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'; info.onclick = () => dmInfo(cid);
   hd.append(back, tt, info); const form = el('div', 'dm-form'); dm.list = el('div', 'dm-msgs'); dm.replyTo = null; R.append(hd, dm.list, form);
+  dm.titleEl = tt; dm.msgs = []; dm.more = false; dm.ready = null; dm.pend = [];
   
   form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" accept="image/*" hidden></label><div class="dm-pill2"><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post dm-send" disabled title="Send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div></div>';
   const ta = form.querySelector('textarea'), go = form.querySelector('.btn-post'), fi = form.querySelector('input');
@@ -3011,7 +3024,9 @@ async function renderChat(R) {
   const { data, error } = await sb.from('dm_messages').select('*').eq('conversation_id', cid).order('created_at', { ascending: false }).limit(60);
   if (view.cid !== cid) return;
   if (error) { dm.list.appendChild(el('div', 'empty', error.message)); return; }
-  dm.msgs = (data || []).reverse(); dm.more = (data || []).length === 60; drawMsgs(); scrollEnd(); dmRead(cid); ta.focus();
+  dm.msgs = (data || []).reverse(); dm.more = (data || []).length === 60;
+  dm.pend.forEach(p => { if (p.conversation_id === cid && !dm.msgs.some(x => x.id === p.id)) dm.msgs.push(p); }); dm.pend = []; dm.ready = cid;   // realtime messages that arrived mid-load
+  drawMsgs(); scrollEnd(); dmRead(cid); ta.focus();
 }
 const dmStamp = t => { const d = new Date(t), y = d.getFullYear() !== new Date().getFullYear(); return d.toLocaleDateString([], y ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }) + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
 function dmIntro(c) {
@@ -3054,7 +3069,9 @@ async function dmOlder() {
   dm.msgs = (data || []).reverse().concat(dm.msgs); dm.more = (data || []).length === 60; drawMsgs();
 }
 function dmPush(m, mine) {
-  if (view.t !== 'dm' || view.cid !== m.conversation_id || !dm.list || dm.msgs.some(x => x.id === m.id)) return;
+  if (view.t !== 'dm' || view.cid !== m.conversation_id || !dm.list) return;
+  if (dm.ready !== m.conversation_id) { dm.pend.push(m); return; }   // chat still loading: merge once the history arrives
+  if (dm.msgs.some(x => x.id === m.id)) return;
   const near = mine || dm.list.scrollHeight - dm.list.scrollTop - dm.list.clientHeight < 220; dm.msgs.push(m); drawMsgs(); if (near) scrollEnd();
 }
 async function dmRead(cid) {
@@ -3069,8 +3086,9 @@ function dmReply(m) {
 }
 async function dmDelete(m) {
   if (!confirm('Delete this message for everyone?')) return;
-  const ts = new Date().toISOString(), { error } = await sb.from('dm_messages').update({ deleted_at: ts }).eq('id', m.id);
-  if (error) return dmErr(error); Object.assign(m, { deleted_at: ts, body: '', image_url: null }); drawMsgs();
+  const ts = new Date().toISOString(), { data: done, error } = await sb.from('dm_messages').update({ deleted_at: ts }).eq('id', m.id).select('id');
+  if (error) return dmErr(error);
+  if (!done || !done.length) return dmErr({ message: 'Couldn\u2019t delete that message' }); Object.assign(m, { deleted_at: ts, body: '', image_url: null }); drawMsgs();
 }
 function dmInfo(cid) {
   const c = dm.convs.find(x => x.id === cid); if (!c) return;
@@ -3078,7 +3096,7 @@ function dmInfo(cid) {
   box.appendChild(el('h3', '', c.is_group ? 'Group details' : 'Conversation'));
   if (c.is_group && owner) {
     const n = el('input', 'dm-in'); n.value = c.name || ''; n.maxLength = 50; const s = el('button', 'btn-post', 'Rename');
-    s.onclick = async () => { const v = n.value.trim(); if (!v) return; const r = await sb.from('dm_conversations').update({ name: v }).eq('id', cid); if (r.error) return dmErr(r.error); c.name = v; toast('Renamed'); d.close(); render(false); };
+    s.onclick = async () => { const v = n.value.trim(); if (!v) return; const r = await sb.from('dm_conversations').update({ name: v }).eq('id', cid); if (r.error) return dmErr(r.error); c.name = v; toast('Renamed'); d.close(); dmHead(); dmRefresh(); };
     box.append(n, s);
   }
   mem.forEach(m => {
@@ -3113,6 +3131,13 @@ function startDMLive() {
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages' }, pl => { const x = dm.msgs.find(q => q.id === pl.new.id); if (x && pl.new.deleted_at) { Object.assign(x, pl.new); drawMsgs(); } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_members' }, pl => { const m = (dm.mem[pl.new.conversation_id] || []).find(x => x.user_id === pl.new.user_id); if (m) { Object.assign(m, pl.new); if (view.t === 'dm' && view.cid === pl.new.conversation_id) drawMsgs(); } })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_members' }, () => loadDMs().then(() => { dmRefresh(); }))
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'dm_members' }, pl => {
+      const o = pl.old || {}; if (!o.conversation_id || !dm.convs.some(c => c.id === o.conversation_id)) return;   // DELETE events aren't RLS-filtered: ignore other people's chats
+      loadDMs().then(() => {
+        if (view.t === 'dm' && view.cid && !dm.convs.some(c => c.id === view.cid)) { toast('You are no longer in this conversation'); location.hash = '#/messages'; }
+        else dmRefresh();
+      });
+    })
     .subscribe();
 }
 
@@ -3200,7 +3225,7 @@ $('aGo').onclick = async () => {
   if (error) err.textContent=error.message;
   else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
 };
-sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } if (dm.ch) { sb.removeChannel(dm.ch); dm.ch = null; } dm.convs = []; dm.mem = {}; dm.unread = {}; dm.loaded = false; showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } if (dm.ch) { sb.removeChannel(dm.ch); dm.ch = null; } dm.convs = []; dm.mem = {}; dm.unread = {}; dm.loaded = false; dm.split = null; dm.list = null; dm.msgs = []; dm.urls = {}; dm.replyTo = null; showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
 
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
@@ -3953,6 +3978,10 @@ function renderPostDetail(feed, topbar) {
 let quickDraft = { id: null, text: '', file: null, focus: false };
 let liveRendered = false;
 function render(animate = true) {
+  // An already-open Messages view is never rebuilt by background refreshes (new posts, likes, profile edits...):
+  // that would wipe the unsent draft, reply target, focus and scroll. Only the conversation list is refreshed.
+  // Real navigation (handleRoute) resets dm.split first, so opening a chat still builds it normally.
+  if (view.t === 'dm' && dmOpen()) { dmRefresh(); dmHead(); return; }
   const feed = $('feed');
   if (animate) {
     feed.style.animation = 'none';
@@ -4268,7 +4297,7 @@ async function handleRoute() {
   const hash = location.hash.slice(1);
   if (adminRoute(hash)) return;
   if (hash === '/notifications') { ntView = ntSeen(); view = { t: 'notifs' }; document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); $('navNotifs').classList.add('active'); render(); return; }
-  if (hash === '/messages' || hash.startsWith('/messages/')) { view = { t: 'dm', cid: hash.slice(10) || null }; document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); $('navDM').classList.add('active'); render(); return; }
+  if (hash === '/messages' || hash.startsWith('/messages/')) { view = { t: 'dm', cid: hash.slice(10) || null }; dm.split = null; document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); $('navDM').classList.add('active'); render(); return; }
   if (hash.startsWith('/post/')) {
     const postId = hash.replace('/post/', '');
     view = { t: 'post', postId };
