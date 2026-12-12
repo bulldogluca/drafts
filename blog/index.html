@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drafts Dev Blog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--card:#0e1015;--input:#12141c;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.16);--text:#f1f3f5;--muted:#8b929a;--accent:#38bdf8;--accent-rgb:56,189,248;--grad:linear-gradient(135deg,#38bdf8,#6366f1);--hover:rgba(255,255,255,.06);--a1:rgba(56,189,248,.08);--a2:rgba(99,102,241,.08)}
+[data-theme=dark]{--bg:#000;--card:#000;--input:#16181c;--border:#2f3336;--border2:#3e4144;--text:#e7e9ea;--muted:#71767b;--hover:rgba(231,233,234,.06);--a1:transparent;--a2:transparent}
+[data-theme=light]{--bg:#f8fafc;--card:#fff;--input:#f1f5f9;--border:rgba(15,23,42,.1);--border2:rgba(15,23,42,.18);--text:#0f172a;--muted:#64748b;--hover:rgba(15,23,42,.05);--a1:rgba(var(--accent-rgb),.06);--a2:rgba(var(--accent-rgb),.04)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 15% 0,var(--a1),transparent 35%),radial-gradient(circle at 85% 10%,var(--a2),transparent 35%);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit;color:var(--text);border:0;outline:0;background:none}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+header .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--text);text-decoration:none;margin-right:auto}
+.brand img{width:28px;height:28px;border-radius:8px}
+.brand span{font-weight:500;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--border2);color:var(--text)}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--grad);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.danger{color:#f87171}
+.hero{padding:44px 0 18px}
+.hero h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);margin-top:6px;max-width:46ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-weight:600;font-size:14px}
+.chip:hover{background:var(--hover)}
+.chip.on{background:rgba(var(--accent-rgb),.15);border-color:rgba(var(--accent-rgb),.5);color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;transition:border-color .15s}
+.card:hover{border-color:var(--border2)}
+.card h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:8px 0 4px}
+.card p{color:var(--muted)}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pill{padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent)}
+.k-changelog{--k:var(--accent)}.k-update{--k:#a855f7}.k-announcement{--k:#fbbf24}
+.ver{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.draft{color:#fbbf24;font-weight:700}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.back{display:inline-flex;align-items:center;gap:6px;margin:26px 0 10px;color:var(--muted);font-weight:600;text-decoration:none}
+.back:hover{color:var(--text)}
+.post h1{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:12px 0 8px}
+.post .lead{font-size:17px;color:var(--muted);margin-bottom:6px}
+.post .tools{display:flex;gap:8px;margin-top:14px}
+.prose{margin:26px 0 60px;font-size:16px;line-height:1.7;max-width:66ch}
+.prose>*+*{margin-top:14px}
+.prose h2,.prose h3,.prose h4{line-height:1.25;letter-spacing:-.01em;margin-top:30px}
+.prose h2{font-size:24px}.prose h3{font-size:19px}.prose h4{font-size:16px}
+.prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:4px}
+.prose blockquote{border-left:3px solid var(--accent);padding-left:14px;color:var(--muted)}
+.prose hr{border:0;border-top:1px solid var(--border)}
+.prose code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--hover);padding:1px 6px;border-radius:6px}
+.prose pre{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto}
+.prose pre code{background:none;padding:0}
+.cl-block{padding:12px 14px;border-radius:10px;border:1px solid var(--border2);background:rgba(128,128,160,.1);font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
+.cl-line{white-space:pre-wrap;overflow-wrap:anywhere}
+.cl-line span{padding:1px 4px;border-radius:4px}
+.cl-add span{color:#4ade80;background:rgba(34,197,94,.16)}.cl-del span{color:#f87171;background:rgba(239,68,68,.18)}.cl-chg span{color:#fbbf24;background:rgba(251,191,36,.16)}
+[data-theme=light] .cl-add span{color:#15803d}[data-theme=light] .cl-del span{color:#b91c1c}[data-theme=light] .cl-chg span{color:#b45309}
+.form{display:flex;flex-direction:column;gap:14px;margin:8px 0 60px}
+.form h1{font-size:26px;font-weight:800;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--muted)}
+.in{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+.in:focus{border-color:var(--accent)}
+textarea.in{min-height:300px;resize:vertical;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+select.in option{background:var(--card)}
+.check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions .sp{margin-left:auto}
+.preview{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 18px 18px}
+footer{border-top:1px solid var(--border);padding:18px 0 40px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer button{color:var(--muted);text-decoration:underline;font-size:13px}
+dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:16px;padding:22px;width:min(360px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin-bottom:12px}
+dialog .in{margin-bottom:10px}
+.err{color:#f87171;font-size:13px;min-height:18px;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.hide{display:none!important}
+@media(max-width:560px){.row{grid-template-columns:1fr}.hero h1,.post h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#/"><img src="../icons/icon-192.png" alt="" onerror="this.remove()">Drafts <span>Dev Blog</span></a>
+  <button class="btn pri hide" id="newBtn">New post</button>
+  <a class="btn" href="../">Open Drafts</a>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<footer><div class="wrap">
+  <span id="who">Dev updates for Drafts.</span>
+  <button id="authBtn">Sign in</button>
+</div></footer>
+
+<dialog id="dlg">
+  <h3>Sign in</h3>
+  <input class="in" id="lEmail" placeholder="Email or username" autocomplete="username">
+  <input class="in" id="lPass" type="password" placeholder="Password" autocomplete="current-password">
+  <div class="err" id="lErr"></div>
+  <div class="actions"><button class="btn pri" id="lGo">Sign in</button><button class="btn" id="lCancel">Cancel</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://pajasltjgebggwwlsjkb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_W0dEG2qWME1eUQq3ecTGYA_HruwYkEn";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const KINDS = { changelog: 'Changelog', update: 'Update', announcement: 'Announcement' };
+
+/* ---- theme: follows whatever is chosen in Drafts (same origin) ---- */
+(function () {
+  const A = { orange:['#f97316','249,115,22','#fb923c','#ea580c'], purple:['#a855f7','168,85,247','#c084fc','#7e22ce'], red:['#ef4444','239,68,68','#f87171','#dc2626'], green:['#22c55e','34,197,94','#4ade80','#16a34a'], pink:['#ec4899','236,72,153','#f472b6','#db2777'], teal:['#14b8a6','20,184,166','#2dd4bf','#0d9488'], yellow:['#eab308','234,179,8','#facc15','#ca8a04'], indigo:['#6366f1','99,102,241','#818cf8','#4f46e5'] };
+  let t = 'blue', a = 'blue';
+  try { t = localStorage.getItem('drafts_theme') || localStorage.getItem('theme') || 'blue'; a = localStorage.getItem('drafts_accent') || 'blue'; } catch (e) {}
+  const h = document.documentElement;
+  if (t === 'light' || t === 'dark') h.setAttribute('data-theme', t);
+  if (A[a]) { const s = h.style, c = A[a]; s.setProperty('--accent', c[0]); s.setProperty('--accent-rgb', c[1]); s.setProperty('--grad', `linear-gradient(135deg,${c[2]},${c[3]})`); s.setProperty('--a1', `rgba(${c[1]},.09)`); s.setProperty('--a2', `rgba(${c[1]},.06)`); }
+})();
+
+/* ---- helpers ---- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmtDate = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const slugify = t => t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'post';
+let toastT; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+
+/* ---- minimal markdown (HTML is escaped first, so posts can't inject markup) ---- */
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[\w\/-]*|[\w.\/-]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function md(src) {
+  const L = String(src || '').replace(/\r/g, '').split('\n'); let out = '', i = 0, list = null, m;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  while (i < L.length) {
+    const l = L[i];
+    if ((m = /^```(\w*)\s*$/.exec(l))) {
+      close(); const buf = []; i++;
+      while (i < L.length && !/^```\s*$/.test(L[i])) buf.push(L[i++]);
+      i++;
+      out += m[1] === 'changelog'
+        ? '<div class="cl-block">' + buf.map(x => { const k = x[0]; return `<div class="cl-line${k === '+' ? ' cl-add' : k === '-' ? ' cl-del' : (k === '*' || k === '!') ? ' cl-chg' : ''}"><span>${esc(x || ' ')}</span></div>`; }).join('') + '</div>'
+        : `<pre><code>${esc(buf.join('\n'))}</code></pre>`;
+      continue;
+    }
+    if ((m = /^(#{1,3})\s+(.*)/.exec(l))) { close(); const n = m[1].length + 1; out += `<h${n}>${inline(m[2])}</h${n}>`; }
+    else if ((m = /^\s*[-*]\s+(.*)/.exec(l))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += `<li>${inline(m[1])}</li>`; }
+    else if ((m = /^\s*\d+\.\s+(.*)/.exec(l))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += `<li>${inline(m[1])}</li>`; }
+    else if ((m = /^>\s?(.*)/.exec(l))) { close(); out += `<blockquote>${inline(m[1])}</blockquote>`; }
+    else if (/^---+\s*$/.test(l)) { close(); out += '<hr>'; }
+    else if (!l.trim()) close();
+    else { close(); out += `<p>${inline(l)}</p>`; }
+    i++;
+  }
+  close(); return out;
+}
+
+/* ---- state + data ---- */
+let me = null, admin = false, posts = [], filter = 'all', loadErr = '';
+async function load() {
+  const { data, error } = await sb.from('blog_posts').select('*').order('created_at', { ascending: false });
+  loadErr = error ? (/relation|schema cache|does not exist/i.test(error.message) ? 'The blog table is missing. Run update10.sql in the Supabase SQL Editor, then reload.' : error.message) : '';
+  posts = data || [];
+}
+async function setUser(u) {
+  me = null; admin = false;
+  if (u) { const { data } = await sb.from('profiles').select('id,handle,is_admin').eq('id', u.id).maybeSingle(); me = data; admin = !!(data && data.is_admin); }
+  $('newBtn').classList.toggle('hide', !admin);
+  $('authBtn').textContent = u ? 'Sign out' : 'Sign in';
+  $('who').textContent = u ? `Signed in${me ? ' as @' + me.handle : ''}${admin ? ' (admin)' : ''}` : 'Dev updates for Drafts.';
+  await load(); route();
+}
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => setUser(s && s.user), 0));
+
+/* ---- views ---- */
+const metaHTML = p => `<div class="meta"><span class="pill k-${p.kind}">${KINDS[p.kind]}</span>${p.version ? `<span class="ver">${esc(p.version)}</span>` : ''}<span>${fmtDate(p.created_at)}</span>${p.published ? '' : '<span class="draft">Draft</span>'}</div>`;
+
+function viewList() {
+  document.title = 'Drafts Dev Blog';
+  const shown = posts.filter(p => filter === 'all' || p.kind === filter);
+  $('app').innerHTML = `<div class="hero"><h1>Dev Blog</h1><p>Changelogs and development updates for Drafts, straight from the person building it.</p></div>
+    <div class="chips">${[['all', 'All'], ...Object.entries(KINDS).map(([k, v]) => [k, v + 's'])].map(([k, v]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${v}</button>`).join('')}</div>
+    <div class="list">${loadErr ? `<div class="empty"><b>Couldn’t load posts</b>${esc(loadErr)}</div>`
+      : shown.length ? shown.map(p => `<button class="card" data-s="${esc(p.slug)}">${metaHTML(p)}<h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</button>`).join('')
+      : `<div class="empty"><b>No posts yet</b>${admin ? 'Use New post to write the first one.' : 'Check back soon.'}</div>`}</div>`;
+  $('app').querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.f; viewList(); });
+  $('app').querySelectorAll('.card').forEach(b => b.onclick = () => { location.hash = '#/p/' + b.dataset.s; });
+}
+
+function viewPost(slug) {
+  const p = posts.find(x => x.slug === slug);
+  if (!p) { $('app').innerHTML = `<a class="back" href="#/">← All posts</a><div class="empty"><b>Post not found</b>It may have been removed or is still a draft.</div>`; return; }
+  document.title = p.title + ' · Drafts Dev Blog';
+  $('app').innerHTML = `<a class="back" href="#/">← All posts</a><article class="post">${metaHTML(p)}<h1>${esc(p.title)}</h1>${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}
+    ${admin ? `<div class="tools"><a class="btn" href="#/edit/${esc(p.slug)}">Edit</a></div>` : ''}<div class="prose">${md(p.body)}</div></article>`;
+  window.scrollTo(0, 0);
+}
+
+const TEMPLATE = '## What’s new\n\n```changelog\n+ Added something\n- Removed something\n* Changed something\n```\n\nWrite more here. Supports **bold**, *italic*, `code`, [links](https://example.com), lists and > quotes.';
+function viewEdit(slug) {
+  if (!admin) { $('app').innerHTML = `<a class="back" href="#/">← All posts</a><div class="empty"><b>Admins only</b>Sign in with an admin account to write posts.</div>`; return; }
+  const p = slug ? posts.find(x => x.slug === slug) : null;
+  if (slug && !p) return viewPost(slug);
+  const v = p || { title: '', kind: 'changelog', version: '', summary: '', body: TEMPLATE, published: true };
+  document.title = (p ? 'Edit post' : 'New post') + ' · Drafts Dev Blog';
+  $('app').innerHTML = `<a class="back" href="#/${p ? 'p/' + esc(p.slug) : ''}">← Cancel</a>
+  <div class="form"><h1>${p ? 'Edit post' : 'New post'}</h1>
+    <label>Title<input class="in" id="fTitle" maxlength="200" value="${esc(v.title)}"></label>
+    <div class="row">
+      <label>Type<select class="in" id="fKind">${Object.entries(KINDS).map(([k, n]) => `<option value="${k}"${v.kind === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Version <small>optional, like v1.4.0</small><input class="in" id="fVer" maxlength="40" value="${esc(v.version)}"></label>
+    </div>
+    <label>Summary <small>shown on the post list</small><input class="in" id="fSum" maxlength="400" value="${esc(v.summary)}"></label>
+    <label>Body <small>Markdown. In a changelog block, start lines with + (added), - (removed) or * (changed).</small><textarea class="in" id="fBody">${esc(v.body)}</textarea></label>
+    <div class="preview hide" id="fPrev"><div class="prose"></div></div>
+    <label class="check"><input type="checkbox" id="fPub"${v.published ? ' checked' : ''}>Published (untick to keep it as a draft only you can see)</label>
+    <div class="actions"><button class="btn pri" id="fSave">${p ? 'Save changes' : 'Publish post'}</button><button class="btn" id="fPrevBtn">Preview</button>${p ? '<button class="btn danger sp" id="fDel">Delete post</button>' : ''}</div></div>`;
+  $('fPrevBtn').onclick = () => {
+    const on = $('fPrev').classList.toggle('hide');
+    $('fBody').classList.toggle('hide', !on); $('fPrevBtn').textContent = on ? 'Preview' : 'Keep editing';
+    if (!on) $('fPrev').firstChild.innerHTML = md($('fBody').value);
+  };
+  $('fSave').onclick = async () => {
+    const row = { title: $('fTitle').value.trim(), kind: $('fKind').value, version: $('fVer').value.trim() || null, summary: $('fSum').value.trim() || null, body: $('fBody').value, published: $('fPub').checked, updated_at: new Date().toISOString() };
+    if (!row.title) { toast('Add a title first.'); return; }
+    $('fSave').disabled = true;
+    let res;
+    if (p) res = await sb.from('blog_posts').update(row).eq('id', p.id).select().single();
+    else { row.slug = slugify(row.title) + '-' + Math.random().toString(36).slice(2, 6); res = await sb.from('blog_posts').insert(row).select().single(); }
+    $('fSave').disabled = false;
+    if (res.error) { toast(res.error.message); return; }
+    toast(p ? 'Saved' : 'Published'); await load(); location.hash = '#/p/' + res.data.slug;
+  };
+  if (p) $('fDel').onclick = async () => {
+    if ($('fDel').dataset.sure !== '1') { $('fDel').dataset.sure = '1'; $('fDel').textContent = 'Click again to delete'; return; }
+    const { error } = await sb.from('blog_posts').delete().eq('id', p.id);
+    if (error) { toast(error.message); return; }
+    toast('Deleted'); await load(); location.hash = '#/';
+  };
+}
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, ''), [a, b] = h.split('/');
+  if (a === 'p' && b) viewPost(b); else if (a === 'new') viewEdit(); else if (a === 'edit' && b) viewEdit(b); else viewList();
+}
+window.addEventListener('hashchange', route);
+
+/* ---- auth UI (same login as Drafts: email or username) ---- */
+$('newBtn').onclick = () => { location.hash = '#/new'; };
+$('authBtn').onclick = async () => { if (me || $('authBtn').textContent === 'Sign out') { await sb.auth.signOut(); toast('Signed out'); } else { $('lErr').textContent = ''; $('dlg').showModal(); $('lEmail').focus(); } };
+$('lCancel').onclick = () => $('dlg').close();
+$('lGo').onclick = async () => {
+  const id = $('lEmail').value.trim(), pw = $('lPass').value; let email = id; $('lErr').textContent = '';
+  if (!id || !pw) { $('lErr').textContent = 'Enter your email or username and password.'; return; }
+  if (!id.includes('@')) {
+    const { data: found } = await sb.rpc('login_email', { h: id.toLowerCase(), pw });
+    if (!found) { $('lErr').textContent = 'Wrong username or password.'; return; }
+    email = found;
+  }
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) { $('lErr').textContent = error.message; return; }
+  $('lPass').value = ''; $('dlg').close();
+};
+$('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lGo').click(); });
+
+load().then(route);
+</script>
+</body>
+</html>
