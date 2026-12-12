@@ -2091,6 +2091,41 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
 .shape-pick button.on{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
 .shape-pick i{width:38px;height:38px;background:var(--accent);opacity:.9}
 .shape-pick .s-circle{border-radius:50%}.shape-pick .s-rounded{border-radius:24%}.shape-pick .s-square{border-radius:0}
+
+/* ===== Admin console: X-style restyle (flat, thin borders, pill buttons; uses theme tokens only) ===== */
+#adminPage {
+  .ad-top { background: var(--bg-elevated); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+  .ad-top::after { display: none; }
+  .ad-head { padding: 14px 18px 6px; gap: 14px; }
+  .ad-head h1 { font-size: 20px; font-weight: 800; }
+  .ad-ico { width: 42px; height: 42px; border-radius: 12px; background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: none; }
+  .ad-tabs { padding: 0; gap: 0; }
+  .ad-tabs button { flex: 1 0 auto; justify-content: center; padding: 15px 16px; transition: background .15s; }
+  .ad-tabs button:hover { background: var(--hover); color: var(--text); }
+  .ad-tabs button::after { left: 50%; right: auto; width: 52px; height: 4px; margin-left: -26px; border-radius: 999px; background: var(--accent); }
+  .ad-body { padding: 16px 16px 64px; max-width: 1000px; }
+  .ad-hello, .ad-card, .ad-stat, .ad-hero { background: transparent; border: 1px solid var(--border); border-radius: 16px; box-shadow: none; }
+  .ad-hello { padding: 18px 20px; background: linear-gradient(90deg, rgba(var(--accent-rgb), .08), transparent 70%); }
+  .ad-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .ad-stat { padding: 14px; transition: background .15s, border-color .15s; }
+  .ad-stat:hover { background: var(--hover); border-color: var(--border-strong); transform: none; }
+  .ad-stat i { border-radius: 12px; }
+  .ad-stat b { font-size: 24px; font-weight: 800; }
+  .ad-card.click:hover { background: var(--hover); }
+  .ad-title, .ad-h { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .ad-row { border-color: var(--border); transition: background .12s; }
+  .ad-row:hover { background: var(--hover); }
+  .ad-btn { border-radius: 999px; font-weight: 700; transition: background .15s, transform .1s, filter .15s; }
+  .ad-btn:active { transform: scale(.97); }
+  .ad-btn.ghost { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+  .ad-btn.ghost:hover { background: var(--hover); }
+  .ad-in { border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); }
+  .ad-in:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: 0; }
+  .ad-tag, .ad-chip, .ad-seg, .ad-seg button, .ad-pill, .ad-status { border-radius: 999px; }
+  .ad-user { border-radius: 12px; transition: background .12s; }
+  .ad-user:hover { background: var(--hover); }
+  @media (max-width: 700px) { .ad-head { padding: 12px 14px 4px; } .ad-body { padding: 12px 12px 72px; } .ad-tabs button { padding: 13px 12px; } }
+}
 </style>
 </head>
 <body>
