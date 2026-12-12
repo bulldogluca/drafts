@@ -2126,6 +2126,35 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
   .ad-user:hover { background: var(--hover); }
   @media (max-width: 700px) { .ad-head { padding: 12px 14px 4px; } .ad-body { padding: 12px 12px 72px; } .ad-tabs button { padding: 13px 12px; } }
 }
+/* ===== Messages ===== */
+.dm-in { width: calc(100% - 24px); margin: 10px 12px; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font: inherit; }
+.dm-in:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dm-row { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .12s; }
+.dm-row:hover, .dm-u:hover { background: var(--hover); }
+.dm-rb { flex: 1; min-width: 0; } .dm-rt { display: flex; justify-content: space-between; gap: 8px; } .dm-rt span { color: var(--muted); font-size: 13px; }
+.dm-prev { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-dot { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 11px/20px inherit; text-align: center; font-style: normal; }
+.dm-tt { display: flex; align-items: center; gap: 10px; min-width: 0; } .dm-tt .avatar { width: 32px; height: 32px; }
+.dm-ab { background: none; border: 0; color: var(--accent); font: 600 13px inherit; cursor: pointer; padding: 4px 8px; border-radius: 999px; }
+.dm-ab:hover { background: var(--hover); } .dm-ab.danger { color: var(--danger); }
+.dm-chat { display: flex; flex-direction: column; min-height: calc(100vh - 120px); }
+.dm-msgs { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.dm-m { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; max-width: 78%; } .dm-m.cont { margin-top: 0; }
+.dm-m.me { align-self: flex-end; align-items: flex-end; }
+.dm-who { color: var(--muted); font-size: 12px; margin: 0 0 2px 10px; }
+.dm-b { padding: 9px 14px; border-radius: 18px; background: var(--input-bg); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; }
+.dm-m.me .dm-b { background: var(--accent); color: #fff; } .dm-b.gone { background: transparent; border: 1px dashed var(--border-strong); color: var(--muted); font-style: italic; }
+.dm-q2 { font-size: 12px; opacity: .75; border-left: 3px solid currentColor; padding-left: 8px; margin-bottom: 6px; }
+.dm-img { display: block; max-width: min(260px, 100%); border-radius: 12px; margin-bottom: 4px; cursor: zoom-in; }
+.dm-act { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); padding: 2px 6px; min-height: 22px; } .dm-act .dm-ab { opacity: 0; font-size: 11px; padding: 1px 6px; }
+.dm-m:hover .dm-ab, .dm-ab:focus-visible { opacity: 1; } @media (hover: none) { .dm-act .dm-ab { opacity: .8; } }
+.dm-form { position: sticky; bottom: 0; background: var(--bg-elevated); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.dm-bar { display: flex; gap: 8px; align-items: flex-end; } .dm-bar textarea { flex: 1; resize: none; max-height: 140px; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font: inherit; }
+.dm-bar textarea:focus { outline: 0; border-color: var(--accent); } .dm-att { color: var(--accent); font: 600 13px inherit; padding: 10px 6px; cursor: pointer; }
+.dm-reply { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); padding: 0 6px 8px; } .dm-reply button { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+dialog.int-dlg .dm-dlg { width: min(420px, 86vw); display: flex; flex-direction: column; gap: 8px; } .dm-dlg h3 { font-size: 20px; } .dm-dlg .dm-in { width: 100%; margin: 0; }
+.dm-ul { max-height: 280px; overflow-y: auto; } .dm-chips { color: var(--accent); font-size: 13px; min-height: 0; }
+.dm-u { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; } .dm-u small { display: block; color: var(--muted); } .dm-u.on { background: rgba(var(--accent-rgb), .16); }
 </style>
 </head>
 <body>
@@ -2213,6 +2242,7 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
           <span>Bookmarks</span>
         </button>
         <button id="navNotifs" type="button" onclick="location.hash='#/notifications'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span><b id="notifCount" class="nav-count hide">0</b></button>
+        <button id="navDM" type="button" onclick="location.hash='#/messages'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Messages</span><b id="dmCount" class="nav-count hide">0</b></button>
         <button id="navBlog" type="button" onclick="location.href='blog/'">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M18 9h2a0 0 0 0 1 0 0v9a2 2 0 0 1-2 2"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
           <span>Blog</span>
@@ -2822,10 +2852,196 @@ async function refreshReportCount() {
   if (!error) setReportCount(count || 0);
 }
 
+/* ===== Direct messages (needs sql/update13_dms.sql) ===== */
+const dm = { convs: [], mem: {}, unread: {}, msgs: [], list: null, replyTo: null, more: false, ch: null, loaded: false, urls: {} };
+const mySeat = id => (dm.mem[id] || []).find(m => m.user_id === me.id) || {};
+const otherOf = c => (dm.mem[c.id] || []).map(m => profilesById[m.user_id]).find(p => p && p.id !== me.id);
+const dmTitle = c => c.is_group ? (c.name || 'Group') : (otherOf(c)?.display_name || 'Unknown');
+const dmAv = c => avatar(c.is_group ? { display_name: c.name || 'G', avatar_url: c.avatar_url, color: '#6366f1' } : otherOf(c));
+const dmErr = e => toast((e && e.message) || 'Something went wrong', 'err');
+const scrollEnd = () => window.scrollTo(0, document.body.scrollHeight);
+async function loadDMs() {
+  const [c, m, u] = await Promise.all([sb.from('dm_conversations').select('*').order('last_message_at', { ascending: false }), sb.from('dm_members').select('*'), sb.rpc('dm_unread')]);
+  if (c.error) { dm.loaded = true; return; }
+  dm.convs = c.data || []; dm.mem = {}; (m.data || []).forEach(x => (dm.mem[x.conversation_id] ||= []).push(x));
+  dm.unread = {}; (u.data || []).forEach(x => dm.unread[x.conversation_id] = x.unread); dm.loaded = true; dmBadge();
+}
+function dmBadge() {
+  const b = $('dmCount'); if (!b) return;
+  const n = dm.convs.reduce((a, c) => a + (mySeat(c.id).muted ? 0 : dm.unread[c.id] || 0), 0);
+  b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hide', !n);
+}
+function dmPicker({ title, confirm: cta, exclude = [], grouping, onDone }) {
+  const d = makeDlg('dmPick'), sel = new Set();
+  d.innerHTML = '<div class="dm-dlg"><h3></h3><input class="dm-in dm-gn" maxlength="50" placeholder="Group name (needed for 2+ people)"><input class="dm-in dm-q" placeholder="Search people"><div class="dm-chips"></div><div class="dm-ul"></div><button class="btn-post dm-go" disabled></button></div>';
+  const q = s => d.querySelector(s), list = q('.dm-ul'), go = q('.dm-go');
+  q('h3').textContent = title; go.textContent = cta; q('.dm-gn').classList.toggle('hide', !grouping);
+  const draw = () => {
+    const s = q('.dm-q').value.trim().toLowerCase().replace(/^@/, ''); list.textContent = '';
+    Object.values(profilesById).filter(p => p.id !== me.id && !exclude.includes(p.id) && !isHiddenUser(p.id) && (!s || (p.handle || '').toLowerCase().includes(s) || (p.display_name || '').toLowerCase().includes(s))).slice(0, 40).forEach(p => {
+      const r = el('button', 'dm-u' + (sel.has(p.id) ? ' on' : '')); r.type = 'button'; r.appendChild(avatar(p));
+      const t = el('div'); t.append(el('b', '', p.display_name), el('small', '', '@' + p.handle)); r.appendChild(t);
+      r.onclick = () => { sel.has(p.id) ? sel.delete(p.id) : sel.add(p.id); draw(); }; list.appendChild(r);
+    });
+    q('.dm-chips').textContent = [...sel].map(id => profilesById[id]?.display_name).join(', '); go.disabled = !sel.size;
+  };
+  q('.dm-q').oninput = draw;
+  go.onclick = async () => { go.disabled = true; try { await onDone([...sel], q('.dm-gn').value.trim()); d.close(); } catch (e) { dmErr(e); go.disabled = false; } };
+  draw(); d.showModal();
+}
+function dmNew() {
+  dmPicker({ title: 'New message', confirm: 'Chat', grouping: true, onDone: async (ids, name) => {
+    let r;
+    if (ids.length === 1 && !name) r = await sb.rpc('dm_start', { other: ids[0] });
+    else { if (!name) throw { message: 'Give your group a name' }; r = await sb.rpc('dm_create_group', { p_name: name, p_members: ids }); }
+    if (r.error) throw r.error; await loadDMs(); location.hash = '#/messages/' + r.data;
+  } });
+}
+function renderDM(feed, tabs, topbar) {
+  tabs.textContent = ''; $('head').textContent = '';
+  if (view.cid) { renderChat(feed, topbar); return; }
+  topbar.innerHTML = '<span id="topbarTitle">Messages</span>';
+  const nb = el('button', 'btn-post', 'New'); nb.style.marginLeft = 'auto'; nb.onclick = dmNew; topbar.appendChild(nb);
+  feed.textContent = ''; window.scrollTo(0, 0);
+  (dm.loaded ? Promise.resolve() : loadDMs()).then(() => { if (view.t === 'dm' && !view.cid) renderInbox(feed); });
+}
+function renderInbox(feed) {
+  feed.textContent = ''; const q = el('input', 'dm-in dm-search'); q.placeholder = 'Search messages'; const list = el('div'); feed.append(q, list);
+  const draw = () => {
+    list.textContent = ''; const s = q.value.trim().toLowerCase(), cs = dm.convs.filter(c => !s || dmTitle(c).toLowerCase().includes(s));
+    if (!cs.length) list.appendChild(el('div', 'empty', dm.convs.length ? 'No matches.' : 'No messages yet. Tap New to start a chat or a group.'));
+    cs.forEach(c => {
+      const r = el('div', 'dm-row'), b = el('div', 'dm-rb'), top = el('div', 'dm-rt'); r.appendChild(dmAv(c));
+      top.append(el('b', '', dmTitle(c)), el('span', '', ago(c.last_message_at))); b.append(top, el('div', 'dm-prev', c.last_preview || 'No messages yet')); r.appendChild(b);
+      const u = dm.unread[c.id]; if (u) r.appendChild(el('i', 'dm-dot', mySeat(c.id).muted ? '' : u > 99 ? '99+' : u));
+      r.onclick = () => { location.hash = '#/messages/' + c.id; }; list.appendChild(r);
+    });
+  };
+  q.oninput = draw; draw();
+}
+async function renderChat(feed, topbar) {
+  if (!dm.loaded) await loadDMs();
+  const cid = view.cid, c = dm.convs.find(x => x.id === cid);
+  topbar.innerHTML = `<button class="back" onclick="location.hash='#/messages'" title="Back">${ICONS.arrowLeft}</button>`; feed.textContent = '';
+  if (!c) { feed.appendChild(el('div', 'empty', 'Conversation not found.')); return; }
+  const tt = el('div', 'dm-tt'); tt.append(dmAv(c), el('b', '', dmTitle(c))); topbar.appendChild(tt);
+  const info = el('button', 'dm-ab', 'Details'); info.style.marginLeft = 'auto'; info.onclick = () => dmInfo(cid); topbar.appendChild(info);
+  const wrap = el('div', 'dm-chat'), form = el('div', 'dm-form'); dm.list = el('div', 'dm-msgs'); dm.replyTo = null; wrap.append(dm.list, form); feed.appendChild(wrap);
+  form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo">Photo<input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post" disabled>Send</button></div>';
+  const ta = form.querySelector('textarea'), go = form.querySelector('.btn-post'), fi = form.querySelector('input');
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; go.disabled = !ta.value.trim(); };
+  const send = async img => {
+    const body = ta.value.trim(); if (!body && !img) return; go.disabled = true;
+    const { data, error } = await sb.from('dm_messages').insert({ conversation_id: cid, body, image_url: img || null, reply_to: dm.replyTo ? dm.replyTo.id : null }).select().single();
+    if (error) { dmErr(error); go.disabled = !ta.value.trim(); return; }
+    ta.value = ''; ta.style.height = 'auto'; dmReply(null); dmPush(data, true);
+  };
+  go.onclick = () => send();
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (ta.value.trim()) send(); } };
+  fi.onchange = async () => {
+    const f = fi.files[0]; fi.value = ''; if (!f) return;
+    if (!f.type.startsWith('image/') || f.size > 5e6) return toast('Pick an image under 5 MB', 'err');
+    const path = cid + '/' + crypto.randomUUID() + '.' + ((f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg');
+    const up = await sb.storage.from('dm-media').upload(path, f, { contentType: f.type }); if (up.error) return dmErr(up.error); send(path);
+  };
+  const { data, error } = await sb.from('dm_messages').select('*').eq('conversation_id', cid).order('created_at', { ascending: false }).limit(60);
+  if (view.cid !== cid) return;
+  if (error) { dm.list.appendChild(el('div', 'empty', error.message)); return; }
+  dm.msgs = (data || []).reverse(); dm.more = (data || []).length === 60; drawMsgs(); scrollEnd(); dmRead(cid); ta.focus();
+}
+function drawMsgs() {
+  const L = dm.list; if (!L) return; L.textContent = '';
+  if (dm.more) { const b = el('button', 'dm-ab', 'Load older messages'); b.onclick = dmOlder; L.appendChild(b); }
+  const c = dm.convs.find(x => x.id === view.cid); let prev = null;
+  dm.msgs.forEach(m => {
+    const mine = m.sender_id === me.id, same = prev && prev.sender_id === m.sender_id, row = el('div', 'dm-m' + (mine ? ' me' : '') + (same ? ' cont' : '')), bub = el('div', 'dm-b' + (m.deleted_at ? ' gone' : ''));
+    if (c && c.is_group && !mine && !same) row.appendChild(el('small', 'dm-who', profilesById[m.sender_id]?.display_name || 'Unknown'));
+    if (m.reply_to) { const q = dm.msgs.find(x => x.id === m.reply_to); bub.appendChild(el('div', 'dm-q2', q ? (q.deleted_at ? 'Deleted message' : q.body || 'Photo') : 'Earlier message')); }
+    if (m.deleted_at) bub.appendChild(document.createTextNode('Message deleted'));
+    else { if (m.image_url) dmImg(m.image_url, bub); if (m.body) bub.appendChild(document.createTextNode(m.body)); }
+    row.appendChild(bub);
+    const act = el('div', 'dm-act'); act.appendChild(el('span', '', new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))); act.title = formatFullTime(m.created_at);
+    if (!m.deleted_at) { const r = el('button', 'dm-ab', 'Reply'); r.onclick = () => dmReply(m); act.appendChild(r); if (mine) { const d = el('button', 'dm-ab', 'Delete'); d.onclick = () => dmDelete(m); act.appendChild(d); } }
+    row.appendChild(act); L.appendChild(row); prev = m;
+  });
+}
+async function dmImg(path, bub) {
+  const im = el('img', 'dm-img'); im.alt = 'Photo'; bub.appendChild(im);
+  if (!dm.urls[path]) { const { data } = await sb.storage.from('dm-media').createSignedUrl(path, 3600); dm.urls[path] = data && data.signedUrl; }
+  if (dm.urls[path]) { im.src = dm.urls[path]; im.onclick = () => window.open(dm.urls[path], '_blank', 'noopener'); } else im.remove();
+}
+async function dmOlder() {
+  const first = dm.msgs[0]; if (!first) return;
+  const { data } = await sb.from('dm_messages').select('*').eq('conversation_id', view.cid).lt('created_at', first.created_at).order('created_at', { ascending: false }).limit(60);
+  dm.msgs = (data || []).reverse().concat(dm.msgs); dm.more = (data || []).length === 60; drawMsgs();
+}
+function dmPush(m, mine) {
+  if (view.t !== 'dm' || view.cid !== m.conversation_id || !dm.list || dm.msgs.some(x => x.id === m.id)) return;
+  const near = mine || dm.list.getBoundingClientRect().bottom - innerHeight < 220; dm.msgs.push(m); drawMsgs(); if (near) scrollEnd();
+}
+async function dmRead(cid) {
+  const last = dm.msgs[dm.msgs.length - 1], t = new Date(Math.max(Date.now(), last ? new Date(last.created_at).getTime() : 0)).toISOString();
+  dm.unread[cid] = 0; dmBadge();
+  await sb.from('dm_members').update({ last_read_at: t }).eq('conversation_id', cid).eq('user_id', me.id);
+}
+function dmReply(m) {
+  dm.replyTo = m; const r = document.querySelector('.dm-reply'); if (!r) return; r.textContent = ''; r.classList.toggle('hide', !m); if (!m) return;
+  r.appendChild(el('span', '', 'Replying to ' + (profilesById[m.sender_id]?.display_name || '') + ': ' + (m.body || 'Photo').slice(0, 60)));
+  const x = el('button', '', '×'); x.onclick = () => dmReply(null); r.appendChild(x); document.querySelector('.dm-form textarea').focus();
+}
+async function dmDelete(m) {
+  if (!confirm('Delete this message for everyone?')) return;
+  const ts = new Date().toISOString(), { error } = await sb.from('dm_messages').update({ deleted_at: ts }).eq('id', m.id);
+  if (error) return dmErr(error); Object.assign(m, { deleted_at: ts, body: '', image_url: null }); drawMsgs();
+}
+function dmInfo(cid) {
+  const c = dm.convs.find(x => x.id === cid); if (!c) return;
+  const d = makeDlg('dmInfo'), box = el('div', 'dm-dlg'), owner = mySeat(cid).role === 'owner', mem = dm.mem[cid] || []; d.appendChild(box);
+  box.appendChild(el('h3', '', c.is_group ? 'Group details' : 'Conversation'));
+  if (c.is_group && owner) {
+    const n = el('input', 'dm-in'); n.value = c.name || ''; n.maxLength = 50; const s = el('button', 'btn-post', 'Rename');
+    s.onclick = async () => { const v = n.value.trim(); if (!v) return; const r = await sb.from('dm_conversations').update({ name: v }).eq('id', cid); if (r.error) return dmErr(r.error); c.name = v; toast('Renamed'); d.close(); render(false); };
+    box.append(n, s);
+  }
+  mem.forEach(m => {
+    const p = profilesById[m.user_id]; if (!p) return; const r = el('div', 'dm-u'), t = el('div'); r.appendChild(avatar(p));
+    t.append(el('b', '', p.display_name + (m.role === 'owner' && c.is_group ? ' · owner' : '')), el('small', '', '@' + p.handle)); r.appendChild(t);
+    if (c.is_group && owner && m.user_id !== me.id) { const x = el('button', 'dm-ab', 'Remove'); x.onclick = async () => { const r2 = await sb.rpc('dm_remove_member', { cid, uid: m.user_id }); if (r2.error) return dmErr(r2.error); await loadDMs(); dmInfo(cid); }; r.appendChild(x); }
+    box.appendChild(r);
+  });
+  const mu = el('button', 'dm-ab', mySeat(cid).muted ? 'Unmute notifications' : 'Mute notifications');
+  mu.onclick = async () => { const v = !mySeat(cid).muted, r = await sb.from('dm_members').update({ muted: v }).eq('conversation_id', cid).eq('user_id', me.id); if (r.error) return dmErr(r.error); mySeat(cid).muted = v; dmBadge(); d.close(); };
+  box.appendChild(mu);
+  if (c.is_group) {
+    if (owner) { const a = el('button', 'dm-ab', 'Add people'); a.onclick = () => { d.close(); dmPicker({ title: 'Add people', confirm: 'Add', exclude: mem.map(m => m.user_id), onDone: async ids => { const r = await sb.rpc('dm_add_members', { cid, uids: ids }); if (r.error) throw r.error; await loadDMs(); } }); }; box.appendChild(a); }
+    const l = el('button', 'dm-ab danger', 'Leave group');
+    l.onclick = async () => { if (!confirm('Leave this group?')) return; const r = await sb.rpc('dm_remove_member', { cid, uid: me.id }); if (r.error) return dmErr(r.error); await loadDMs(); d.close(); location.hash = '#/messages'; };
+    box.appendChild(l);
+  }
+  d.showModal();
+}
+function startDMLive() {
+  if (dm.ch || !me) return;
+  loadDMs().then(() => { if (view.t === 'dm' && !view.cid) render(false); });
+  dm.ch = sb.channel('dm')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, async pl => {
+      const m = pl.new; if (!dm.convs.some(c => c.id === m.conversation_id)) await loadDMs();
+      const c = dm.convs.find(x => x.id === m.conversation_id); if (!c) return;
+      c.last_message_at = m.created_at; c.last_preview = (m.body || 'Photo').slice(0, 80); dm.convs.sort((a, b) => new Date(b.last_message_at) - new Date(a.last_message_at));
+      if (view.t === 'dm' && view.cid === c.id) { dmPush(m, m.sender_id === me.id); if (m.sender_id !== me.id) dmRead(c.id); }
+      else if (m.sender_id !== me.id) { dm.unread[c.id] = (dm.unread[c.id] || 0) + 1; if (!mySeat(c.id).muted) toast('New message from ' + (profilesById[m.sender_id]?.display_name || 'someone')); }
+      dmBadge(); if (view.t === 'dm' && !view.cid) render(false);
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages' }, pl => { const x = dm.msgs.find(q => q.id === pl.new.id); if (x && pl.new.deleted_at) { Object.assign(x, pl.new); drawMsgs(); } })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_members' }, () => loadDMs().then(() => { if (view.t === 'dm' && !view.cid) render(false); }))
+    .subscribe();
+}
+
 let admHook = null;
 function ensureLive() {
   if (liveCh) return;
   liveCh = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public' }, pl => {
+    if (pl.table && pl.table.startsWith('dm_')) return;
     if (pl.table === 'profiles' && pl.new && me && pl.new.id === me.id) applyProfileRow(pl.new);
     if (pl.table === 'tickets') refreshTicketCount().then(() => admHook && admHook('tickets'));
     if (pl.table === 'announcements') loadAnnouncement();
@@ -2834,6 +3050,7 @@ function ensureLive() {
     if (!booted) return;
     clearTimeout(timer); timer = setTimeout(load, 300);
   }).subscribe();
+  startDMLive();
 }
 
 function openChangeUsername() {
@@ -2904,7 +3121,7 @@ $('aGo').onclick = async () => {
   if (error) err.textContent=error.message;
   else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
 };
-sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } if (dm.ch) { sb.removeChannel(dm.ch); dm.ch = null; } dm.convs = []; dm.mem = {}; dm.unread = {}; dm.loaded = false; showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
 
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
@@ -3685,6 +3902,7 @@ function render(animate = true) {
   }
 
   if (view.t === 'notifs') { renderNotifs(feed, tabs, topbar); return; }
+  if (view.t === 'dm') { renderDM(feed, tabs, topbar); return; }
 
   if (view.t === 'bookmarks') {
     topbar.innerHTML = '<span id="topbarTitle">Bookmarks</span>';
@@ -3970,6 +4188,7 @@ async function handleRoute() {
   const hash = location.hash.slice(1);
   if (adminRoute(hash)) return;
   if (hash === '/notifications') { ntView = ntSeen(); view = { t: 'notifs' }; document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); $('navNotifs').classList.add('active'); render(); return; }
+  if (hash === '/messages' || hash.startsWith('/messages/')) { view = { t: 'dm', cid: hash.slice(10) || null }; document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); $('navDM').classList.add('active'); render(); return; }
   if (hash.startsWith('/post/')) {
     const postId = hash.replace('/post/', '');
     view = { t: 'post', postId };
