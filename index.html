@@ -1850,6 +1850,7 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
 .site-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 /* pure black stays pure black with every accent */
 html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --auth-top: #0b0b0b; }
+.nf-box { padding-top: 48px; } .nf-title { font-size: 22px; font-weight: 800; color: var(--text); } .nf-sub { margin: 6px 0 18px; }
 </style>
 </head>
 <body>
@@ -3168,6 +3169,14 @@ function getAncestorChain(postObj) {
   return chain;
 }
 
+function notFoundBox(title, sub) {
+  const nf = el('div', 'empty nf-box');
+  nf.append(el('div', 'nf-title', title), el('div', 'nf-sub', sub));
+  const hb = el('button', 'tk-btn', 'Back to home'); hb.type = 'button'; hb.style.marginTop = '16px'; hb.onclick = goHome;
+  nf.appendChild(hb);
+  return nf;
+}
+
 function renderPostDetail(feed, topbar) {
   topbar.innerHTML = `
     <button class="back" onclick="history.length > 1 ? history.back() : goHome()" title="Back">${ICONS.arrowLeft}</button>
@@ -3176,7 +3185,7 @@ function renderPostDetail(feed, topbar) {
 
   const rawTarget = posts.find(p => p.id === view.postId);
   if (!rawTarget) {
-    feed.appendChild(el('div', 'empty', 'Post not found.'));
+    feed.appendChild(notFoundBox('This post doesn’t exist', 'It may have been deleted, or you can’t see it.'));
     return;
   }
 
@@ -3294,6 +3303,13 @@ function render(animate = true) {
     const saved = posts.filter(p => bookmarkIds.has(String(p.id)));
     if (!saved.length) feed.appendChild(el('div', 'empty', 'Nothing saved yet. Use ⋯ on any post to bookmark it.'));
     else saved.forEach(p => feed.appendChild(postEl(p)));
+    return;
+  }
+
+  if (view.t === 'missing') {
+    topbar.innerHTML = `<button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button><div><div>Profile</div></div>`;
+    feed.textContent = '';
+    feed.appendChild(notFoundBox('This account doesn’t exist', 'Try searching for another.'));
     return;
   }
 
@@ -3494,7 +3510,7 @@ function goHome() {
 function openMyProfile() { openProfile(me.handle); }
 function openProfile(handle) {
   profileTab = 'posts';
-  location.hash = '#/profile/' + handle;
+  if (location.hash === '#/profile/' + handle) handleRoute(); else location.hash = '#/profile/' + handle;
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   if (handle === me.handle) $('navProfile').classList.add('active');
 }
@@ -3513,8 +3529,11 @@ async function handleRoute() {
   }
   if (hash.startsWith('/profile/')) {
     const handle = hash.replace('/profile/', '').toLowerCase();
-    const { data } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
-    if (data) { view = { t: 'user', u: data }; render(); return; }
+    let data = null;
+    try { const r = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle(); data = r.data; } catch (e) {}
+    if (data && !(data.is_hidden && !me.is_admin && data.id !== me.id)) { view = { t: 'user', u: data }; render(); return; }
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    view = { t: 'missing' }; render(); return;
   }
   if (hash === '/following') { view = { t: 'following' }; render(); return; }
   view = { t: 'all' };
