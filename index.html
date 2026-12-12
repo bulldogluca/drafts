@@ -1842,6 +1842,12 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
 .aud-row { padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .aud-row small { display: block; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .blk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+/* ===== v7 ===== */
+.mod-screen[data-kind="maint"] { --mc: #38bdf8; --mc-rgb: 56, 189, 248; z-index: 600; }
+.site-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 14px; }
+.site-head { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.site-card .int-sub { margin: 6px 0 12px; }
+.site-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -1872,6 +1878,19 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
     <div class="mod-err" id="modErr"></div>
     <button class="mod-link" id="modLogout" type="button">Log out</button>
     <div class="mod-foot" id="modFoot">This restriction was applied by the Drafts moderators.<br>If you think this is a mistake, please contact an admin.</div>
+  </div>
+</div>
+
+<div id="maintView" class="mod-screen hide" data-kind="maint">
+  <div class="mod-bg"></div>
+  <div class="mod-card">
+    <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+    <div><span class="mod-pill">Maintenance</span></div>
+    <h1 class="mod-title">We’ll be right back</h1>
+    <p class="mod-lead">Drafts is currently being worked on. Please check back in a little while.</p>
+    <div class="mod-reason hide" id="maintMsgBox"><label>Update from the team</label><div id="maintMsgTxt"></div></div>
+    <button class="mod-link" id="maintAdmin" type="button">Admin sign in</button>
+    <button class="mod-link hide" id="maintLogout" type="button">Log out</button>
   </div>
 </div>
 
@@ -2524,6 +2543,7 @@ function ensureLive() {
     if (pl.table === 'profiles' && pl.new && me && pl.new.id === me.id) applyProfileRow(pl.new);
     if (pl.table === 'tickets') refreshTicketCount();
     if (pl.table === 'announcements') loadAnnouncement();
+    if (pl.table === 'site_state') loadMaint();
     if (pl.table === 'reports') { refreshReportCount(); if (admHook) admHook(); }
     if (!booted) return;
     clearTimeout(timer); timer = setTimeout(load, 300);
@@ -2603,6 +2623,8 @@ sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.i
 async function boot(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
+  me = data; await loadMaint();
+  if (maint.on && !data.is_admin) { booted = false; ensureLive(); return; }
   const mk = modKind(data);
   if (mk) { me = data; booted = false; ensureLive(); showModScreen(data, mk); return; }
   me=data; booted=true;
@@ -4033,27 +4055,28 @@ async function openAdmin(selectedId = '', tab = 'members') {
   }
 
   // ---- panes + tabs
-  const membersPane = el('div', 'adm-pane'), reportsPane = el('div', 'adm-pane adm-reports'), auditPane = el('div', 'adm-pane');
+  const membersPane = el('div', 'adm-pane'), reportsPane = el('div', 'adm-pane adm-reports'), auditPane = el('div', 'adm-pane'), sitePane = el('div', 'adm-pane');
   const layout = el('div', 'adm-layout'); layout.append(side, editor); membersPane.appendChild(layout);
-  const tM = el('button', null, 'Members'), tR = el('button', null, 'Reports'), tA = el('button', null, 'Activity');
-  tM.type = tR.type = tA.type = 'button';
+  const tM = el('button', null, 'Members'), tR = el('button', null, 'Reports'), tA = el('button', null, 'Activity'), tS = el('button', null, 'Site');
+  tM.type = tR.type = tA.type = tS.type = 'button';
   const pill = el('span', 'adm-pill hide', String(reportCount)); pill.setAttribute('data-rep-count', ''); tR.appendChild(pill);
-  tabsHost.append(tM, tR, tA);
+  tabsHost.append(tM, tR, tA, tS);
   const goUser = id => { curId = id; switchTab('members'); list.querySelectorAll('.adm-user').forEach(x => x.classList.toggle('on', x.dataset.id === id)); renderUserForm(id); const row = list.querySelector('.adm-user.on'); if (row) row.scrollIntoView({ block: 'nearest' }); };
   function switchTab(t) {
     active = t;
-    tM.classList.toggle('on', t === 'members'); tR.classList.toggle('on', t === 'reports'); tA.classList.toggle('on', t === 'activity');
-    membersPane.classList.toggle('hide', t !== 'members'); reportsPane.classList.toggle('hide', t !== 'reports'); auditPane.classList.toggle('hide', t !== 'activity');
-    const pane = t === 'members' ? membersPane : t === 'reports' ? reportsPane : auditPane;
+    tM.classList.toggle('on', t === 'members'); tR.classList.toggle('on', t === 'reports'); tA.classList.toggle('on', t === 'activity'); tS.classList.toggle('on', t === 'site');
+    membersPane.classList.toggle('hide', t !== 'members'); reportsPane.classList.toggle('hide', t !== 'reports'); auditPane.classList.toggle('hide', t !== 'activity'); sitePane.classList.toggle('hide', t !== 'site');
+    const pane = t === 'members' ? membersPane : t === 'reports' ? reportsPane : t === 'activity' ? auditPane : sitePane;
     pane.style.animation = 'none'; void pane.offsetWidth; pane.style.animation = '';
     if (t === 'reports') renderReports(reportsPane, false, goUser);
     if (t === 'activity') renderAudit(auditPane);
+    if (t === 'site') renderSite(sitePane);
   }
-  tM.onclick = () => switchTab('members'); tR.onclick = () => switchTab('reports'); tA.onclick = () => switchTab('activity');
+  tM.onclick = () => switchTab('members'); tR.onclick = () => switchTab('reports'); tA.onclick = () => switchTab('activity'); tS.onclick = () => switchTab('site');
   admHook = () => { if (active === 'reports' && admD.open) renderReports(reportsPane, true, goUser); };
   admD.addEventListener('close', () => { admHook = null; }, { once: true });
 
-  box.append(stats, membersPane, reportsPane, auditPane);
+  box.append(stats, membersPane, reportsPane, auditPane, sitePane);
   setReportCount(reportCount);
   drawList(true); updateStats(); renderUserForm(selectedId);
   switchTab(tab);
@@ -4250,7 +4273,6 @@ async function openInternal() {
     box.appendChild(b);
   };
   if (me.is_admin) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', 'Admin console', 'Members, moderation and reports', () => openAdmin(), reportCount);
-  if (me.is_admin) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>', 'Announcement banner', 'Post a message to everyone’s feed', () => openAnnouncements());
   item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 13h-3M5 13h3M19 19l-3-2M5 19l3-2M9 6l1-3M15 6l-1-3"/></svg>', 'Bug tickets', 'Report and track bugs', () => openTickets(), openTk, true);
   d.appendChild(box); d.showModal();
 }
@@ -4425,33 +4447,6 @@ function drawAnnouncement() {
   x.onclick = () => { try { localStorage.setItem('drafts_ann', String(annCur.id)); } catch (e) {} drawAnnouncement(); };
   b.append(el('span', null, annCur.body), x);
 }
-async function openAnnouncements() {
-  if (!me || !me.is_admin) return;
-  const d = makeDlg('annD'), box = el('div', 'int-box');
-  const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Announcement banner'));
-  const x = el('button', 'icon-close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x);
-  box.append(h, el('p', 'int-sub', 'Shown at the top of everyone’s feed until they dismiss it.'));
-  if (annCur) {
-    const cur = el('div', 'tk-field'); cur.append(el('label', null, 'Live now'), el('div', 'tk-body', annCur.body));
-    const off = el('button', 'tk-btn danger', 'Take it down'); off.type = 'button';
-    off.onclick = async () => { const { error } = await sb.from('announcements').update({ active: false }).eq('active', true); if (error) return toast(error.message, 'err'); toast('Banner removed'); await loadAnnouncement(); openAnnouncements(); };
-    cur.appendChild(off); box.appendChild(cur);
-  }
-  const ta = el('textarea', 'tk-in'); ta.maxLength = 300; ta.placeholder = 'e.g. Short downtime tonight at 22:00 for updates.'; ta.style.minHeight = '80px';
-  const kind = el('select', 'tk-in'); [['info', 'Info'], ['important', 'Important']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; kind.appendChild(o); });
-  const go = el('button', 'tk-btn', 'Publish'); go.type = 'button'; go.style.marginTop = '10px';
-  go.onclick = async () => {
-    const v = ta.value.trim(); if (!v) return; go.disabled = true;
-    await sb.from('announcements').update({ active: false }).eq('active', true);
-    const { error } = await sb.from('announcements').insert({ body: v, kind: kind.value, created_by: me.id });
-    go.disabled = false; if (error) return toast(error.message, 'err');
-    toast('Banner published'); await loadAnnouncement(); d.close();
-  };
-  const f1 = el('div', 'tk-field'); f1.append(el('label', null, 'New message'), ta);
-  const f2 = el('div', 'tk-field'); f2.append(el('label', null, 'Style'), kind);
-  box.append(f1, f2, go); d.appendChild(box); d.showModal();
-}
-
 // mute / block (hides posts on both sides)
 let myMutes = new Set(), myBlocks = new Set(), blockedMe = new Set();
 const isHiddenUser = id => myMutes.has(id) || myBlocks.has(id) || blockedMe.has(id);
@@ -4491,7 +4486,7 @@ function openBlocked() {
 }
 
 // audit log tab in the admin console
-const AUD = { ban: 'banned', under_review: 'put under review', warning: 'warned', restore: 'restored', bug_tester_on: 'made a bug tester', bug_tester_off: 'removed bug tester from', verification: 'changed verification for', profile_edit: 'edited', reset_profile: 'reset the profile of' };
+const AUD = { ban: 'banned', under_review: 'put under review', warning: 'warned', restore: 'restored', bug_tester_on: 'made a bug tester', bug_tester_off: 'removed bug tester from', verification: 'changed verification for', profile_edit: 'edited', reset_profile: 'reset the profile of', maintenance_on: 'turned maintenance mode on', maintenance_off: 'turned maintenance mode off' };
 async function renderAudit(pane) {
   pane.textContent = '';
   const wrap = el('div', 'aud-wrap'); pane.appendChild(wrap);
@@ -4501,7 +4496,7 @@ async function renderAudit(pane) {
   const nm = id => profilesById[id] ? '@' + profilesById[id].handle : 'a deleted account';
   data.forEach(r => {
     const row = el('div', 'aud-row'), dt = r.details || {};
-    row.appendChild(el('div', null, nm(r.actor) + ' ' + (AUD[r.action] || r.action) + ' ' + nm(r.target)));
+    row.appendChild(el('div', null, nm(r.actor) + ' ' + (AUD[r.action] || r.action) + (r.target ? ' ' + nm(r.target) : '')));
     const note = [dt.ban_reason || dt.notice_text || '', dt.banned_until ? 'until ' + fmtDT(dt.banned_until) : ''].filter(Boolean).join(' · ');
     row.appendChild(el('small', null, fmtDT(r.created_at) + (note ? ' · ' + note : '')));
     wrap.appendChild(row);
@@ -4510,6 +4505,85 @@ async function renderAudit(pane) {
 
 // installable app
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ===== v7: maintenance mode + site tab =====
+let maint = { on: false, msg: '' }, maintLogin = false, maintBlocked = false;
+async function loadMaint() {
+  try { const { data } = await sb.from('site_state').select('*').eq('id', 1).maybeSingle(); if (data) maint = { on: !!data.maintenance, msg: data.maintenance_msg || '' }; } catch (e) {}
+  applyMaint();
+}
+function applyMaint() {
+  const admin = !!(me && me.is_admin);
+  const block = maint.on && !admin && !(maintLogin && !me);
+  $('maintView').classList.toggle('hide', !block);
+  $('maintMsgBox').classList.toggle('hide', !maint.msg); $('maintMsgTxt').textContent = maint.msg;
+  $('maintAdmin').classList.toggle('hide', !!me); $('maintLogout').classList.toggle('hide', !me);
+  let b = $('maintBar');
+  if (maint.on && admin) {
+    if (!b) { b = el('div', 'ann-bar important'); b.id = 'maintBar'; $('topbar').insertAdjacentElement('beforebegin', b); }
+    b.className = 'ann-bar important'; b.textContent = '';
+    const off = el('button', null, 'Turn off'); off.type = 'button'; off.onclick = async () => { if (confirm('Turn off maintenance mode and let everyone back in?')) await setMaintenance(false, maint.msg); };
+    b.append(el('span', null, 'Maintenance mode is on. Everyone except admins sees a maintenance screen.'), off);
+  } else if (b) b.className = 'ann-bar hide';
+  const was = maintBlocked; maintBlocked = block;
+  if (was && !block && me && !booted) boot(me.id);
+}
+async function setMaintenance(on, msg) {
+  const { data, error } = await sb.from('site_state').update({ maintenance: on, maintenance_msg: msg || '', updated_at: new Date().toISOString(), updated_by: me.id }).eq('id', 1).select();
+  if (error) { toast(error.message, 'err'); return false; }
+  if (!data || !data.length) { toast('Couldn’t save. Did you run update7.sql?', 'err'); return false; }
+  toast(on ? 'Maintenance mode is on' : 'Maintenance mode is off'); await loadMaint(); return true;
+}
+$('maintAdmin').onclick = () => { maintLogin = true; applyMaint(); };
+$('maintLogout').onclick = async () => { await logoutUser(); maintLogin = false; applyMaint(); };
+
+async function renderSite(pane) {
+  pane.textContent = '';
+  const wrap = el('div', 'aud-wrap'); pane.appendChild(wrap);
+  await Promise.all([loadMaint(), loadAnnouncement()]);
+  const field = (l, n) => { const w = el('div', 'tk-field'); w.append(el('label', null, l), n); return w; };
+  const btn = (t, cls, fn) => { const b = el('button', 'tk-btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
+
+  const m = el('div', 'site-card'), mh = el('div', 'site-head');
+  mh.append(el('strong', null, 'Maintenance mode'), el('span', 'tk-tag ' + (maint.on ? 's-progress' : 's-resolved'), maint.on ? 'On' : 'Off'));
+  m.append(mh, el('p', 'int-sub', 'When on, everyone except admins sees a maintenance screen. Admins keep full access and get a banner at the top.'));
+  const msg = el('textarea', 'tk-in'); msg.maxLength = 200; msg.style.minHeight = '64px'; msg.placeholder = 'Optional message, e.g. Back around 22:00.'; msg.value = maint.msg;
+  m.appendChild(field('Message shown to users', msg));
+  const mb = el('div', 'site-btns');
+  if (maint.on) {
+    mb.append(btn('Save message', 'ghost', async () => { if (await setMaintenance(true, msg.value.trim())) renderSite(pane); }),
+      btn('Turn off maintenance mode', '', async () => { if (await setMaintenance(false, msg.value.trim())) renderSite(pane); }));
+  } else {
+    mb.appendChild(btn('Turn on maintenance mode', '', async () => {
+      if (!confirm('Turn on maintenance mode? Everyone except admins will be locked out until you turn it off.')) return;
+      if (await setMaintenance(true, msg.value.trim())) renderSite(pane);
+    }));
+  }
+  m.appendChild(mb); wrap.appendChild(m);
+
+  const a = el('div', 'site-card'), ah = el('div', 'site-head'); ah.appendChild(el('strong', null, 'Announcement banner'));
+  a.append(ah, el('p', 'int-sub', 'Shown at the top of everyone’s feed until they dismiss it.'));
+  if (annCur) {
+    const cur = el('div', 'tk-field'); cur.append(el('label', null, 'Live now'), el('div', 'tk-body', annCur.body));
+    cur.appendChild(btn('Take it down', 'danger', async () => {
+      const { error } = await sb.from('announcements').update({ active: false }).eq('active', true);
+      if (error) return toast(error.message, 'err'); toast('Banner removed'); await loadAnnouncement(); renderSite(pane);
+    }));
+    a.appendChild(cur);
+  }
+  const ta = el('textarea', 'tk-in'); ta.maxLength = 300; ta.style.minHeight = '70px'; ta.placeholder = 'e.g. Short downtime tonight at 22:00 for updates.';
+  const kind = el('select', 'tk-in'); [['info', 'Info'], ['important', 'Important']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; kind.appendChild(o); });
+  const go = btn('Publish banner', '', async () => {
+    const v = ta.value.trim(); if (!v) return; go.disabled = true;
+    await sb.from('announcements').update({ active: false }).eq('active', true);
+    const { error } = await sb.from('announcements').insert({ body: v, kind: kind.value, created_by: me.id });
+    go.disabled = false; if (error) return toast(error.message, 'err');
+    toast('Banner published'); await loadAnnouncement(); renderSite(pane);
+  });
+  a.append(field('New message', ta), field('Style', kind), go); wrap.appendChild(a);
+}
+
+loadMaint(); setInterval(loadMaint, 30000);
 </script>
 </body>
 </html>
