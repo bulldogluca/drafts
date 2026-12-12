@@ -2031,6 +2031,186 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
 .shape-pick button.on{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
 .shape-pick i{width:38px;height:38px;background:var(--accent);opacity:.9}
 .shape-pick .s-circle{border-radius:50%}.shape-pick .s-rounded{border-radius:24%}.shape-pick .s-square{border-radius:0}
+
+
+  /* ===== X-inspired layout refinement ===== */
+  :root {
+    --x-blue: #1d9bf0;
+    --x-line: rgb(47, 51, 54);
+  }
+
+  .layout {
+    grid-template-columns: 260px minmax(0, 600px) 350px;
+    max-width: 1210px;
+    gap: 0 16px;
+  }
+
+  .sidebar { padding: 8px 8px 14px; }
+  .logo {
+    width: 48px;
+    height: 48px;
+    margin: 0 0 10px 8px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+  }
+  .logo:hover { background: var(--hover); box-shadow: none; transform: none; }
+  .nav { gap: 2px; }
+  .nav button {
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 19px;
+    color: var(--text);
+    transition: background .15s ease;
+  }
+  .nav button:hover { transform: none; }
+  .nav button.active {
+    background: transparent;
+    border-color: transparent;
+    font-weight: 800;
+  }
+  .post-btn {
+    min-height: 52px;
+    margin: 14px 4px 0;
+    padding: 13px 18px;
+    background: var(--x-blue);
+    color: #fff;
+    box-shadow: none;
+    font-size: 16px;
+  }
+  .post-btn:hover { background: #1a8cd8; filter: none; transform: none; box-shadow: none; }
+
+  .main {
+    background: #000;
+    border-color: var(--x-line);
+  }
+  .topbar {
+    height: 53px;
+    padding: 0 16px;
+    background: rgba(0, 0, 0, .82);
+    border-color: var(--x-line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 20px;
+    letter-spacing: 0;
+  }
+  .tabs {
+    min-height: 53px;
+    background: rgba(0, 0, 0, .82);
+    border-color: var(--x-line);
+  }
+  .tabs button {
+    min-height: 53px;
+    padding: 14px 8px;
+    font-size: 14px;
+  }
+  .tabs button.active::after {
+    width: 56px;
+    height: 4px;
+    background: var(--x-blue);
+    box-shadow: none;
+  }
+
+  .composer {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--x-line);
+  }
+  .composer textarea { font-size: 19px; }
+  .btn-post {
+    background: var(--x-blue);
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  .btn-post:hover:not(:disabled) { background: #1a8cd8; filter: none; box-shadow: none; transform: none; }
+
+  .profile-banner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    min-height: 120px;
+    max-height: 210px;
+    background-color: #202327;
+    background-image: linear-gradient(135deg, #202327, #15181c);
+    background-size: cover;
+    background-position: center;
+  }
+  .profile-header { padding: 12px 16px 16px; }
+  .profile-avatar-wrap {
+    margin-top: -68px;
+    margin-bottom: 12px;
+    min-height: 68px;
+  }
+  .profile-avatar {
+    width: 134px;
+    height: 134px;
+    border: 4px solid #000;
+    box-shadow: none;
+  }
+  .profile-actions { gap: 8px; }
+  .btn-outline, .btn-follow {
+    min-height: 36px;
+    padding: 7px 16px;
+    font-size: 14px;
+  }
+  .btn-outline {
+    background: #000;
+    border: 1px solid #536471;
+  }
+  .btn-outline:hover { background: rgba(239, 243, 244, .1); border-color: #536471; }
+  .btn-follow { background: #eff3f4; color: #0f1419; }
+  .btn-follow:hover { opacity: .9; }
+  .profile-name { font-size: 20px; font-weight: 800; }
+  .profile-handle { font-size: 15px; }
+  .profile-bio { margin-top: 12px; font-size: 14px; line-height: 1.35; }
+  .profile-meta { margin-top: 12px; gap: 12px; }
+  .profile-stats { gap: 18px; margin-top: 12px; }
+  .stat-link { font-size: 14px; }
+  .stat-link strong { font-weight: 700; }
+
+  .right { padding: 8px 0 24px 12px; }
+  .search {
+    position: sticky;
+    top: 8px;
+    z-index: 8;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #202327;
+  }
+  .search:focus-within {
+    background: #000;
+    border-color: var(--x-blue);
+  }
+  .widget {
+    border: 1px solid var(--x-line);
+    border-radius: 16px;
+    background: #16181c;
+    overflow: hidden;
+  }
+  .widget h3 { font-size: 20px; padding: 14px 16px 8px; }
+  .widget-item { padding: 12px 16px; }
+  .widget-item:hover { background: rgba(255,255,255,.03); }
+
+  @media (max-width: 1120px) {
+    .layout { grid-template-columns: 74px minmax(0, 600px); max-width: 674px; }
+    .right { display: none; }
+  }
+  @media (max-width: 680px) {
+    .layout { display: block; width: 100%; max-width: none; }
+    .sidebar { display: none; }
+    .main { width: 100%; min-height: 100dvh; border-left: 0; border-right: 0; }
+    .topbar { padding: 0 14px; }
+    .profile-banner { min-height: 110px; max-height: 180px; }
+    .profile-header { padding-left: 14px; padding-right: 14px; }
+    .profile-avatar { width: 116px; height: 116px; }
+    .profile-avatar-wrap { margin-top: -58px; min-height: 58px; }
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: 1 0 auto; min-width: 76px; }
+    .composer { padding-left: 14px; padding-right: 14px; }
+  }
+
 </style>
 </head>
 <body>
@@ -3504,7 +3684,7 @@ function render(animate = true) {
   const isHomeFeed = view.t === 'all' || view.t === 'following';
 
   if (isHomeFeed) {
-    [['all','Everyone'],['following','Following']].forEach(([k,l])=>{
+    [['all','For you'],['following','Following']].forEach(([k,l])=>{
       const b=el('button', view.t===k?'active':'', l);
       b.onclick=()=>{view={t:k}; location.hash = k==='all' ? '' : '#/following'; render();};
       tabs.appendChild(b);
