@@ -11,6 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="Drafts">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__ip = e; });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2076,6 +2080,7 @@ html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --
     <div class="set-pane" data-t="account">
       <div class="settings-row"><span>Username<small id="settingsHandle"></small></span><button type="button" onclick="openChangeUsername()">Change</button></div>
       <div class="settings-row"><span>Profile</span><button type="button" onclick="closeSettings(); openEdit()">Edit</button></div>
+      <div class="settings-row"><span>Install app</span><button type="button" onclick="closeSettings(); openInstall()">Open</button></div>
       <div class="settings-row"><span>Muted &amp; blocked</span><button type="button" onclick="closeSettings(); openBlocked()">Manage</button></div>
       <div class="settings-row"><span>Session</span><button type="button" class="btn-danger-o" onclick="logoutUser()">Log out</button></div>
     </div>
@@ -4532,7 +4537,6 @@ async function renderAudit(pane) {
 }
 
 // installable app
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ===== v7: maintenance mode + site tab =====
 let maint = { on: false, msg: '' }, maintLogin = false, maintBlocked = false;
@@ -4615,6 +4619,44 @@ loadMaint(); setInterval(loadMaint, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMaint(); });
 window.addEventListener('focus', loadMaint);
 sb.channel('maint').on('postgres_changes', { event: '*', schema: 'public', table: 'site_state' }, () => loadMaint()).subscribe();
+
+// ===== install helper =====
+async function openInstall() {
+  const d = makeDlg('insD'), box = el('div', 'int-box');
+  const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Install Drafts'));
+  const x = el('button', 'icon-close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x);
+  box.append(h, el('p', 'int-sub', 'Checks whether this browser can install Drafts as an app.'));
+  const list = el('div'); box.appendChild(list); d.appendChild(box); d.showModal();
+  const row = (ok, t, sub) => { const r = el('div', 'blk-row'), w = el('div'); w.appendChild(el('b', null, (ok === true ? '✓ ' : ok === false ? '✗ ' : '• ') + t)); if (sub) w.appendChild(el('div', 'tk-m', sub)); r.appendChild(w); list.appendChild(r); };
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { row(true, 'Already installed', 'You’re using Drafts as an app.'); return; }
+  row(window.isSecureContext, 'Secure connection (https)', window.isSecureContext ? '' : 'Installing only works on https:// sites.');
+  let ok = false, msg = '';
+  try {
+    const link = document.querySelector('link[rel="manifest"]');
+    const u = new URL(link.getAttribute('href'), location.href);
+    const r = await fetch(u, { cache: 'no-store' });
+    if (!r.ok) throw new Error('manifest.json not found (HTTP ' + r.status + ')');
+    const m = await r.json(), miss = [];
+    for (const ic of m.icons || []) { try { const ir = await fetch(new URL(ic.src, u), { cache: 'no-store' }); if (!ir.ok) miss.push(ic.src + ' (HTTP ' + ir.status + ')'); } catch (e) { miss.push(ic.src); } }
+    if (miss.length) msg = 'Icon files missing: ' + miss.join(', '); else ok = true;
+  } catch (e) { msg = e.message || 'Could not read manifest.json'; }
+  row(ok, 'Manifest and icons', msg);
+  let swOk = false, swMsg = 'Not supported in this browser.';
+  if ('serviceWorker' in navigator) {
+    try { const reg = await navigator.serviceWorker.getRegistration(); swOk = !!(reg && (reg.active || reg.installing || reg.waiting)); swMsg = swOk ? '' : 'Not registered. Make sure sw.js is uploaded next to index.html, then reload.'; } catch (e) { swMsg = e.message; }
+  }
+  row(swOk, 'Service worker', swMsg);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (window.__ip) {
+    const b = el('button', 'tk-btn', 'Install now'); b.type = 'button'; b.style.marginTop = '14px';
+    b.onclick = async () => { window.__ip.prompt(); try { await window.__ip.userChoice; } catch (e) {} window.__ip = null; d.close(); };
+    box.appendChild(b);
+  } else if (ios) {
+    row(null, 'On iPhone', 'Open this page in Safari, tap the Share button, then “Add to Home Screen”.');
+  } else {
+    row(null, 'Browser hasn’t offered the install yet', 'Open the browser menu and look for “Install app” or “Add to Home Screen”. In-app browsers (Discord, Instagram) can’t install apps, so open the link in Chrome or Safari.');
+  }
+}
 </script>
 </body>
 </html>
