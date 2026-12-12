@@ -1807,6 +1807,42 @@ body.on-admin .layout { grid-template-columns: 250px minmax(0, 1fr); }
 .ad-hero-n { display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 800; }
 .ad-save { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 12px 0; background: var(--main-bg); }
 @media (max-width: 860px) { .ad-split { grid-template-columns: 1fr; } .ad-side { position: static; } .ad-users { max-height: 260px; } .ad-grid { grid-template-columns: 1fr; } .ad-body { padding: 14px 14px 48px; } }
+
+/* ----- admin page: polish (subtle accent glow, panels, stat cards) ----- */
+#adminPage { background: radial-gradient(640px 280px at 6% 0, rgba(var(--accent-rgb), .10), transparent 70%), var(--main-bg); }
+.ad-top { position: sticky; background: linear-gradient(180deg, rgba(var(--accent-rgb), .08), transparent), var(--bg-elevated); }
+.ad-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .55), transparent); }
+.ad-head { padding: 22px 28px 12px; gap: 16px; } .ad-head h1 { font-size: 24px; }
+.ad-ico { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(145deg, rgba(var(--accent-rgb), .3), rgba(var(--accent-rgb), .07)); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .35), 0 6px 22px rgba(var(--accent-rgb), .22); }
+.ad-tabs { padding: 0 22px; gap: 4px; }
+.ad-tabs button { position: relative; padding: 12px 16px; border-bottom: 0 !important; }
+.ad-tabs button::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .6); transform: scaleX(0); transition: transform .25s var(--ease); }
+.ad-tabs button.on::after { transform: scaleX(1); }
+.ad-body { padding: 24px 28px 56px; max-width: 1100px; }
+.ad-hello { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 24px; margin-bottom: 18px; border-radius: 20px; border: 1px solid rgba(var(--accent-rgb), .28); background: radial-gradient(440px 170px at 0 0, rgba(var(--accent-rgb), .17), transparent 70%), var(--card); }
+.ad-hello h2 { font-size: 22px; letter-spacing: -.01em; } .ad-hello p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.ad-status { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #22c55e; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .3); }
+.ad-status.warn { color: #fbbf24; background: rgba(251, 191, 36, .12); border-color: rgba(251, 191, 36, .3); } .ad-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ad-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.ad-stat { --t: var(--accent-rgb); display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; }
+.ad-stat[data-tone="ban"] { --t: 239, 68, 68; } .ad-stat[data-tone="warn"] { --t: 251, 191, 36; } .ad-stat[data-tone="ok"] { --t: 34, 197, 94; }
+.ad-stat i { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; color: rgb(var(--t)); background: rgba(var(--t), .13); } .ad-stat i svg { width: 20px; height: 20px; }
+.ad-stat:hover { transform: translateY(-2px); background: var(--card); border-color: rgba(var(--t), .45); box-shadow: 0 10px 30px rgba(var(--t), .13); }
+.ad-stat b { font-size: 26px; line-height: 1.1; }
+.ad-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-cols .ad-panel:last-child { grid-column: 1 / -1; }
+.ad-panel { border: 1px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; align-self: start; }
+.ad-panel-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, rgba(var(--accent-rgb), .06), transparent); }
+.ad-panel-h h3 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ad-link { color: var(--accent); font-weight: 700; font-size: 13px; } .ad-link:hover { text-decoration: underline; }
+.ad-panel-b .ad-card { margin: 0; padding: 12px 18px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.ad-panel-b .ad-card.click:hover { background: var(--hover); } .ad-panel-b .ad-card:last-child { border-bottom: 0; } .ad-panel-b .ad-empty { padding: 32px 16px; }
+.ad-log { display: flex; gap: 14px; align-items: flex-start; }
+.ad-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; flex: none; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .15); }
+.ad-dot.ban { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .15); } .ad-dot.warn { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, .15); } .ad-dot.ok { background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .15); }
+.ad-card, .ad-sec { border-radius: 16px; } .ad-card.click:hover { box-shadow: 0 6px 22px rgba(var(--accent-rgb), .08); }
+.ad-btn:not(.ghost):not(.danger) { box-shadow: 0 4px 16px rgba(var(--accent-rgb), .28); } .ad-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.ad-side { top: 136px; }
+@media (max-width: 860px) { .ad-head { padding: 16px 16px 8px; } .ad-tabs { padding: 0 8px; } .ad-body { padding: 16px 14px 48px; } .ad-cols { grid-template-columns: 1fr; } .ad-side { top: auto; } }
 </style>
 </head>
 <body>
@@ -3943,10 +3979,17 @@ async function adOverview(pane, quiet) {
   const stats = el('div', 'ad-stats');
   [[users.length, 'Members', 'members'], [users.filter(u => getVerifyType(u) !== 'none').length, 'Verified', 'members'], [users.filter(isCurrentlyBanned).length, 'Banned', 'members'],
    [reportCount, 'Open reports', 'reports'], [tkOpen, 'Open tickets', 'tickets'], [maint.on ? 'On' : 'Off', 'Maintenance', 'site']].forEach(([n, l, tab]) => {
-    const c = el('button', 'ad-stat'); c.type = 'button'; c.append(el('b', null, String(n)), el('span', null, l)); c.onclick = () => openAdmin(tab); stats.appendChild(c);
+    const c = el('button', 'ad-stat'); c.type = 'button';
+    c.dataset.tone = { Banned: 'ban', 'Open reports': 'warn', Maintenance: n === 'On' ? 'warn' : 'ok' }[l] || '';
+    const ic = el('i'), P = { Members: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>', Verified: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>', Banned: '<circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>', 'Open reports': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>', 'Open tickets': '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M5 9l3 2M19 9l-3 2M5 15h3M19 15h-3"/>', Maintenance: '<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>' };
+    ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[l] + '</svg>';
+    const tx = el('div'); tx.append(el('b', null, String(n)), el('span', null, l)); c.append(ic, tx); c.onclick = () => openAdmin(tab); stats.appendChild(c);
   });
-  pane.appendChild(stats);
-  const cols = el('div', 'ad-cols'), col = (t, tab) => { const c = el('div'); const h = el('div', 'ad-row'); h.append(el('h3', 'ad-h', t), adBtn('View all', 'ghost sm', () => openAdmin(tab))); h.style.justifyContent = 'space-between'; c.appendChild(h); cols.appendChild(c); return c; };
+  const todo = reportCount + tkOpen, hi = el('div', 'ad-hello'), ht = el('div');
+  ht.append(el('h2', null, 'Welcome back, ' + (me.display_name || me.handle)), el('p', null, 'Here’s what’s happening on Drafts right now.'));
+  const stt = el('span', 'ad-status' + (todo ? ' warn' : '')); stt.append(el('i'), document.createTextNode(todo ? todo + (todo === 1 ? ' item needs' : ' items need') + ' attention' : 'Everything looks calm'));
+  hi.append(ht, stt); pane.append(hi, stats);
+  const cols = el('div', 'ad-cols'), col = (t, tab) => { const c = el('div', 'ad-panel'), h = el('div', 'ad-panel-h'), b = el('div', 'ad-panel-b'), a = el('button', 'ad-link', 'View all →'); a.type = 'button'; a.onclick = () => openAdmin(tab); h.append(el('h3', null, t), a); c.append(h, b); cols.appendChild(c); return b; };
   const cr = col('Open reports', 'reports'), ct = col('Open tickets', 'tickets'), ca = col('Recent activity', 'activity');
   const rows = d => d.data || [];
   if (!rows(rp).length) cr.appendChild(adEmpty('All clear', 'No reports waiting.'));
@@ -4214,10 +4257,11 @@ async function adTickets(pane, id) {
 
 // ---- activity
 function auditRow(r) {
-  const row = el('div', 'ad-card'), dt = r.details || {}, nm = id => (profilesById[id] ? '@' + profilesById[id].handle : 'a deleted account');
-  row.appendChild(el('div', 'ad-t', nm(r.actor) + ' ' + (AUD[r.action] || r.action) + (r.target ? ' ' + nm(r.target) : '')));
+  const row = el('div', 'ad-card ad-log'), dt = r.details || {}, nm = id => (profilesById[id] ? '@' + profilesById[id].handle : 'a deleted account');
+  const tone = /ban/.test(r.action) ? 'ban' : /warn|review|maint/.test(r.action) ? 'warn' : /restore|unhid/.test(r.action) ? 'ok' : '';
   const note = [dt.ban_reason || dt.notice_text || '', dt.banned_until ? 'until ' + fmtDT(dt.banned_until) : ''].filter(Boolean).join(' · ');
-  row.appendChild(el('div', 'ad-m', fmtDT(r.created_at) + (note ? ' · ' + note : ''))); return row;
+  const t = el('div'); t.append(el('div', 'ad-t', nm(r.actor) + ' ' + (AUD[r.action] || r.action) + (r.target ? ' ' + nm(r.target) : '')), el('div', 'ad-m', fmtDT(r.created_at) + (note ? ' · ' + note : '')));
+  row.append(el('i', 'ad-dot ' + tone), t); return row;
 }
 async function adActivity(pane) {
   adm.tid = null; pane.textContent = '';
