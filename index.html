@@ -2170,6 +2170,39 @@ dialog.int-dlg .dm-dlg { width: min(420px, 86vw); display: flex; flex-direction:
 .dm-bar textarea, .dm-bar textarea:focus { border: 0; background: transparent; padding: 9px 4px; outline: 0; }
 .dm-att { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; } .dm-att:hover { background: rgba(var(--accent-rgb), .12); }
 .dm-form .dm-send { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--accent); box-shadow: none; } .dm-form .dm-send:disabled { opacity: .4; background: none; } .dm-form .dm-send:hover:not(:disabled) { background: rgba(var(--accent-rgb), .12); }
+
+/* ===== Messages: full X two-pane layout ===== */
+body.on-dm:not(.on-admin) .layout { grid-template-columns: 275px minmax(0, 1fr); max-width: none; }
+body.on-dm:not(.on-admin) .right, body.on-dm:not(.on-admin) #topbar { display: none; }
+@media (max-width: 1280px) { body.on-dm:not(.on-admin) .layout { grid-template-columns: 88px minmax(0, 1fr); } }
+.dm-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); height: 100vh; }
+.dm-left { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-right: 1px solid var(--border); scrollbar-width: thin; }
+.dm-right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.dm-lh { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--bg); } .dm-lh b { font-size: 18px; }
+.dm-filter { background: none; border: 0; color: var(--text); font: 700 14px inherit; cursor: pointer; padding: 6px 8px; border-radius: 999px; } .dm-filter:hover { background: var(--hover); }
+.dm-search { display: flex; align-items: center; gap: 10px; margin: 4px 16px 10px; padding: 0 16px; height: 42px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, var(--bg)); color: var(--muted); border: 1px solid transparent; } .dm-search:focus-within { border-color: var(--accent); }
+.dm-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: 0; }
+.dm-row { margin: 0 8px; border-radius: 14px; border-bottom: 0; } .dm-row.on { background: color-mix(in srgb, var(--text) 9%, var(--bg)); }
+.dm-sh { font-weight: 800; padding: 18px 16px 6px; } .dm-pill.sm { margin: 0; padding: 7px 16px; }
+.dm-ch { display: flex; align-items: center; gap: 10px; padding: 8px 16px; min-height: 56px; } .dm-tt { flex: 1; min-width: 0; } .dm-back { display: none; }
+.dm-none { margin: auto; text-align: center; color: var(--muted); padding: 24px; } .dm-none b { display: block; color: var(--text); font-size: 28px; margin-bottom: 6px; }
+.dm-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 12px; gap: 3px; }
+.dm-intro { margin: 0; padding: 20px 16px 10px; border: 0; }
+.dm-m { position: relative; margin-top: 3px; } .dm-m:not(.cont) { margin-top: 10px; }
+.dm-act { position: absolute; top: 50%; transform: translateY(-50%); opacity: 0; min-height: 0; padding: 0; transition: opacity .12s; } .dm-m.me .dm-act { right: calc(100% + 6px); } .dm-m:not(.me) .dm-act { left: calc(100% + 6px); }
+.dm-m:hover .dm-act, .dm-m.show .dm-act, .dm-act:focus-within { opacity: 1; } .dm-act .dm-ab { opacity: 1; background: color-mix(in srgb, var(--text) 12%, var(--bg)); color: var(--text); }
+.dm-b.img { padding: 0; background: none; border-radius: 16px; } .dm-img { max-width: min(300px, 100%); border-radius: 16px; margin: 0; }
+.dm-seen { align-self: flex-end; color: var(--muted); font-size: 12px; margin: 2px 10px 0; }
+.dm-form { position: static; background: var(--bg); border: 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
+.dm-bar { background: none; border: 0; padding: 0; gap: 8px; align-items: flex-end; }
+.dm-att { width: 46px; height: 46px; background: color-mix(in srgb, var(--text) 10%, var(--bg)); } .dm-att:hover { background: rgba(var(--accent-rgb), .2); }
+.dm-pill2 { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 4px; background: color-mix(in srgb, var(--text) 8%, var(--bg)); border: 1px solid transparent; border-radius: 24px; padding: 4px 6px 4px 16px; } .dm-pill2:focus-within { border-color: var(--accent); }
+@media (max-width: 700px) {
+  body.on-dm .layout { grid-template-columns: minmax(0, 1fr); }
+  .dm-split { grid-template-columns: 1fr; height: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px)); }
+  .dm-split:not(.has-chat) .dm-right, .dm-split.has-chat .dm-left { display: none; }
+  .dm-back { display: grid; } .dm-m { max-width: 85%; } .dm-act { display: none; } .dm-m.show .dm-act { display: flex; }
+}
 </style>
 </head>
 <body>
@@ -2874,7 +2907,7 @@ const otherOf = c => (dm.mem[c.id] || []).map(m => profilesById[m.user_id]).find
 const dmTitle = c => c.is_group ? (c.name || 'Group') : (otherOf(c)?.display_name || 'Unknown');
 const dmAv = c => avatar(c.is_group ? { display_name: c.name || 'G', avatar_url: c.avatar_url, color: '#6366f1' } : otherOf(c));
 const dmErr = e => toast((e && e.message) || 'Something went wrong', 'err');
-const scrollEnd = () => window.scrollTo(0, document.body.scrollHeight);
+const scrollEnd = () => { if (dm.list) dm.list.scrollTop = dm.list.scrollHeight; };
 async function loadDMs() {
   const [c, m, u] = await Promise.all([sb.from('dm_conversations').select('*').order('last_message_at', { ascending: false }), sb.from('dm_members').select('*'), sb.rpc('dm_unread')]);
   if (c.error) { dm.loaded = true; return; }
@@ -2912,37 +2945,53 @@ function dmNew() {
     if (r.error) throw r.error; await loadDMs(); location.hash = '#/messages/' + r.data;
   } });
 }
+function dmRefresh() { if (view.t === 'dm' && dm.paneL) dmList(dm.paneL); }
 function renderDM(feed, tabs, topbar) {
-  tabs.textContent = ''; $('head').textContent = '';
-  if (view.cid) { renderChat(feed, topbar); return; }
-  topbar.innerHTML = '<span id="topbarTitle">Messages</span>';
-  const nb = el('button', 'btn-post', 'New'); nb.style.marginLeft = 'auto'; nb.onclick = dmNew; topbar.appendChild(nb);
-  feed.textContent = ''; window.scrollTo(0, 0);
-  (dm.loaded ? Promise.resolve() : loadDMs()).then(() => { if (view.t === 'dm' && !view.cid) renderInbox(feed); });
+  tabs.textContent = ''; $('head').textContent = ''; topbar.textContent = ''; feed.textContent = ''; window.scrollTo(0, 0);
+  const split = el('div', 'dm-split' + (view.cid ? ' has-chat' : '')), left = el('div', 'dm-left'), right = el('div', 'dm-right'); split.append(left, right); feed.appendChild(split); dm.paneL = left;
+  const go = () => {
+    if (view.t !== 'dm') return; dmList(left);
+    if (view.cid) renderChat(right); else { const n = el('div', 'dm-none'); n.append(el('b', '', 'Select a message'), el('p', '', 'Choose from your conversations, or start a new one.')); right.appendChild(n); }
+  };
+  dm.loaded ? go() : loadDMs().then(go);
 }
-function renderInbox(feed) {
-  feed.textContent = ''; const q = el('input', 'dm-in dm-search'); q.placeholder = 'Search messages'; const list = el('div'); feed.append(q, list);
+function dmList(L) {
+  L.textContent = ''; const hd = el('div', 'dm-lh'), nb = el('button', 'dm-round'), ft = el('button', 'dm-filter', (dm.filter === 'unread' ? 'Unread' : 'All') + ' ▾');
+  nb.title = 'New message'; nb.setAttribute('aria-label', 'New message'); nb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'; nb.onclick = dmNew;
+  ft.title = 'Show all or only unread'; ft.onclick = () => { dm.filter = dm.filter === 'unread' ? 'all' : 'unread'; dmList(L); };
+  hd.append(nb, el('b', '', 'Chat'), ft);
+  const sw = el('label', 'dm-search'); sw.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search" autocomplete="off">';
+  const q = sw.querySelector('input'), list = el('div', 'dm-clist'); q.value = dm.q || ''; L.append(hd, sw, list);
   const draw = () => {
-    list.textContent = ''; const s = q.value.trim().toLowerCase(), cs = dm.convs.filter(c => !s || dmTitle(c).toLowerCase().includes(s));
-    if (!cs.length) list.appendChild(el('div', 'empty', dm.convs.length ? 'No matches.' : 'No messages yet. Tap New to start a chat or a group.'));
+    dm.q = q.value; list.textContent = ''; const s = q.value.trim().toLowerCase();
+    const cs = dm.convs.filter(c => (!s || dmTitle(c).toLowerCase().includes(s)) && (dm.filter !== 'unread' || dm.unread[c.id]));
     cs.forEach(c => {
-      const r = el('div', 'dm-row'), b = el('div', 'dm-rb'), top = el('div', 'dm-rt'); r.appendChild(dmAv(c));
+      const r = el('div', 'dm-row' + (c.id === view.cid ? ' on' : '')), b = el('div', 'dm-rb'), top = el('div', 'dm-rt'); r.appendChild(dmAv(c));
       top.append(el('b', '', dmTitle(c)), el('span', '', ago(c.last_message_at))); b.append(top, el('div', 'dm-prev', c.last_preview || 'No messages yet')); r.appendChild(b);
       const u = dm.unread[c.id]; if (u) r.appendChild(el('i', 'dm-dot', mySeat(c.id).muted ? '' : u > 99 ? '99+' : u));
       r.onclick = () => { location.hash = '#/messages/' + c.id; }; list.appendChild(r);
     });
+    const have = new Set(dm.convs.filter(c => !c.is_group).map(c => (otherOf(c) || {}).id));
+    const sug = s || dm.filter === 'unread' ? [] : follows.filter(f => f.follower === me.id).map(f => profilesById[f.followee]).filter(x => x && !have.has(x.id) && !isHiddenUser(x.id)).slice(0, 5);
+    if (sug.length) list.appendChild(el('div', 'dm-sh', 'Suggested'));
+    sug.forEach(x => {
+      const r = el('div', 'dm-row'), b = el('div', 'dm-rb'), go = el('button', 'dm-pill sm', 'Chat'); r.appendChild(avatar(x)); b.append(el('b', '', x.display_name), el('div', 'dm-prev', 'You follow them')); r.append(b, go);
+      go.onclick = async () => { go.disabled = true; const res = await sb.rpc('dm_start', { other: x.id }); if (res.error) { go.disabled = false; return dmErr(res.error); } await loadDMs(); location.hash = '#/messages/' + res.data; };
+      list.appendChild(r);
+    });
+    if (!cs.length && !sug.length) list.appendChild(el('div', 'empty', dm.convs.length ? 'No matches.' : 'No messages yet. Tap the compose button to start a chat or a group.'));
   };
   q.oninput = draw; draw();
 }
-async function renderChat(feed, topbar) {
-  if (!dm.loaded) await loadDMs();
+async function renderChat(R) {
   const cid = view.cid, c = dm.convs.find(x => x.id === cid);
-  topbar.innerHTML = `<button class="back" onclick="location.hash='#/messages'" title="Back">${ICONS.arrowLeft}</button>`; feed.textContent = '';
-  if (!c) { feed.appendChild(el('div', 'empty', 'Conversation not found.')); return; }
-  const tt = el('div', 'dm-tt'); tt.append(dmAv(c), el('b', '', dmTitle(c))); topbar.appendChild(tt);
-  const info = el('button', 'dm-round'); info.title = 'Details'; info.setAttribute('aria-label', 'Details'); info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'; info.style.marginLeft = 'auto'; info.onclick = () => dmInfo(cid); topbar.appendChild(info);
-  const wrap = el('div', 'dm-chat'), form = el('div', 'dm-form'); dm.list = el('div', 'dm-msgs'); dm.replyTo = null; wrap.append(dm.list, form); feed.appendChild(wrap);
-  form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post dm-send" disabled title="Send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div>';
+  if (!c) { R.appendChild(el('div', 'dm-none', 'Conversation not found.')); return; }
+  const hd = el('div', 'dm-ch'), back = el('button', 'dm-round dm-back'), tt = el('div', 'dm-tt'), info = el('button', 'dm-round');
+  back.title = 'Back'; back.innerHTML = ICONS.arrowLeft; back.onclick = () => { location.hash = '#/messages'; };
+  tt.append(dmAv(c), el('b', '', dmTitle(c))); info.title = 'Details'; info.setAttribute('aria-label', 'Details'); info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'; info.onclick = () => dmInfo(cid);
+  hd.append(back, tt, info); const form = el('div', 'dm-form'); dm.list = el('div', 'dm-msgs'); dm.replyTo = null; R.append(hd, dm.list, form);
+  
+  form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" accept="image/*" hidden></label><div class="dm-pill2"><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post dm-send" disabled title="Send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div></div>';
   const ta = form.querySelector('textarea'), go = form.querySelector('.btn-post'), fi = form.querySelector('input');
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; go.disabled = !ta.value.trim(); };
   const send = async img => {
@@ -2964,33 +3013,35 @@ async function renderChat(feed, topbar) {
   if (error) { dm.list.appendChild(el('div', 'empty', error.message)); return; }
   dm.msgs = (data || []).reverse(); dm.more = (data || []).length === 60; drawMsgs(); scrollEnd(); dmRead(cid); ta.focus();
 }
-const dmStamp = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+const dmStamp = t => { const d = new Date(t), y = d.getFullYear() !== new Date().getFullYear(); return d.toLocaleDateString([], y ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }) + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
 function dmIntro(c) {
-  const w = el('div', 'dm-intro'), p = c.is_group ? null : otherOf(c), av = dmAv(c); av.classList.add('dm-intro-av'); w.append(av, el('b', '', dmTitle(c)));
+  const w = el('div', 'dm-intro'), p = c.is_group ? null : otherOf(c);
   if (!p) { w.appendChild(el('span', 'dm-sub', (dm.mem[c.id] || []).length + ' members')); return w; }
-  w.appendChild(el('span', 'dm-sub', '@' + p.handle)); if (p.bio) w.appendChild(el('p', 'dm-bio', p.bio));
   if (p.created_at) w.appendChild(el('span', 'dm-sub', 'Joined ' + new Date(p.created_at).toLocaleDateString([], { month: 'long', year: 'numeric' })));
   const n = follows.filter(f => f.followee === p.id).length; w.appendChild(el('span', 'dm-sub', n + (n === 1 ? ' Follower' : ' Followers')));
   const b = el('button', 'dm-pill', 'View Profile'); b.onclick = () => openProfile(p.handle); w.appendChild(b); return w;
 }
 function drawMsgs() {
-  const L = dm.list; if (!L) return; L.textContent = '';
+  const L = dm.list; if (!L) return; const keep = L.scrollTop; L.textContent = '';
   if (dm.more) { const b = el('button', 'dm-ab', 'Load older messages'); b.onclick = dmOlder; L.appendChild(b); }
   const c = dm.convs.find(x => x.id === view.cid); let prev = null;
   if (c && !dm.more) L.appendChild(dmIntro(c));
   dm.msgs.forEach((m, i) => {
-    const gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 36e5;
+    const gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 108e5;
     if (gap) L.appendChild(el('div', 'dm-sep', dmStamp(m.created_at)));
-    const mine = m.sender_id === me.id, same = prev && prev.sender_id === m.sender_id && !gap, row = el('div', 'dm-m' + (mine ? ' me' : '') + (same ? ' cont' : '')), bub = el('div', 'dm-b' + (m.deleted_at ? ' gone' : ''));
+    const mine = m.sender_id === me.id, same = prev && prev.sender_id === m.sender_id && !gap, row = el('div', 'dm-m' + (mine ? ' me' : '') + (same ? ' cont' : '')), bub = el('div', 'dm-b' + (m.deleted_at ? ' gone' : '') + (m.image_url && !m.body && !m.reply_to && !m.deleted_at ? ' img' : ''));
     if (c && c.is_group && !mine && !same) row.appendChild(el('small', 'dm-who', profilesById[m.sender_id]?.display_name || 'Unknown'));
     if (m.reply_to) { const q = dm.msgs.find(x => x.id === m.reply_to); bub.appendChild(el('div', 'dm-q2', q ? (q.deleted_at ? 'Deleted message' : q.body || 'Photo') : 'Earlier message')); }
     if (m.deleted_at) bub.appendChild(document.createTextNode('Message deleted'));
     else { if (m.image_url) dmImg(m.image_url, bub); if (m.body) bub.appendChild(document.createTextNode(m.body)); }
-    row.appendChild(bub);
-    const act = el('div', 'dm-act'); const nx = dm.msgs[i + 1]; if (!nx || nx.sender_id !== m.sender_id || new Date(nx.created_at) - new Date(m.created_at) > 36e5) act.appendChild(el('span', '', new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))); act.title = formatFullTime(m.created_at);
+    bub.onclick = e => { if (e.target.tagName !== 'IMG') row.classList.toggle('show'); }; row.appendChild(bub);
+    const act = el('div', 'dm-act'); 
     if (!m.deleted_at) { const r = el('button', 'dm-ab', 'Reply'); r.onclick = () => dmReply(m); act.appendChild(r); if (mine) { const d = el('button', 'dm-ab', 'Delete'); d.onclick = () => dmDelete(m); act.appendChild(d); } }
     row.appendChild(act); L.appendChild(row); prev = m;
   });
+  const lm = [...dm.msgs].reverse().find(x => !x.deleted_at);
+  if (lm && lm.sender_id === me.id) { const o = (dm.mem[view.cid] || []).filter(x => x.user_id !== me.id); if (o.length && o.every(x => new Date(x.last_read_at) >= new Date(lm.created_at))) L.appendChild(el('div', 'dm-seen', 'Seen')); }
+  L.scrollTop = keep;
 }
 async function dmImg(path, bub) {
   const im = el('img', 'dm-img'); im.alt = 'Photo'; bub.appendChild(im);
@@ -3004,7 +3055,7 @@ async function dmOlder() {
 }
 function dmPush(m, mine) {
   if (view.t !== 'dm' || view.cid !== m.conversation_id || !dm.list || dm.msgs.some(x => x.id === m.id)) return;
-  const near = mine || dm.list.getBoundingClientRect().bottom - innerHeight < 220; dm.msgs.push(m); drawMsgs(); if (near) scrollEnd();
+  const near = mine || dm.list.scrollHeight - dm.list.scrollTop - dm.list.clientHeight < 220; dm.msgs.push(m); drawMsgs(); if (near) scrollEnd();
 }
 async function dmRead(cid) {
   const last = dm.msgs[dm.msgs.length - 1], t = new Date(Math.max(Date.now(), last ? new Date(last.created_at).getTime() : 0)).toISOString();
@@ -3049,7 +3100,7 @@ function dmInfo(cid) {
 }
 function startDMLive() {
   if (dm.ch || !me) return;
-  loadDMs().then(() => { if (view.t === 'dm' && !view.cid) render(false); });
+  loadDMs().then(() => { dmRefresh(); });
   dm.ch = sb.channel('dm')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages' }, async pl => {
       const m = pl.new; if (!dm.convs.some(c => c.id === m.conversation_id)) await loadDMs();
@@ -3057,10 +3108,11 @@ function startDMLive() {
       c.last_message_at = m.created_at; c.last_preview = (m.body || 'Photo').slice(0, 80); dm.convs.sort((a, b) => new Date(b.last_message_at) - new Date(a.last_message_at));
       if (view.t === 'dm' && view.cid === c.id) { dmPush(m, m.sender_id === me.id); if (m.sender_id !== me.id) dmRead(c.id); }
       else if (m.sender_id !== me.id) { dm.unread[c.id] = (dm.unread[c.id] || 0) + 1; if (!mySeat(c.id).muted) toast('New message from ' + (profilesById[m.sender_id]?.display_name || 'someone')); }
-      dmBadge(); if (view.t === 'dm' && !view.cid) render(false);
+      dmBadge(); dmRefresh();
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_messages' }, pl => { const x = dm.msgs.find(q => q.id === pl.new.id); if (x && pl.new.deleted_at) { Object.assign(x, pl.new); drawMsgs(); } })
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_members' }, () => loadDMs().then(() => { if (view.t === 'dm' && !view.cid) render(false); }))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dm_members' }, pl => { const m = (dm.mem[pl.new.conversation_id] || []).find(x => x.user_id === pl.new.user_id); if (m) { Object.assign(m, pl.new); if (view.t === 'dm' && view.cid === pl.new.conversation_id) drawMsgs(); } })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_members' }, () => loadDMs().then(() => { dmRefresh(); }))
     .subscribe();
 }
 
@@ -3913,6 +3965,7 @@ function render(animate = true) {
   const head = $('head'); head.textContent = '';
   const topbar = $('topbar');
 
+  document.body.classList.toggle('on-dm', view.t === 'dm');
   const isHomeFeed = view.t === 'all' || view.t === 'following';
   updateNewBar(isHomeFeed);
 
