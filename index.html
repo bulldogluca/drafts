@@ -2229,6 +2229,7 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
       </div>
       <div id="head"></div>
       <div id="feed"></div>
+      <div id="feedMore" class="hide" style="padding:18px;text-align:center;color:var(--muted);font-size:13px">Loading more…</div>
     </main>
 
     <aside class="right">
@@ -2900,20 +2901,65 @@ async function boot(uid) {
   ensureLive();
 }
 
+/* ---- pagination: the feed loads a growing window of newest posts; likes are fetched only for loaded posts ---- */
+const POST_PAGE = 100, POST_SEL = '*, profiles!posts_user_id_fkey(*)';
+let postWindow = POST_PAGE, postsEnd = false, loadingMore = false;
+const extraPosts = new Map(), extraLikes = [], threadTried = new Set();
+const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
+async function fetchLikesFor(ids) {
+  const chunks = []; for (let i = 0; i < ids.length; i += 80) chunks.push(ids.slice(i, i + 80));
+  const res = await Promise.all(chunks.map(c => sb.from('likes').select('*').in('post_id', c)));
+  return res.flatMap(r => r.data || []);
+}
+function updateMore() {
+  const m = $('feedMore'); if (!m) return;
+  m.classList.toggle('hide', postsEnd || !['all', 'following', 'user', 'tag', 'bookmarks'].includes(view.t) || document.body.classList.contains('on-admin'));
+}
+async function loadMorePosts() {
+  for (let i = 0; i < 5 && !loadingMore && !postsEnd; i++) {
+    loadingMore = true; postWindow += POST_PAGE;
+    try { await load(); } catch (e) { postWindow -= POST_PAGE; postsEnd = false; } finally { loadingMore = false; }
+    const m = $('feedMore'); if (!m || m.classList.contains('hide') || m.getBoundingClientRect().top > innerHeight + 600) break;
+  }
+}
+async function ensureThread(id) {
+  if (!id || threadTried.has(id)) return; threadTried.add(id);
+  const [a, r] = await Promise.all([
+    sb.from('posts').select(POST_SEL).eq('id', id).maybeSingle(),
+    sb.from('posts').select(POST_SEL).eq('parent_id', id).order('created_at', { ascending: false }).limit(100)
+  ]);
+  const add = [...(a.data ? [a.data] : []), ...(r.data || [])];
+  let cur = a.data;
+  for (let i = 0; cur && cur.parent_id && i < 10; i++) {
+    const have = posts.find(x => x.id === cur.parent_id); if (have) { cur = have; continue; }
+    const { data } = await sb.from('posts').select(POST_SEL).eq('id', cur.parent_id).maybeSingle();
+    if (!data) break; add.push(data); cur = data;
+  }
+  const fresh = add.filter(x => !posts.some(q => q.id === x.id) && !isHiddenUser(x.user_id));
+  if (!fresh.length) return;
+  fresh.forEach(x => { if (!x.profiles && profilesById[x.user_id]) x.profiles = profilesById[x.user_id]; extraPosts.set(x.id, x); posts.push(x); });
+  posts.sort(byNewest);
+  (await fetchLikesFor(fresh.map(x => x.id))).forEach(l => { extraLikes.push(l); if (!likes.some(q => q.post_id === l.post_id && q.user_id === l.user_id)) likes.push(l); });
+  if (view.t === 'post' && view.postId === id) render(false);
+}
 async function load() {
-  const [p,l,f,pr] = await Promise.all([
+  const [p,f,pr] = await Promise.all([
     sb.from('posts')
-      .select('*, profiles!posts_user_id_fkey(*)')
+      .select(POST_SEL)
       .order('created_at',{ascending:false})
-      .limit(400),
-    sb.from('likes').select('*'),
+      .limit(postWindow),
     sb.from('follows').select('*'),
     sb.from('profiles').select('*')
   ]);
+  const l = { data: await fetchLikesFor((p.data || []).map(x => x.id)) };
+  postsEnd = (p.data || []).length < postWindow;
   const prevIds = new Set(posts.map(x => x.id));
   if (!liveRendered) showSkeleton();
   posts = p.data || [];
+  extraPosts.forEach((v, k) => { if (!posts.some(x => x.id === k)) posts.push(v); });
+  posts.sort(byNewest);
   likes = l.data || [];
+  extraLikes.forEach(x => { if (!likes.some(q => q.post_id === x.post_id && q.user_id === x.user_id)) likes.push(x); });
   follows = f.data || [];
   profilesById = {};
   profilesByHandle = {};
@@ -2930,7 +2976,10 @@ async function load() {
   if (liveRendered && (view.t === 'all' || view.t === 'following')) posts.forEach(x => { if (!prevIds.has(x.id) && x.user_id !== me.id && !x.parent_id) pendingNew.add(x.id); });
   render(!liveRendered);
   liveRendered = true;
+  updateMore();
 }
+new IntersectionObserver(es => { if (es[0].isIntersecting) loadMorePosts(); }, { rootMargin: '600px' }).observe($('feedMore'));
+window.addEventListener('hashchange', () => setTimeout(updateMore, 0));
 function showSkeleton() {
   const f = $('feed'); if (!f || f.children.length) return;
   for (let i = 0; i < 5; i++) { const r = el('div', 'sk-post'); r.innerHTML = '<div class="sk sk-av"></div><div class="sk-body"><div class="sk sk-l1"></div><div class="sk sk-l2"></div><div class="sk sk-l3"></div></div>'; f.appendChild(r); }
@@ -3455,6 +3504,7 @@ function renderPostDetail(feed, topbar) {
     <div>Post</div>
   `;
 
+  ensureThread(view.postId);
   const rawTarget = posts.find(p => p.id === view.postId);
   if (!rawTarget) {
     feed.appendChild(notFoundBox('This post doesn’t exist', 'It may have been deleted, or you can’t see it.'));
