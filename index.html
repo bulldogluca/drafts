@@ -1787,7 +1787,8 @@ select.adm-in { cursor: pointer; } select option { background: var(--card); colo
 .int-item .ii svg { width: 20px; height: 20px; }
 .int-item b { display: block; font-size: 15px; }
 .int-item span.d { color: var(--muted); font-size: 13px; }
-.int-item .cnt { margin-left: auto; }
+.int-item .cnt { display: grid; position: static; margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; font-size: 12px; font-weight: 800; line-height: 1; box-shadow: none; animation: none; }
+.int-item .cnt.tk { background: var(--accent); }
 .tk-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .tk-top strong { font-size: 17px; flex: 1; }
 .tk-btn { padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; background: var(--accent); color: #fff; }
@@ -2457,14 +2458,20 @@ function animNum(node, to) {
   requestAnimationFrame(step);
 }
 
-let reportCount = 0;
+let reportCount = 0, tkOpen = 0, navTotal = 0;
+async function refreshTicketCount() {
+  if (!isStaff()) { tkOpen = 0; setReportCount(reportCount); return; }
+  const { count, error } = await sb.from('tickets').select('id', { count: 'exact', head: true }).in('status', ['open', 'progress']);
+  if (!error) { tkOpen = count || 0; setReportCount(reportCount); }
+}
 function setReportCount(n) {
-  const changed = n !== reportCount; reportCount = n;
+  reportCount = n;
+  const tot = n + (isStaff() ? tkOpen : 0), changed = tot !== navTotal; navTotal = tot;
   const b = $('admCount');
   if (b) {
-    b.textContent = n > 99 ? '99+' : String(n);
-    b.classList.toggle('hide', n === 0);
-    if (changed && n > 0) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    b.textContent = tot > 99 ? '99+' : String(tot);
+    b.classList.toggle('hide', tot === 0);
+    if (changed && tot > 0) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   }
   document.querySelectorAll('[data-rep-count]').forEach(x => { x.textContent = n; x.classList.toggle('hide', n === 0); });
   document.querySelectorAll('[data-rep-num]').forEach(x => animNum(x, n));
@@ -2480,6 +2487,7 @@ function ensureLive() {
   if (liveCh) return;
   liveCh = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public' }, pl => {
     if (pl.table === 'profiles' && pl.new && me && pl.new.id === me.id) applyProfileRow(pl.new);
+    if (pl.table === 'tickets') refreshTicketCount();
     if (pl.table === 'reports') { refreshReportCount(); if (admHook) admHook(); }
     if (!booted) return;
     clearTimeout(timer); timer = setTimeout(load, 300);
@@ -2566,6 +2574,7 @@ async function boot(uid) {
   showAuth(false);
   $('admBtn').classList.toggle('hide', !(me.is_admin || me.is_bug_tester));
   if (me.is_admin) refreshReportCount(); else setReportCount(0);
+  refreshTicketCount();
   avatar(me, $('composerAv'));
   avatar(me, $('modalAv'));
   const pill=$('mePill'); pill.innerHTML='';
@@ -4174,23 +4183,25 @@ function makeDlg(id) {
   return d;
 }
 
-function openInternal() {
+async function openInternal() {
   if (!isStaff()) return;
+  let openTk = 0;
+  try { const { count } = await sb.from('tickets').select('id', { count: 'exact', head: true }).in('status', ['open', 'progress']); openTk = count || 0; } catch (e) {}
   const d = makeDlg('intD'), box = el('div', 'int-box');
   const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Internal'));
   const x = el('button', 'icon-close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x);
   box.append(h, el('p', 'int-sub', me.is_admin ? 'Tools for running Drafts.' : 'Tools for testing Drafts.'));
-  const item = (svg, title, desc, fn, count) => {
+  const item = (svg, title, desc, fn, count, tk) => {
     const b = el('button', 'int-item'); b.type = 'button';
     const i = el('div', 'ii'); i.innerHTML = svg;
     const t = el('div'); t.append(el('b', null, title), el('span', 'd', desc));
     b.append(i, t);
-    if (count) { const c = el('b', 'nav-count cnt', count > 99 ? '99+' : String(count)); b.appendChild(c); }
+    if (count) { const c = el('b', 'nav-count cnt' + (tk ? ' tk' : ''), count > 99 ? '99+' : String(count)); b.appendChild(c); }
     b.onclick = () => { d.close(); fn(); };
     box.appendChild(b);
   };
   if (me.is_admin) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', 'Admin console', 'Members, moderation and reports', () => openAdmin(), reportCount);
-  item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 13h-3M5 13h3M19 19l-3-2M5 19l3-2M9 6l1-3M15 6l-1-3"/></svg>', 'Bug tickets', 'Report and track bugs', () => openTickets());
+  item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 13h-3M5 13h3M19 19l-3-2M5 19l3-2M9 6l1-3M15 6l-1-3"/></svg>', 'Bug tickets', 'Report and track bugs', () => openTickets(), openTk, true);
   d.appendChild(box); d.showModal();
 }
 
@@ -4242,7 +4253,7 @@ async function openTickets(openId) {
       go.disabled = true;
       const { data, error } = await sb.from('tickets').insert({ title: t.value.trim(), body: b.value.trim(), severity: sev.value, reporter: me.id }).select().single();
       if (error) { err.textContent = error.message; go.disabled = false; return; }
-      toast('Ticket ' + tkId(data.id) + ' created'); await fetchRows(); detail(data.id);
+      toast('Ticket ' + tkId(data.id) + ' created'); refreshTicketCount(); await fetchRows(); detail(data.id);
     });
     sc.append(fld('Title', t), fld('Severity', sev), fld('Details', b), err, go); root.appendChild(sc);
   }
@@ -4259,12 +4270,12 @@ async function openTickets(openId) {
       const sel = el('select', 'tk-in'); TK_STATUS.forEach(([v, l]) => { const o = el('option', null, l); o.value = v; o.selected = v === r.status; sel.appendChild(o); });
       sel.onchange = async () => {
         const { error } = await sb.from('tickets').update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', r.id);
-        if (error) toast(error.message, 'err'); else { r.status = sel.value; toast('Marked ' + lab(TK_STATUS, sel.value).toLowerCase()); }
+        if (error) toast(error.message, 'err'); else { r.status = sel.value; refreshTicketCount(); toast('Marked ' + lab(TK_STATUS, sel.value).toLowerCase()); }
       };
       const del = btn('Delete ticket', 'danger', async () => {
         if (!confirm('Delete ticket ' + tkId(r.id) + '?')) return;
         const { error } = await sb.from('tickets').delete().eq('id', r.id);
-        if (error) return toast(error.message, 'err'); await fetchRows(); list();
+        if (error) return toast(error.message, 'err'); refreshTicketCount(); await fetchRows(); list();
       });
       sc.append(fld('Status', sel), del);
     }
