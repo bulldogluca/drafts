@@ -1848,6 +1848,8 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
 .site-head { display: flex; align-items: center; gap: 10px; font-size: 16px; }
 .site-card .int-sub { margin: 6px 0 12px; }
 .site-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+/* pure black stays pure black with every accent */
+html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --auth-top: #0b0b0b; }
 </style>
 </head>
 <body>
