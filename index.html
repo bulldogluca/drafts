@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Drafts</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drafts">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1822,6 +1830,18 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
 .char-count.low { color: #f87171; font-weight: 700; }
 .trend-item { cursor: pointer; } .trend-item:hover { background: var(--hover); }
 .trend-tag { font-weight: 700; font-size: 14px; } .trend-n { color: var(--muted); font-size: 13px; }
+/* ===== v6 ===== */
+.mod-screen[data-kind="review"] { --mc: #a78bfa; --mc-rgb: 167, 139, 250; }
+.tk-img { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; border: 1px solid var(--border); margin: 0 0 14px; cursor: zoom-in; }
+.ann-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; font-size: 14px; border-bottom: 1px solid var(--border); background: rgba(var(--accent-rgb), .12); }
+.ann-bar.important { background: rgba(251, 191, 36, .14); }
+.ann-bar span { flex: 1; overflow-wrap: anywhere; }
+.ann-bar button { font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 10px; border-radius: 999px; }
+.ann-bar button:hover { background: var(--hover); color: var(--text); }
+.aud-wrap { overflow-y: auto; padding: 6px 20px 16px; max-height: min(560px, 62vh); }
+.aud-row { padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.aud-row small { display: block; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.blk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -2034,6 +2054,7 @@ textarea.tk-in { min-height: 120px; resize: vertical; }
     <div class="set-pane" data-t="account">
       <div class="settings-row"><span>Username<small id="settingsHandle"></small></span><button type="button" onclick="openChangeUsername()">Change</button></div>
       <div class="settings-row"><span>Profile</span><button type="button" onclick="closeSettings(); openEdit()">Edit</button></div>
+      <div class="settings-row"><span>Muted &amp; blocked</span><button type="button" onclick="closeSettings(); openBlocked()">Manage</button></div>
       <div class="settings-row"><span>Session</span><button type="button" class="btn-danger-o" onclick="logoutUser()">Log out</button></div>
     </div>
     <div class="set-pane" data-t="danger">
@@ -2315,6 +2336,7 @@ let booted = false, liveCh = null, modTick = null, modSig = '';
 function modKind(p) {
   if (!p) return null;
   if (isCurrentlyBanned(p)) return 'ban';
+  if (p.under_review) return 'review';
   if (p.notice_kind === 'warning') return 'warning';
   if (p.notice_kind === 'unban' || p.is_banned) return 'unban'; // lifted by an admin, or a timed ban that ran out
   return null;
@@ -2346,6 +2368,7 @@ const MOD_ICONS = {
   warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
   unban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
+MOD_ICONS.review = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const MOD_COPY = {
   warning: { pill: 'Official warning', title: 'You’ve received a warning', lead: 'A moderator reviewed your account and left you a warning. It isn’t a ban, but further violations can lead to a suspension.', rl: 'Message from the moderators', ack: 'I have read and understood this warning', btn: 'I understand, continue' },
   unban: { pill: 'Restriction lifted', title: 'Welcome back', lead: 'Your account is active again. Please keep the community rules in mind so it stays that way.', rl: 'Note from the moderators', ack: 'I understand and will follow the rules', btn: 'Back to Drafts' }
@@ -2383,6 +2406,7 @@ function showModScreen(p, kind) {
     $('modReason').classList.remove('hide');
     $('modAck').classList.add('hide'); $('modContinue').classList.add('hide');
     $('modFoot').classList.remove('hide');
+    $('modFoot').innerHTML = 'This restriction was applied by the Drafts moderators.<br>If you think this is a mistake, please contact an admin.';
     $('modTime').classList.toggle('hide', permanent);
     if (!permanent) {
       $('modUntil').textContent = 'Ends ' + new Date(p.banned_until).toLocaleString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -2396,6 +2420,17 @@ function showModScreen(p, kind) {
       };
       tick(); modTick = setInterval(tick, 1000);
     }
+  } else if (kind === 'review') {
+    $('modPill').textContent = 'Under review';
+    $('modTitle').textContent = 'Your account is under review';
+    $('modLead').textContent = 'Your account is temporarily deactivated because of activity that may violate the rules of Drafts.';
+    $('modReasonLbl').textContent = 'Note from the moderators';
+    $('modReasonTxt').textContent = p.notice_text || '';
+    $('modReason').classList.toggle('hide', !p.notice_text);
+    $('modTime').classList.add('hide');
+    $('modAck').classList.add('hide'); $('modContinue').classList.add('hide');
+    $('modFoot').classList.remove('hide');
+    $('modFoot').textContent = 'A moderator is looking into your account. You’ll get back in once the review is finished.';
   } else {
     $('modPill').textContent = copy.pill;
     $('modTitle').textContent = copy.title;
@@ -2488,6 +2523,7 @@ function ensureLive() {
   liveCh = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public' }, pl => {
     if (pl.table === 'profiles' && pl.new && me && pl.new.id === me.id) applyProfileRow(pl.new);
     if (pl.table === 'tickets') refreshTicketCount();
+    if (pl.table === 'announcements') loadAnnouncement();
     if (pl.table === 'reports') { refreshReportCount(); if (admHook) admHook(); }
     if (!booted) return;
     clearTimeout(timer); timer = setTimeout(load, 300);
@@ -2614,7 +2650,7 @@ async function load() {
       post.profiles = profilesById[post.user_id];
     }
   });
-  await loadBookmarks(); renderTrending();
+  await loadBookmarks(); await loadBlocks(); posts = posts.filter(p => !isHiddenUser(p.user_id)); renderTrending(); loadAnnouncement();
   render(!liveRendered);
   liveRendered = true;
 }
@@ -2783,6 +2819,7 @@ function postEl(p, opts = {}) {
   header.appendChild(el('span', 'time', ' · ' + ago(displayedPost.created_at)));
   { const more = el('button', 'more-btn', '⋯'); more.type = 'button'; more.title = 'More';
     more.onclick = e => { e.stopPropagation(); const it = [['View @' + author.handle, () => openProfile(author.handle)], [bookmarkIds.has(String(displayedPost.id)) ? 'Remove bookmark' : 'Bookmark', () => toggleBookmark(displayedPost.id)], ['Copy link', () => copyPostLink(displayedPost.id)]];
+      if (displayedPost.user_id !== me.id) it.push(['Mute @' + author.handle, () => setBlock(displayedPost.user_id, 'mute')], ['Block @' + author.handle, () => setBlock(displayedPost.user_id, 'block'), true]);
       if (displayedPost.user_id !== me.id) it.push(['Report post', () => openReport({ post_id: displayedPost.id }), true]);
       popMenu(more, it); };
     header.appendChild(more); }
@@ -3002,8 +3039,13 @@ document.addEventListener('click', () => {
   }
 });
 
-function renderSuspendedFeedNotice() {
+function renderSuspendedFeedNotice(review) {
   const box = el('div', 'profile-suspended-box');
+  if (review) {
+    box.appendChild(el('div', 'profile-suspended-title', 'Under review'));
+    box.appendChild(el('div', 'profile-suspended-sub', 'This account is temporarily deactivated while Drafts reviews its activity.'));
+    return box;
+  }
   box.appendChild(el('div', 'profile-suspended-title', 'Account suspended'));
 
   const sub = el('div', 'profile-suspended-sub');
@@ -3239,7 +3281,8 @@ function render(animate = true) {
 
   if (view.t==='user') {
     const u = view.u;
-    const uBanned = isCurrentlyBanned(u);
+    const uReview = !!u.under_review && !isCurrentlyBanned(u);
+    const uBanned = isCurrentlyBanned(u) || uReview;
     const banner = el('div','profile-banner');
     if (u.banner_url) { banner.style.backgroundImage = `url("${u.banner_url}")`; head.appendChild(banner); }
     else head.classList.add('no-banner');
@@ -3313,13 +3356,13 @@ function render(animate = true) {
       <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
       <div>
         <div>${u.display_name}</div>
-        <small>${uBanned ? 'Suspended' : userPostCount + ' posts'}</small>
+        <small>${uBanned ? (uReview ? 'Under review' : 'Suspended') : userPostCount + ' posts'}</small>
       </div>
     `;
 
     feed.textContent = '';
     if (uBanned) {
-      feed.appendChild(renderSuspendedFeedNotice());
+      feed.appendChild(renderSuspendedFeedNotice(uReview));
       return;
     }
 
@@ -3724,6 +3767,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
       const vb = verifyBadgeEl(u); if (vb) nm.appendChild(vb);
       t.append(nm, el('small', null, '@' + u.handle)); b.append(av, t);
       if (isCurrentlyBanned(u)) b.appendChild(el('span', 'adm-tag ban', 'Banned'));
+      else if (u.under_review) b.appendChild(el('span', 'adm-tag warn', 'Review'));
       else if (u.notice_kind === 'warning') b.appendChild(el('span', 'adm-tag warn', 'Warned'));
       else if (u.is_admin) b.appendChild(el('span', 'adm-tag admin', 'Admin'));
       else if (u.is_bug_tester) b.appendChild(el('span', 'adm-tag admin', 'Tester'));
@@ -3752,10 +3796,10 @@ async function openAdmin(selectedId = '', tab = 'members') {
     const u = users.find(x => x.id === uid);
     if (!u) { editor.appendChild(emptyState()); return; }
     const isSelf = u.id === me.id;
-    const wasBan = isCurrentlyBanned(u);
+    const wasBan = isCurrentlyBanned(u), wasReview = !!u.under_review && !wasBan;
     const S = {
       name: u.display_name || '', handle: u.handle || '', badge: u.badge || '', vt: getVerifyType(u), aff: u.affiliated_handle || '', bt: u.is_bug_tester ? 'yes' : 'no',
-      status: wasBan ? 'ban' : 'good', reason: wasBan ? (u.ban_reason || '') : '',
+      status: wasBan ? 'ban' : wasReview ? 'review' : 'good', reason: wasBan ? (u.ban_reason || '') : wasReview ? (u.notice_text || '') : '',
       durKey: wasBan ? (u.banned_until ? 'keep' : 'perm') : '24h', mode: 'rel', n: '3', unit: 'days', abs: '',
       unbanNote: '', withdraw: false
     };
@@ -3773,6 +3817,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
     if (u.is_admin) cl.appendChild(el('span', 'adm-chip acc', 'Admin'));
     if (u.is_bug_tester) cl.appendChild(el('span', 'adm-chip acc', 'Bug tester'));
     if (wasBan) cl.appendChild(el('span', 'adm-chip ban', u.banned_until ? 'Banned until ' + fmtDT(u.banned_until) : 'Permanently banned'));
+    if (u.under_review && !wasBan) cl.appendChild(el('span', 'adm-chip warn', 'Under review'));
     if (u.notice_kind === 'warning') cl.appendChild(el('span', 'adm-chip warn', 'Warning not yet acknowledged'));
     if (u.badge) cl.appendChild(el('span', 'adm-chip', u.badge));
     if (u.created_at) cl.appendChild(el('span', 'adm-chip', 'Joined ' + new Date(u.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })));
@@ -3817,7 +3862,7 @@ async function openAdmin(selectedId = '', tab = 'members') {
     if (isSelf) {
       sec3.appendChild(el('div', 'adm-note', 'You can’t warn or ban your own account.'));
     } else {
-      sec3.appendChild(seg([['good', AI.ok + 'Good standing', '#22c55e'], ['warn', AI.warn + 'Warning', '#fbbf24'], ['ban', AI.ban + 'Ban', '#ef4444']], S.status, v => { S.status = v; syncMod(); recompute(); }));
+      sec3.appendChild(seg([['good', AI.ok + 'Good standing', '#22c55e'], ['warn', AI.warn + 'Warning', '#fbbf24'], ['review', AI.shield + 'Review', '#a78bfa'], ['ban', AI.ban + 'Ban', '#ef4444']], S.status, v => { S.status = v; syncMod(); recompute(); }));
 
       // warning / ban text + duration
       const wb = el('div'); lblReason = el('div', 'adm-lbl'); lblReason.style.marginTop = '2px';
@@ -3887,10 +3932,10 @@ async function openAdmin(selectedId = '', tab = 'members') {
       if (isSelf) return;
       pWarnBan.classList.toggle('open', S.status !== 'good');
       durBlock.style.display = S.status === 'ban' ? '' : 'none';
-      lblReason.textContent = S.status === 'ban' ? 'Reason shown to the user' : 'Warning message shown to the user';
-      taReason.placeholder = S.status === 'ban' ? 'Why is this account being suspended?' : 'What should they know or stop doing?';
-      pUnban.classList.toggle('open', S.status === 'good' && wasBan);
-      pWithdraw.classList.toggle('open', S.status === 'good' && !wasBan && !!u.notice_kind);
+      lblReason.textContent = S.status === 'ban' ? 'Reason shown to the user' : S.status === 'review' ? 'Note shown to the user (optional)' : 'Warning message shown to the user';
+      taReason.placeholder = S.status === 'review' ? 'The account is deactivated while you look into it.' : S.status === 'ban' ? 'Why is this account being suspended?' : 'What should they know or stop doing?';
+      pUnban.classList.toggle('open', S.status === 'good' && (wasBan || wasReview));
+      pWithdraw.classList.toggle('open', S.status === 'good' && !wasBan && !wasReview && !!u.notice_kind);
       if (S.status === 'ban') { drawChips(); drawPreview(); }
     }
 
@@ -3938,13 +3983,15 @@ async function openAdmin(selectedId = '', tab = 'members') {
           const until = getUntil(), reason = S.reason.trim();
           if (until === undefined) errs.push('Choose a valid ban duration');
           else if (!(wasBan && reason === (u.ban_reason || '') && iso(until) === iso(u.banned_until))) {
-            Object.assign(p, { is_banned: true, ban_reason: reason, banned_until: until || '', notice_kind: '', notice_text: '' });
+            Object.assign(p, { under_review: false, is_banned: true, ban_reason: reason, banned_until: until || '', notice_kind: '', notice_text: '' });
           }
         } else if (S.status === 'warn') {
           if (!S.reason.trim()) errs.push('Write the warning message first');
-          Object.assign(p, { is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'warning', notice_text: S.reason.trim() });
-        } else if (wasBan) {
-          Object.assign(p, { is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'unban', notice_text: S.unbanNote.trim() });
+          Object.assign(p, { under_review: false, is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'warning', notice_text: S.reason.trim() });
+        } else if (S.status === 'review') {
+          if (!(wasReview && S.reason.trim() === (u.notice_text || ''))) Object.assign(p, { under_review: true, is_banned: false, ban_reason: '', banned_until: '', notice_kind: '', notice_text: S.reason.trim() });
+        } else if (wasBan || wasReview) {
+          Object.assign(p, { under_review: false, is_banned: false, ban_reason: '', banned_until: '', notice_kind: 'unban', notice_text: S.unbanNote.trim() });
         } else if (S.withdraw && u.notice_kind) {
           Object.assign(p, { notice_kind: '', notice_text: '' });
         }
@@ -3961,7 +4008,8 @@ async function openAdmin(selectedId = '', tab = 'members') {
       let label = 'Save changes', tone = '';
       if (p.notice_kind === 'warning') { label = 'Send warning'; tone = 'warn'; }
       else if (p.is_banned === true) { label = wasBan ? 'Update ban' : 'Apply ban'; tone = 'ban'; }
-      else if (p.notice_kind === 'unban') { label = 'Lift ban'; tone = 'ok'; }
+      else if (p.under_review === true) { label = wasReview ? 'Update review' : 'Put under review'; tone = 'warn'; }
+      else if (p.notice_kind === 'unban') { label = wasBan ? 'Lift ban' : 'End review'; tone = 'ok'; }
       save.textContent = label; save.dataset.tone = tone;
     }
     discard.onclick = () => renderUserForm(u.id);
@@ -3985,26 +4033,27 @@ async function openAdmin(selectedId = '', tab = 'members') {
   }
 
   // ---- panes + tabs
-  const membersPane = el('div', 'adm-pane'), reportsPane = el('div', 'adm-pane adm-reports');
+  const membersPane = el('div', 'adm-pane'), reportsPane = el('div', 'adm-pane adm-reports'), auditPane = el('div', 'adm-pane');
   const layout = el('div', 'adm-layout'); layout.append(side, editor); membersPane.appendChild(layout);
-  const tM = el('button', null, 'Members'), tR = el('button', null, 'Reports');
-  tM.type = tR.type = 'button';
+  const tM = el('button', null, 'Members'), tR = el('button', null, 'Reports'), tA = el('button', null, 'Activity');
+  tM.type = tR.type = tA.type = 'button';
   const pill = el('span', 'adm-pill hide', String(reportCount)); pill.setAttribute('data-rep-count', ''); tR.appendChild(pill);
-  tabsHost.append(tM, tR);
+  tabsHost.append(tM, tR, tA);
   const goUser = id => { curId = id; switchTab('members'); list.querySelectorAll('.adm-user').forEach(x => x.classList.toggle('on', x.dataset.id === id)); renderUserForm(id); const row = list.querySelector('.adm-user.on'); if (row) row.scrollIntoView({ block: 'nearest' }); };
   function switchTab(t) {
     active = t;
-    tM.classList.toggle('on', t === 'members'); tR.classList.toggle('on', t === 'reports');
-    membersPane.classList.toggle('hide', t !== 'members'); reportsPane.classList.toggle('hide', t !== 'reports');
-    const pane = t === 'members' ? membersPane : reportsPane;
+    tM.classList.toggle('on', t === 'members'); tR.classList.toggle('on', t === 'reports'); tA.classList.toggle('on', t === 'activity');
+    membersPane.classList.toggle('hide', t !== 'members'); reportsPane.classList.toggle('hide', t !== 'reports'); auditPane.classList.toggle('hide', t !== 'activity');
+    const pane = t === 'members' ? membersPane : t === 'reports' ? reportsPane : auditPane;
     pane.style.animation = 'none'; void pane.offsetWidth; pane.style.animation = '';
     if (t === 'reports') renderReports(reportsPane, false, goUser);
+    if (t === 'activity') renderAudit(auditPane);
   }
-  tM.onclick = () => switchTab('members'); tR.onclick = () => switchTab('reports');
+  tM.onclick = () => switchTab('members'); tR.onclick = () => switchTab('reports'); tA.onclick = () => switchTab('activity');
   admHook = () => { if (active === 'reports' && admD.open) renderReports(reportsPane, true, goUser); };
   admD.addEventListener('close', () => { admHook = null; }, { once: true });
 
-  box.append(stats, membersPane, reportsPane);
+  box.append(stats, membersPane, reportsPane, auditPane);
   setReportCount(reportCount);
   drawList(true); updateStats(); renderUserForm(selectedId);
   switchTab(tab);
@@ -4142,7 +4191,7 @@ function attachMentions(ta) {
     const m = /(^|\s)@(\w*)$/.exec(ta.value.slice(0, ta.selectionStart));
     if (!m) return close();
     start = ta.selectionStart - m[2].length - 1; const q = m[2].toLowerCase();
-    items = Object.values(profilesByHandle || {}).filter(u => !isCurrentlyBanned(u) && (u.handle.toLowerCase().startsWith(q) || (u.display_name || '').toLowerCase().includes(q)))
+    items = Object.values(profilesByHandle || {}).filter(u => !isCurrentlyBanned(u) && !u.under_review && (u.handle.toLowerCase().startsWith(q) || (u.display_name || '').toLowerCase().includes(q)))
       .sort((a, b) => (b.handle.toLowerCase().startsWith(q)) - (a.handle.toLowerCase().startsWith(q))).slice(0, 6);
     if (!items.length) return close(); idx = 0; draw();
   });
@@ -4201,6 +4250,7 @@ async function openInternal() {
     box.appendChild(b);
   };
   if (me.is_admin) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', 'Admin console', 'Members, moderation and reports', () => openAdmin(), reportCount);
+  if (me.is_admin) item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>', 'Announcement banner', 'Post a message to everyone’s feed', () => openAnnouncements());
   item('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 13h-3M5 13h3M19 19l-3-2M5 19l3-2M9 6l1-3M15 6l-1-3"/></svg>', 'Bug tickets', 'Report and track bugs', () => openTickets(), openTk, true);
   d.appendChild(box); d.showModal();
 }
@@ -4247,15 +4297,17 @@ async function openTickets(openId) {
     const t = el('input', 'tk-in'); t.maxLength = 120; t.placeholder = 'Short summary of the bug';
     const sev = el('select', 'tk-in'); TK_SEV.forEach(([v, l]) => { const o = el('option', null, l); o.value = v; o.selected = v === 'medium'; sev.appendChild(o); });
     const b = el('textarea', 'tk-in'); b.placeholder = 'What happened, what you expected, and how to reproduce it';
+    const file = el('input', 'tk-in'); file.type = 'file'; file.accept = 'image/*';
     const err = el('div', 'mod-err');
     const go = btn('Submit ticket', '', async () => {
       if (t.value.trim().length < 3) { err.textContent = 'Add a short title (3+ characters).'; return; }
       go.disabled = true;
-      const { data, error } = await sb.from('tickets').insert({ title: t.value.trim(), body: b.value.trim(), severity: sev.value, reporter: me.id }).select().single();
+      let img = null; if (file.files[0]) { img = await upl(file.files[0]); if (!img) { go.disabled = false; return; } }
+      const { data, error } = await sb.from('tickets').insert({ title: t.value.trim(), body: b.value.trim(), severity: sev.value, reporter: me.id, image_url: img }).select().single();
       if (error) { err.textContent = error.message; go.disabled = false; return; }
       toast('Ticket ' + tkId(data.id) + ' created'); refreshTicketCount(); await fetchRows(); detail(data.id);
     });
-    sc.append(fld('Title', t), fld('Severity', sev), fld('Details', b), err, go); root.appendChild(sc);
+    sc.append(fld('Title', t), fld('Severity', sev), fld('Details', b), fld('Screenshot (optional)', file), err, go); root.appendChild(sc);
   }
 
   function detail(id) {
@@ -4263,9 +4315,10 @@ async function openTickets(openId) {
     root.textContent = '';
     root.appendChild(top(tkId(r.id), btn('Back', 'ghost', async () => { await fetchRows(); list(); })));
     const sc = el('div', 'tk-scroll tk-pad'); root.appendChild(sc);
-    const meta = el('div', 'tk-m', 'Reported by ' + who(r.reporter) + ' · ' + fmtDT(r.created_at));
+    const meta = el('div', 'tk-m', 'Reported by ' + who(r.reporter) + ' · ' + fmtDT(r.created_at) + (r.assignee ? ' · Assigned to ' + who(r.assignee) : ''));
     meta.append(tag('v', r.severity, TK_SEV), tag('s', r.status, TK_STATUS));
     sc.append(el('h2', null, r.title), meta, el('div', 'tk-body', r.body || 'No details given.'));
+    if (r.image_url) { const im = el('img', 'tk-img'); im.src = r.image_url; im.onclick = () => window.open(r.image_url, '_blank'); sc.appendChild(im); }
     if (me.is_admin) {
       const sel = el('select', 'tk-in'); TK_STATUS.forEach(([v, l]) => { const o = el('option', null, l); o.value = v; o.selected = v === r.status; sel.appendChild(o); });
       sel.onchange = async () => {
@@ -4277,7 +4330,13 @@ async function openTickets(openId) {
         const { error } = await sb.from('tickets').delete().eq('id', r.id);
         if (error) return toast(error.message, 'err'); refreshTicketCount(); await fetchRows(); list();
       });
-      sc.append(fld('Status', sel), del);
+      const asg = el('select', 'tk-in'); const o0 = el('option', null, 'Unassigned'); o0.value = ''; asg.appendChild(o0);
+      Object.values(profilesById).filter(u => u.is_admin).forEach(u => { const o = el('option', null, '@' + u.handle); o.value = u.id; o.selected = u.id === r.assignee; asg.appendChild(o); });
+      asg.onchange = async () => {
+        const { error } = await sb.from('tickets').update({ assignee: asg.value || null, updated_at: new Date().toISOString() }).eq('id', r.id);
+        if (error) toast(error.message, 'err'); else { r.assignee = asg.value || null; toast(asg.value ? 'Assigned to ' + who(asg.value) : 'Unassigned'); }
+      };
+      sc.append(fld('Status', sel), fld('Assignee', asg), del);
     }
     const cm = el('div'); cm.style.marginTop = '18px'; sc.appendChild(cm);
     const drawC = async () => {
@@ -4349,6 +4408,108 @@ function renderTrending() {
   const u = () => { const n = t.value.length; c.textContent = n >= 350 ? String(500 - n) : ''; c.classList.toggle('low', 500 - n <= 20); };
   t.addEventListener('input', u); setInterval(u, 500);
 });
+
+// ===== v6: announcements, mute/block, audit log =====
+let annCur = null;
+async function loadAnnouncement() {
+  try { const { data } = await sb.from('announcements').select('*').eq('active', true).order('id', { ascending: false }).limit(1); annCur = (data && data[0]) || null; } catch (e) { annCur = null; }
+  drawAnnouncement();
+}
+function drawAnnouncement() {
+  let b = $('annBar');
+  if (!b) { b = el('div', 'ann-bar hide'); b.id = 'annBar'; $('topbar').insertAdjacentElement('beforebegin', b); }
+  let seen = ''; try { seen = localStorage.getItem('drafts_ann') || ''; } catch (e) {}
+  if (!annCur || String(annCur.id) === seen) { b.className = 'ann-bar hide'; return; }
+  b.className = 'ann-bar ' + (annCur.kind || 'info'); b.textContent = '';
+  const x = el('button', null, 'Dismiss'); x.type = 'button';
+  x.onclick = () => { try { localStorage.setItem('drafts_ann', String(annCur.id)); } catch (e) {} drawAnnouncement(); };
+  b.append(el('span', null, annCur.body), x);
+}
+async function openAnnouncements() {
+  if (!me || !me.is_admin) return;
+  const d = makeDlg('annD'), box = el('div', 'int-box');
+  const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Announcement banner'));
+  const x = el('button', 'icon-close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x);
+  box.append(h, el('p', 'int-sub', 'Shown at the top of everyone’s feed until they dismiss it.'));
+  if (annCur) {
+    const cur = el('div', 'tk-field'); cur.append(el('label', null, 'Live now'), el('div', 'tk-body', annCur.body));
+    const off = el('button', 'tk-btn danger', 'Take it down'); off.type = 'button';
+    off.onclick = async () => { const { error } = await sb.from('announcements').update({ active: false }).eq('active', true); if (error) return toast(error.message, 'err'); toast('Banner removed'); await loadAnnouncement(); openAnnouncements(); };
+    cur.appendChild(off); box.appendChild(cur);
+  }
+  const ta = el('textarea', 'tk-in'); ta.maxLength = 300; ta.placeholder = 'e.g. Short downtime tonight at 22:00 for updates.'; ta.style.minHeight = '80px';
+  const kind = el('select', 'tk-in'); [['info', 'Info'], ['important', 'Important']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; kind.appendChild(o); });
+  const go = el('button', 'tk-btn', 'Publish'); go.type = 'button'; go.style.marginTop = '10px';
+  go.onclick = async () => {
+    const v = ta.value.trim(); if (!v) return; go.disabled = true;
+    await sb.from('announcements').update({ active: false }).eq('active', true);
+    const { error } = await sb.from('announcements').insert({ body: v, kind: kind.value, created_by: me.id });
+    go.disabled = false; if (error) return toast(error.message, 'err');
+    toast('Banner published'); await loadAnnouncement(); d.close();
+  };
+  const f1 = el('div', 'tk-field'); f1.append(el('label', null, 'New message'), ta);
+  const f2 = el('div', 'tk-field'); f2.append(el('label', null, 'Style'), kind);
+  box.append(f1, f2, go); d.appendChild(box); d.showModal();
+}
+
+// mute / block (hides posts on both sides)
+let myMutes = new Set(), myBlocks = new Set(), blockedMe = new Set();
+const isHiddenUser = id => myMutes.has(id) || myBlocks.has(id) || blockedMe.has(id);
+async function loadBlocks() {
+  myMutes = new Set(); myBlocks = new Set(); blockedMe = new Set();
+  try {
+    const { data } = await sb.from('user_blocks').select('*');
+    (data || []).forEach(r => { if (r.user_id === me.id) (r.kind === 'block' ? myBlocks : myMutes).add(r.target_id); else if (r.kind === 'block') blockedMe.add(r.user_id); });
+  } catch (e) {}
+}
+async function setBlock(id, kind) {
+  const u = profilesById[id], h = u ? '@' + u.handle : 'this user';
+  if (kind === 'block' && !confirm('Block ' + h + '? You won’t see each other’s posts.')) return;
+  const { error } = await sb.from('user_blocks').upsert({ user_id: me.id, target_id: id, kind }, { onConflict: 'user_id,target_id' });
+  if (error) return toast(error.message, 'err');
+  if (kind === 'block') await sb.from('follows').delete().match({ follower: me.id, followee: id });
+  toast((kind === 'block' ? 'Blocked ' : 'Muted ') + h); load();
+}
+async function clearBlock(id) {
+  const { error } = await sb.from('user_blocks').delete().match({ user_id: me.id, target_id: id });
+  if (error) return toast(error.message, 'err'); await load();
+}
+function openBlocked() {
+  const d = makeDlg('blkD'), box = el('div', 'int-box');
+  const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Muted & blocked'));
+  const x = el('button', 'icon-close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x);
+  box.appendChild(h);
+  const rows = [...[...myMutes].map(i => [i, 'Unmute', 'Muted']), ...[...myBlocks].map(i => [i, 'Unblock', 'Blocked'])];
+  if (!rows.length) box.appendChild(el('p', 'int-sub', 'You haven’t muted or blocked anyone.'));
+  rows.forEach(([id, act, st]) => {
+    const u = profilesById[id], r = el('div', 'blk-row'), t = el('div');
+    t.append(el('b', null, u ? u.display_name : 'Unknown'), el('div', 'tk-m', (u ? '@' + u.handle + ' · ' : '') + st));
+    const b = el('button', 'tk-btn ghost', act); b.type = 'button'; b.onclick = async () => { await clearBlock(id); openBlocked(); };
+    r.append(t, b); box.appendChild(r);
+  });
+  d.appendChild(box); d.showModal();
+}
+
+// audit log tab in the admin console
+const AUD = { ban: 'banned', under_review: 'put under review', warning: 'warned', restore: 'restored', bug_tester_on: 'made a bug tester', bug_tester_off: 'removed bug tester from', verification: 'changed verification for', profile_edit: 'edited', reset_profile: 'reset the profile of' };
+async function renderAudit(pane) {
+  pane.textContent = '';
+  const wrap = el('div', 'aud-wrap'); pane.appendChild(wrap);
+  const { data, error } = await sb.from('audit_log').select('*').order('id', { ascending: false }).limit(150);
+  if (error) { wrap.appendChild(el('div', 'tk-empty', error.message)); return; }
+  if (!(data || []).length) { wrap.appendChild(el('div', 'tk-empty', 'No admin actions logged yet.')); return; }
+  const nm = id => profilesById[id] ? '@' + profilesById[id].handle : 'a deleted account';
+  data.forEach(r => {
+    const row = el('div', 'aud-row'), dt = r.details || {};
+    row.appendChild(el('div', null, nm(r.actor) + ' ' + (AUD[r.action] || r.action) + ' ' + nm(r.target)));
+    const note = [dt.ban_reason || dt.notice_text || '', dt.banned_until ? 'until ' + fmtDT(dt.banned_until) : ''].filter(Boolean).join(' · ');
+    row.appendChild(el('small', null, fmtDT(r.created_at) + (note ? ' · ' + note : '')));
+    wrap.appendChild(row);
+  });
+}
+
+// installable app
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
