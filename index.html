@@ -1869,6 +1869,15 @@ html[data-theme="dark"] { --ambient-1: transparent; --ambient-2: transparent; --
 .cl-chg span { color: #fbbf24; background: rgba(251, 191, 36, .16); }
 [data-theme="light"] .cl-add span { color: #15803d; } [data-theme="light"] .cl-del span { color: #b91c1c; } [data-theme="light"] .cl-chg span { color: #b45309; }
 .subbar-title { font-weight: 700; font-size: 15px; }
+
+  .quick-reply-bar { flex-wrap: wrap; }
+  .quick-media { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; color: var(--accent); cursor: pointer; flex: none; transition: background .2s, transform .15s; }
+  .quick-media:hover { background: var(--hover); }
+  .quick-media:active { transform: scale(.92); }
+  .quick-preview { position: relative; flex: 0 0 100%; margin: 2px 0 0 54px; max-width: 320px; animation: fadeSlide .2s ease; }
+  .quick-preview img { display: block; max-width: 100%; max-height: 240px; border-radius: 16px; border: 1px solid var(--border); }
+  .quick-prev-x { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .quick-prev-x:hover { background: rgba(0,0,0,.85); }
 </style>
 </head>
 <body>
@@ -3252,28 +3261,55 @@ function renderPostDetail(feed, topbar) {
   qInput.maxLength = 500;
   const qBtn = el('button', 'quick-reply-btn', 'Reply');
   qBtn.disabled = true;
-  qInput.oninput = () => {
-    const hasText = !!qInput.value.trim();
-    qBtn.disabled = !hasText;
-    qBtn.classList.toggle('ready', hasText);
+  if (quickDraft.id !== target.id) quickDraft = { id: target.id, text: '', file: null, focus: false };
+  let qUrl = '';
+  const qFileIn = el('input'); qFileIn.type = 'file'; qFileIn.accept = 'image/*'; qFileIn.hidden = true;
+  const qMedia = el('label', 'quick-media'); qMedia.title = 'Add photo';
+  qMedia.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+  qMedia.appendChild(qFileIn);
+  const qPrev = el('div', 'quick-preview hide');
+  const refresh = () => { const ok = !!qInput.value.trim() || !!quickDraft.file; qBtn.disabled = !ok; qBtn.classList.toggle('ready', ok); };
+  const showPrev = () => {
+    qPrev.textContent = '';
+    if (!quickDraft.file) { qPrev.classList.add('hide'); return; }
+    if (qUrl) URL.revokeObjectURL(qUrl);
+    qUrl = URL.createObjectURL(quickDraft.file);
+    const im = el('img'); im.src = qUrl; im.alt = 'Selected photo';
+    const x = el('button', 'quick-prev-x', '✕'); x.type = 'button'; x.title = 'Remove photo';
+    x.onclick = () => { quickDraft.file = null; showPrev(); refresh(); };
+    qPrev.append(im, x); qPrev.classList.remove('hide');
+  };
+  qInput.value = quickDraft.text; showPrev(); refresh();
+  qInput.oninput = () => { quickDraft.text = qInput.value; refresh(); };
+  qInput.onfocus = () => { quickDraft.focus = true; };
+  qInput.onblur = () => { if (document.body.contains(qInput)) quickDraft.focus = false; };
+  if (quickDraft.focus) setTimeout(() => { qInput.focus(); qInput.setSelectionRange(qInput.value.length, qInput.value.length); }, 0);
+  qFileIn.onchange = () => {
+    const f = qFileIn.files[0]; qFileIn.value = '';
+    if (!f) return;
+    if (!f.type.startsWith('image/') || f.size > 3e6) { alert('Image under 3MB only'); return; }
+    quickDraft.file = f; showPrev(); refresh();
   };
   qBtn.onclick = async () => {
-    if (!qInput.value.trim()) return;
-    qBtn.disabled = true;
+    if (!qInput.value.trim() && !quickDraft.file) return;
+    qBtn.disabled = true; qBtn.textContent = quickDraft.file ? 'Uploading…' : 'Reply';
     if (await banGuard()) return;
+    let img = null;
+    if (quickDraft.file) { img = await upl(quickDraft.file); if (!img) { qBtn.textContent = 'Reply'; refresh(); return; } }
     const { error } = await sb.from('posts').insert({
       user_id: me.id,
       body: qInput.value.trim(),
       parent_id: target.id,
-      image_url: null
+      image_url: img
     });
-    if (error) { alert(error.message); qBtn.disabled = false; return; }
-    qInput.value = '';
-    qBtn.classList.remove('ready');
+    qBtn.textContent = 'Reply';
+    if (error) { alert(error.message); refresh(); return; }
+    quickDraft = { id: target.id, text: '', file: null, focus: false };
+    qInput.value = ''; showPrev(); qBtn.classList.remove('ready'); qBtn.disabled = true;
     load();
   };
   qInput.onkeydown = e => { if (e.key === 'Enter' && !qBtn.disabled) qBtn.click(); };
-  quickBar.append(qAv, qInput, qBtn);
+  quickBar.append(qAv, qInput, qMedia, qBtn, qPrev);
   feed.appendChild(quickBar);
 
   const directReplies = posts
@@ -3290,6 +3326,7 @@ function renderPostDetail(feed, topbar) {
   });
 }
 
+let quickDraft = { id: null, text: '', file: null, focus: false };
 let liveRendered = false;
 function render(animate = true) {
   const feed = $('feed');
