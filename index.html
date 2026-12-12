@@ -2155,6 +2155,21 @@ html[data-compact] .post{padding-top:6px;padding-bottom:6px}
 dialog.int-dlg .dm-dlg { width: min(420px, 86vw); display: flex; flex-direction: column; gap: 8px; } .dm-dlg h3 { font-size: 20px; } .dm-dlg .dm-in { width: 100%; margin: 0; }
 .dm-ul { max-height: 280px; overflow-y: auto; } .dm-chips { color: var(--accent); font-size: 13px; min-height: 0; }
 .dm-u { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; } .dm-u small { display: block; color: var(--muted); } .dm-u.on { background: rgba(var(--accent-rgb), .16); }
+
+/* X-style chat polish */
+.dm-round { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 12%, var(--bg)); color: var(--text); cursor: pointer; transition: filter .15s; } .dm-round:hover { filter: brightness(1.25); }
+.dm-tt .avatar { width: 36px; height: 36px; } .dm-tt b { font-size: 18px; }
+.dm-intro { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 28px 16px 24px; border-bottom: 1px solid var(--border); margin: 0 -16px 8px; }
+.dm-intro .dm-intro-av { width: 64px; height: 64px; font-size: 26px; margin-bottom: 4px; } .dm-intro b { font-size: 17px; }
+.dm-sub { color: var(--muted); font-size: 14px; } .dm-bio { font-size: 14px; max-width: 320px; margin: 4px 0; }
+.dm-pill { margin-top: 10px; padding: 9px 18px; border: 0; border-radius: 999px; font: 700 14px inherit; background: color-mix(in srgb, var(--text) 14%, var(--bg)); color: var(--text); cursor: pointer; transition: filter .15s; } .dm-pill:hover { filter: brightness(1.2); }
+.dm-sep { align-self: center; color: var(--muted); font-size: 12px; margin: 18px 0 8px; }
+.dm-b { padding: 10px 15px; border-radius: 22px 22px 22px 6px; background: color-mix(in srgb, var(--text) 14%, var(--bg)); }
+.dm-m.me .dm-b { border-radius: 22px 22px 6px 22px; }
+.dm-bar { background: var(--input-bg); border: 1px solid transparent; border-radius: 24px; padding: 3px 6px; } .dm-bar:focus-within { border-color: var(--accent); }
+.dm-bar textarea, .dm-bar textarea:focus { border: 0; background: transparent; padding: 9px 4px; outline: 0; }
+.dm-att { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; } .dm-att:hover { background: rgba(var(--accent-rgb), .12); }
+.dm-form .dm-send { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--accent); box-shadow: none; } .dm-form .dm-send:disabled { opacity: .4; background: none; } .dm-form .dm-send:hover:not(:disabled) { background: rgba(var(--accent-rgb), .12); }
 </style>
 </head>
 <body>
@@ -2925,9 +2940,9 @@ async function renderChat(feed, topbar) {
   topbar.innerHTML = `<button class="back" onclick="location.hash='#/messages'" title="Back">${ICONS.arrowLeft}</button>`; feed.textContent = '';
   if (!c) { feed.appendChild(el('div', 'empty', 'Conversation not found.')); return; }
   const tt = el('div', 'dm-tt'); tt.append(dmAv(c), el('b', '', dmTitle(c))); topbar.appendChild(tt);
-  const info = el('button', 'dm-ab', 'Details'); info.style.marginLeft = 'auto'; info.onclick = () => dmInfo(cid); topbar.appendChild(info);
+  const info = el('button', 'dm-round'); info.title = 'Details'; info.setAttribute('aria-label', 'Details'); info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'; info.style.marginLeft = 'auto'; info.onclick = () => dmInfo(cid); topbar.appendChild(info);
   const wrap = el('div', 'dm-chat'), form = el('div', 'dm-form'); dm.list = el('div', 'dm-msgs'); dm.replyTo = null; wrap.append(dm.list, form); feed.appendChild(wrap);
-  form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo">Photo<input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post" disabled>Send</button></div>';
+  form.innerHTML = '<div class="dm-reply hide"></div><div class="dm-bar"><label class="dm-att" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="2000" placeholder="Message"></textarea><button class="btn-post dm-send" disabled title="Send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div>';
   const ta = form.querySelector('textarea'), go = form.querySelector('.btn-post'), fi = form.querySelector('input');
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; go.disabled = !ta.value.trim(); };
   const send = async img => {
@@ -2949,18 +2964,30 @@ async function renderChat(feed, topbar) {
   if (error) { dm.list.appendChild(el('div', 'empty', error.message)); return; }
   dm.msgs = (data || []).reverse(); dm.more = (data || []).length === 60; drawMsgs(); scrollEnd(); dmRead(cid); ta.focus();
 }
+const dmStamp = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+function dmIntro(c) {
+  const w = el('div', 'dm-intro'), p = c.is_group ? null : otherOf(c), av = dmAv(c); av.classList.add('dm-intro-av'); w.append(av, el('b', '', dmTitle(c)));
+  if (!p) { w.appendChild(el('span', 'dm-sub', (dm.mem[c.id] || []).length + ' members')); return w; }
+  w.appendChild(el('span', 'dm-sub', '@' + p.handle)); if (p.bio) w.appendChild(el('p', 'dm-bio', p.bio));
+  if (p.created_at) w.appendChild(el('span', 'dm-sub', 'Joined ' + new Date(p.created_at).toLocaleDateString([], { month: 'long', year: 'numeric' })));
+  const n = follows.filter(f => f.followee === p.id).length; w.appendChild(el('span', 'dm-sub', n + (n === 1 ? ' Follower' : ' Followers')));
+  const b = el('button', 'dm-pill', 'View Profile'); b.onclick = () => openProfile(p.handle); w.appendChild(b); return w;
+}
 function drawMsgs() {
   const L = dm.list; if (!L) return; L.textContent = '';
   if (dm.more) { const b = el('button', 'dm-ab', 'Load older messages'); b.onclick = dmOlder; L.appendChild(b); }
   const c = dm.convs.find(x => x.id === view.cid); let prev = null;
-  dm.msgs.forEach(m => {
-    const mine = m.sender_id === me.id, same = prev && prev.sender_id === m.sender_id, row = el('div', 'dm-m' + (mine ? ' me' : '') + (same ? ' cont' : '')), bub = el('div', 'dm-b' + (m.deleted_at ? ' gone' : ''));
+  if (c && !dm.more) L.appendChild(dmIntro(c));
+  dm.msgs.forEach((m, i) => {
+    const gap = !prev || new Date(m.created_at) - new Date(prev.created_at) > 36e5;
+    if (gap) L.appendChild(el('div', 'dm-sep', dmStamp(m.created_at)));
+    const mine = m.sender_id === me.id, same = prev && prev.sender_id === m.sender_id && !gap, row = el('div', 'dm-m' + (mine ? ' me' : '') + (same ? ' cont' : '')), bub = el('div', 'dm-b' + (m.deleted_at ? ' gone' : ''));
     if (c && c.is_group && !mine && !same) row.appendChild(el('small', 'dm-who', profilesById[m.sender_id]?.display_name || 'Unknown'));
     if (m.reply_to) { const q = dm.msgs.find(x => x.id === m.reply_to); bub.appendChild(el('div', 'dm-q2', q ? (q.deleted_at ? 'Deleted message' : q.body || 'Photo') : 'Earlier message')); }
     if (m.deleted_at) bub.appendChild(document.createTextNode('Message deleted'));
     else { if (m.image_url) dmImg(m.image_url, bub); if (m.body) bub.appendChild(document.createTextNode(m.body)); }
     row.appendChild(bub);
-    const act = el('div', 'dm-act'); act.appendChild(el('span', '', new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))); act.title = formatFullTime(m.created_at);
+    const act = el('div', 'dm-act'); const nx = dm.msgs[i + 1]; if (!nx || nx.sender_id !== m.sender_id || new Date(nx.created_at) - new Date(m.created_at) > 36e5) act.appendChild(el('span', '', new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))); act.title = formatFullTime(m.created_at);
     if (!m.deleted_at) { const r = el('button', 'dm-ab', 'Reply'); r.onclick = () => dmReply(m); act.appendChild(r); if (mine) { const d = el('button', 'dm-ab', 'Delete'); d.onclick = () => dmDelete(m); act.appendChild(d); } }
     row.appendChild(act); L.appendChild(row); prev = m;
   });
