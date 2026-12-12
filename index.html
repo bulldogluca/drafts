@@ -120,6 +120,18 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.
     --auth-top: #0f1c36;
   }
 
+  [data-accent="violet"] { --accent: #8b5cf6; --accent-rgb: 139, 92, 246; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #8b5cf6 78%, #fff), color-mix(in srgb, #8b5cf6 78%, #000)); --ambient-1: rgba(139, 92, 246, .09); --ambient-2: rgba(139, 92, 246, .06); --auth-top: color-mix(in srgb, #8b5cf6 16%, #000); }
+  [data-accent="fuchsia"] { --accent: #d946ef; --accent-rgb: 217, 70, 239; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #d946ef 78%, #fff), color-mix(in srgb, #d946ef 78%, #000)); --ambient-1: rgba(217, 70, 239, .09); --ambient-2: rgba(217, 70, 239, .06); --auth-top: color-mix(in srgb, #d946ef 16%, #000); }
+  [data-accent="rose"] { --accent: #f43f5e; --accent-rgb: 244, 63, 94; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #f43f5e 78%, #fff), color-mix(in srgb, #f43f5e 78%, #000)); --ambient-1: rgba(244, 63, 94, .09); --ambient-2: rgba(244, 63, 94, .06); --auth-top: color-mix(in srgb, #f43f5e 16%, #000); }
+  [data-accent="coral"] { --accent: #ff6b57; --accent-rgb: 255, 107, 87; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #ff6b57 78%, #fff), color-mix(in srgb, #ff6b57 78%, #000)); --ambient-1: rgba(255, 107, 87, .09); --ambient-2: rgba(255, 107, 87, .06); --auth-top: color-mix(in srgb, #ff6b57 16%, #000); }
+  [data-accent="amber"] { --accent: #f59e0b; --accent-rgb: 245, 158, 11; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #f59e0b 78%, #fff), color-mix(in srgb, #f59e0b 78%, #000)); --ambient-1: rgba(245, 158, 11, .09); --ambient-2: rgba(245, 158, 11, .06); --auth-top: color-mix(in srgb, #f59e0b 16%, #000); }
+  [data-accent="lime"] { --accent: #84cc16; --accent-rgb: 132, 204, 22; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #84cc16 78%, #fff), color-mix(in srgb, #84cc16 78%, #000)); --ambient-1: rgba(132, 204, 22, .09); --ambient-2: rgba(132, 204, 22, .06); --auth-top: color-mix(in srgb, #84cc16 16%, #000); }
+  [data-accent="emerald"] { --accent: #10b981; --accent-rgb: 16, 185, 129; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #10b981 78%, #fff), color-mix(in srgb, #10b981 78%, #000)); --ambient-1: rgba(16, 185, 129, .09); --ambient-2: rgba(16, 185, 129, .06); --auth-top: color-mix(in srgb, #10b981 16%, #000); }
+  [data-accent="cyan"] { --accent: #06b6d4; --accent-rgb: 6, 182, 212; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #06b6d4 78%, #fff), color-mix(in srgb, #06b6d4 78%, #000)); --ambient-1: rgba(6, 182, 212, .09); --ambient-2: rgba(6, 182, 212, .06); --auth-top: color-mix(in srgb, #06b6d4 16%, #000); }
+  [data-accent="ocean"] { --accent: #0284c7; --accent-rgb: 2, 132, 199; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #0284c7 78%, #fff), color-mix(in srgb, #0284c7 78%, #000)); --ambient-1: rgba(2, 132, 199, .09); --ambient-2: rgba(2, 132, 199, .06); --auth-top: color-mix(in srgb, #0284c7 16%, #000); }
+  [data-accent="slate"] { --accent: #94a3b8; --accent-rgb: 148, 163, 184; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #94a3b8 78%, #fff), color-mix(in srgb, #94a3b8 78%, #000)); --ambient-1: rgba(148, 163, 184, .09); --ambient-2: rgba(148, 163, 184, .06); --auth-top: color-mix(in srgb, #94a3b8 16%, #000); }
+  [data-accent="sand"] { --accent: #c08a5b; --accent-rgb: 192, 138, 91; --accent-grad: linear-gradient(135deg, color-mix(in srgb, #c08a5b 78%, #fff), color-mix(in srgb, #c08a5b 78%, #000)); --ambient-1: rgba(192, 138, 91, .09); --ambient-2: rgba(192, 138, 91, .06); --auth-top: color-mix(in srgb, #c08a5b 16%, #000); }
+
   [data-theme="light"] {
     --bg: #f8fafc;
     --bg-elevated: rgba(255, 255, 255, 0.88);
@@ -1905,6 +1917,80 @@ body.on-admin #adminPage { animation: riseIn .45s var(--ease) both; }
 .ad-user, .ad-chip, .ad-tabs button, .ad-card { transition: background-color .2s var(--ease), color .2s, border-color .2s, box-shadow .25s var(--ease), transform .25s var(--ease); }
 .ad-card.click:hover { transform: translateY(-1px); } .ad-user:hover { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ===== settings v2 ===== */
+.st-modal{width:min(500px,94vw)}
+.st-me{display:flex;align-items:center;gap:14px;padding:18px 20px 14px}
+.st-me .avatar{width:52px;height:52px;flex:none}
+.st-me b{display:block;font-size:17px}.st-me small{color:var(--muted);font-size:14px}
+.set-tabs{padding:0 12px}.set-tabs button{flex:1;text-align:center}
+.set-pane{padding:8px 20px 22px}
+.st-h{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.st-h em{font-style:normal;color:var(--accent)}
+.st-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st-th{display:grid;gap:8px;padding:8px;border-radius:14px;border:1px solid var(--border-strong);background:var(--input-bg);font-size:13px;font-weight:600;text-align:center;transition:border-color .2s,box-shadow .2s}
+.st-th:hover{border-color:var(--accent)}
+.st-th.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.pv{display:block;height:58px;border-radius:9px;position:relative;overflow:hidden;border:1px solid rgba(128,128,128,.25)}
+.pv::before{content:'';position:absolute;left:8px;top:9px;width:55%;height:6px;border-radius:3px;background:var(--pt)}
+.pv::after{content:'';position:absolute;left:8px;top:21px;width:38%;height:6px;border-radius:3px;background:var(--pt);opacity:.45}
+.pv b{position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%;background:var(--accent)}
+.pv-blue{background:#0e1015;--pt:#f1f3f5}.pv-dark{background:#000;--pt:#e7e9ea}.pv-light{background:#fff;--pt:#0f172a}
+#accentSwatches{grid-template-columns:repeat(10,1fr);gap:10px 6px;padding:0}
+#accentSwatches .swatch-btn{width:100%;max-width:34px;height:auto;aspect-ratio:1;border-radius:50%}
+@media(max-width:520px){#accentSwatches{grid-template-columns:repeat(5,1fr)}}
+.st-sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--border);cursor:pointer}
+.st-sw b{display:block;font-size:15px}.st-sw small{color:var(--muted);font-size:13px}
+.st-sw input{display:none}
+.st-sw i{flex:none;width:42px;height:24px;border-radius:99px;background:var(--border-strong);position:relative;transition:background .2s}
+.st-sw i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s var(--spring)}
+.st-sw input:checked+i{background:var(--accent)}.st-sw input:checked+i::after{transform:translateX(18px)}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;margin-top:8px;border:1px solid var(--border);border-radius:14px;background:var(--input-bg);text-align:left;transition:border-color .2s}
+.st-row:hover{border-color:var(--accent)}
+.st-row b{display:block;font-size:15px}.st-row small{color:var(--muted);font-size:13px}
+.st-row::after{content:'\203A';color:var(--muted);font-size:20px}
+.st-row.dg{border-color:rgba(239,68,68,.35)}.st-row.dg b{color:#f87171}
+.st-warn{padding:14px;border-radius:14px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.08);color:var(--muted);font-size:14px;line-height:1.5}
+html[data-nomotion] *,html[data-nomotion] *::before,html[data-nomotion] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html[data-compact] .post{padding-top:6px;padding-bottom:6px}
+/* ===== admin members v2 ===== */
+.mb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.mb-stats div{display:grid;gap:2px;padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.mb-stats b{font-size:26px;font-weight:800}.mb-stats span{color:var(--muted);font-size:13px}
+.mb-tools{display:grid;grid-template-columns:1fr 180px;gap:10px}
+.mb .ad-chips{margin:12px 0 16px}
+.mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mb-card{display:flex;flex-direction:column;align-items:flex-start;padding:0 0 14px;border:1px solid var(--border);border-radius:18px;background:var(--card);text-align:left;overflow:hidden;transition:border-color .2s,transform .25s var(--spring),box-shadow .25s}
+.mb-card:hover{border-color:rgba(var(--accent-rgb),.55);transform:translateY(-2px);box-shadow:0 10px 28px rgba(var(--accent-rgb),.12)}
+.mb-card-b{height:54px;width:100%;background-size:cover;background-position:center}
+.mb-card .avatar{width:52px;height:52px;margin:-26px 0 0 14px;border:3px solid var(--card);flex:none}
+.mb-card-n{display:flex;align-items:center;gap:4px;margin:8px 14px 0;font-weight:700;max-width:calc(100% - 28px)}
+.mb-card-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-card small{margin:0 14px;color:var(--muted)}
+.mb-card-f{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:10px 14px 0;color:var(--muted);font-size:12.5px}
+.mb-nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.mb-sp{flex:1}
+.mb-tabs{display:flex;gap:6px;margin:4px 0 14px;padding:4px;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow-x:auto}
+.mb-tabs button{flex:1;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
+.mb-tabs button:hover{color:var(--text)}
+.mb-tabs button.on{color:var(--text);background:rgba(var(--accent-rgb),.16);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.4)}
+.mb-dot{display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:#ef4444;vertical-align:2px}
+.mb-kv{display:grid;gap:10px}.mb-kv div{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:14px}.mb-kv span{color:var(--muted)}.mb-kv b{font-weight:500;word-break:break-all}
+@media(max-width:700px){.mb-stats{grid-template-columns:repeat(2,1fr)}.mb-tools{grid-template-columns:1fr}}
+/* ===== polls ===== */
+.poll{display:grid;gap:8px;margin-top:10px;max-width:480px}
+.poll-opt{padding:10px 14px;border:1px solid rgba(var(--accent-rgb),.55);border-radius:999px;color:var(--accent);font-weight:700;font-size:14.5px;text-align:center;transition:background .2s}
+.poll-opt:hover{background:rgba(var(--accent-rgb),.12)}
+.poll-res{position:relative;display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;overflow:hidden;background:var(--input-bg);font-size:14.5px}
+.poll-res i{position:absolute;inset:0 auto 0 0;background:rgba(var(--accent-rgb),.22);transition:width .6s var(--ease)}
+.poll-res.me i{background:rgba(var(--accent-rgb),.42)}
+.poll-res>*{position:relative}.poll-l{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.poll-meta{color:var(--muted);font-size:13px}
+.pe{display:grid;gap:8px;margin:8px 0;padding:12px;border:1px solid var(--border-strong);border-radius:14px}
+.pe input,.pe select{height:40px;padding:0 12px;border-radius:10px;background:var(--input-bg);border:1px solid var(--border);color:var(--text);font:inherit;font-size:14.5px;min-width:0}
+.pe input:focus{border-color:var(--accent);outline:0}
+.pe-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pe-row select{margin-left:auto}
+.pe-b{color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 8px;border-radius:8px}.pe-b:hover{background:rgba(var(--accent-rgb),.12)}.pe-b.danger{color:#f87171}
+.pe-tgl{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--accent)}.pe-tgl:hover{background:rgba(var(--accent-rgb),.14)}
 </style>
 </head>
 <body>
@@ -2022,12 +2108,14 @@ body.on-admin #adminPage { animation: riseIn .45s var(--ease) both; }
           <div class="reply-ctx hide" id="ctx"></div>
           <div id="inlineQuotePreview"></div>
           <textarea id="txt" rows="1" placeholder="What's happening?" maxlength="500"></textarea>
+          <div id="inlinePoll" class="hide"></div>
           <div class="composer-actions">
             <div class="composer-icons">
               <label title="Add photo">
                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                 <input id="pFile" type="file" accept="image/*" hidden>
               </label>
+              <button type="button" class="pe-tgl" title="Add poll" onclick="pollEds.inline.toggle()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg></button>
               <span id="pName" style="font-size:13px;color:var(--muted)"></span>
               <button type="button" class="cl-btn hide" id="clBtn" onclick="toggleCl(false)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Changelog</button>
             </div>
@@ -2097,12 +2185,14 @@ body.on-admin #adminPage { animation: riseIn .45s var(--ease) both; }
           <div class="reply-ctx hide" id="modalCtx"></div>
           <textarea id="modalTxt" rows="1" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:17px;min-height:90px;background:transparent;resize:none"></textarea>
           <div id="modalQuotePreview"></div>
+          <div id="modalPoll" class="hide"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
             <label style="color:var(--accent);cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               Media
               <input id="modalFile" type="file" accept="image/*" hidden>
             </label>
+            <button type="button" class="pe-tgl" title="Add poll" style="margin-left:8px" onclick="pollEds.modal.toggle()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg></button>
             <button type="button" class="cl-btn hide" id="clBtnM" style="margin-right:auto;margin-left:14px" onclick="toggleCl(true)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Changelog</button>
             <span id="modalCnt" style="color:var(--muted);font-size:12px">0/500</span>
           </div>
@@ -2115,39 +2205,39 @@ body.on-admin #adminPage { animation: riseIn .45s var(--ease) both; }
 
 <!-- Settings -->
 <div id="settingsModal" class="modal-backdrop hide" onclick="if(event.target===this) closeSettings()">
-  <div class="modal" style="width:min(410px,94vw)">
+  <div class="modal st-modal">
     <div class="modal-header">
-      <button class="icon-close" onclick="closeSettings()" title="Close">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <button class="icon-close" onclick="closeSettings()" title="Close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <strong>Settings</strong>
       <div style="width:32px"></div>
     </div>
-    <div class="modal-body" style="padding:0"><div class="set-tabs">
+    <div class="modal-body" style="padding:0">
+    <div class="st-me"><div id="stAv" class="avatar"></div><div><b id="stName"></b><small id="settingsHandle"></small></div></div>
+    <div class="set-tabs">
       <button type="button" data-t="appearance" class="on" onclick="setSettingsTab('appearance')">Appearance</button>
       <button type="button" data-t="account" onclick="setSettingsTab('account')">Account</button>
       <button type="button" data-t="danger" onclick="setSettingsTab('danger')">Danger zone</button>
     </div>
     <div class="set-pane on" data-t="appearance">
-      <div class="settings-row"><span>Theme</span>
-        <div class="seg-theme" id="themeSeg">
-          <button type="button" data-v="blue" onclick="setBaseTheme('blue')">Midnight</button>
-          <button type="button" data-v="dark" onclick="setBaseTheme('dark')">Pure black</button>
-          <button type="button" data-v="light" onclick="setBaseTheme('light')">Light</button>
-        </div></div>
-      <div class="set-sub">Accent color</div>
-      <div class="swatch-grid color-swatches" id="accentSwatches"><button type="button" class="swatch-btn" data-swatch="blue" style="background:#38bdf8" title="Blue" onclick="setAccentColor('blue')"></button><button type="button" class="swatch-btn" data-swatch="indigo" style="background:#6366f1" title="Indigo" onclick="setAccentColor('indigo')"></button><button type="button" class="swatch-btn" data-swatch="purple" style="background:#a855f7" title="Purple" onclick="setAccentColor('purple')"></button><button type="button" class="swatch-btn" data-swatch="pink" style="background:#ec4899" title="Pink" onclick="setAccentColor('pink')"></button><button type="button" class="swatch-btn" data-swatch="red" style="background:#ef4444" title="Red" onclick="setAccentColor('red')"></button><button type="button" class="swatch-btn" data-swatch="orange" style="background:#f97316" title="Orange" onclick="setAccentColor('orange')"></button><button type="button" class="swatch-btn" data-swatch="yellow" style="background:#eab308" title="Yellow" onclick="setAccentColor('yellow')"></button><button type="button" class="swatch-btn" data-swatch="green" style="background:#22c55e" title="Green" onclick="setAccentColor('green')"></button><button type="button" class="swatch-btn" data-swatch="teal" style="background:#14b8a6" title="Teal" onclick="setAccentColor('teal')"></button></div>
+      <div class="st-h">Theme</div>
+      <div class="st-themes" id="themeSeg"><button type="button" class="st-th" data-v="blue" onclick="setBaseTheme('blue')"><i class="pv pv-blue"><b></b></i><span>Midnight</span></button><button type="button" class="st-th" data-v="dark" onclick="setBaseTheme('dark')"><i class="pv pv-dark"><b></b></i><span>Pure black</span></button><button type="button" class="st-th" data-v="light" onclick="setBaseTheme('light')"><i class="pv pv-light"><b></b></i><span>Light</span></button></div>
+      <div class="st-h">Accent color <em id="accName"></em></div>
+      <div class="swatch-grid color-swatches" id="accentSwatches"></div>
+      <div class="st-h">Display</div>
+      <label class="st-sw"><span><b>Reduce motion</b><small>Turn off animations and transitions</small></span><input type="checkbox" id="optMotion" onchange="localStorage.setItem('drafts_motion', this.checked ? 'off' : 'on'); applyThemeState()"><i></i></label>
+      <label class="st-sw"><span><b>Compact feed</b><small>Tighter spacing between posts</small></span><input type="checkbox" id="optCompact" onchange="localStorage.setItem('drafts_compact', this.checked ? 'on' : 'off'); applyThemeState()"><i></i></label>
     </div>
     <div class="set-pane" data-t="account">
-      <div class="settings-row"><span>Username<small id="settingsHandle"></small></span><button type="button" onclick="openChangeUsername()">Change</button></div>
-      <div class="settings-row"><span>Profile</span><button type="button" onclick="closeSettings(); openEdit()">Edit</button></div>
-      <div class="settings-row"><span>Install app</span><button type="button" onclick="closeSettings(); openInstall()">Open</button></div>
-      <div class="settings-row"><span>Muted &amp; blocked</span><button type="button" onclick="closeSettings(); openBlocked()">Manage</button></div>
-      <div class="settings-row"><span>Session</span><button type="button" class="btn-danger-o" onclick="logoutUser()">Log out</button></div>
+      <button type="button" class="st-row " onclick="openChangeUsername()"><span><b>Username</b><small>Change your @handle</small></span></button>
+      <button type="button" class="st-row " onclick="closeSettings(); openEdit()"><span><b>Edit profile</b><small>Name, bio, avatar and banner</small></span></button>
+      <button type="button" class="st-row " onclick="closeSettings(); openBookmarks()"><span><b>Bookmarks</b><small>Posts you saved</small></span></button>
+      <button type="button" class="st-row " onclick="closeSettings(); openBlocked()"><span><b>Muted &amp; blocked</b><small>Manage who you don’t see</small></span></button>
+      <button type="button" class="st-row " onclick="closeSettings(); openInstall()"><span><b>Install app</b><small>Add Drafts to your home screen</small></span></button>
+      <button type="button" class="st-row dg" onclick="logoutUser()"><span><b>Log out</b><small>Sign out on this device</small></span></button>
     </div>
     <div class="set-pane" data-t="danger">
-      <div class="set-sub" style="padding-top:12px">Deleting your account removes your profile and posts. This can’t be undone.</div>
-      <div class="settings-row"><span>Delete account</span><button type="button" class="btn-danger-o" onclick="openDeleteAccount()">Delete</button></div>
+      <div class="st-warn">Deleting your account removes your profile and posts. This can’t be undone.</div>
+      <button type="button" class="st-row dg" onclick="openDeleteAccount()"><span><b>Delete account</b><small>Permanently remove everything</small></span></button>
     </div>
     </div>
   </div>
@@ -2254,6 +2344,7 @@ const ICONS = {
   arrowLeft: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`
 };
 
+const ACCENTS = [['blue','Blue','#38bdf8'],['ocean','Ocean','#0284c7'],['cyan','Cyan','#06b6d4'],['teal','Teal','#14b8a6'],['emerald','Emerald','#10b981'],['green','Green','#22c55e'],['lime','Lime','#84cc16'],['yellow','Yellow','#eab308'],['amber','Amber','#f59e0b'],['orange','Orange','#f97316'],['coral','Coral','#ff6b57'],['red','Red','#ef4444'],['rose','Rose','#f43f5e'],['pink','Pink','#ec4899'],['fuchsia','Fuchsia','#d946ef'],['purple','Purple','#a855f7'],['violet','Violet','#8b5cf6'],['indigo','Indigo','#6366f1'],['slate','Slate','#94a3b8'],['sand','Sand','#c08a5b']];
 function applyThemeState() {
   const savedBase = localStorage.getItem('drafts_theme') || localStorage.getItem('theme') || 'blue';
   const savedAccent = localStorage.getItem('drafts_accent') || 'blue';
@@ -2273,6 +2364,10 @@ function applyThemeState() {
   }
 
   document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === savedBase));
+  const A = ACCENTS.find(a => a[0] === savedAccent); if ($('accName') && A) $('accName').textContent = A[1];
+  const mo = localStorage.getItem('drafts_motion') === 'off', cp = localStorage.getItem('drafts_compact') === 'on';
+  html.toggleAttribute('data-nomotion', mo); html.toggleAttribute('data-compact', cp);
+  if ($('optMotion')) { $('optMotion').checked = mo; $('optCompact').checked = cp; }
   document.querySelectorAll('#accentSwatches .swatch-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.swatch === savedAccent);
   });
@@ -2289,6 +2384,7 @@ function setAccentColor(val) {
   applyThemeState();
 }
 
+(function () { const g = $('accentSwatches'); ACCENTS.forEach(([k, n, c]) => { const b = el('button', 'swatch-btn'); b.type = 'button'; b.dataset.swatch = k; b.title = n; b.style.background = c; b.onclick = () => setAccentColor(k); g.appendChild(b); }); })();
 applyThemeState();
 
 async function logoutUser() {
@@ -2725,7 +2821,7 @@ async function load() {
       post.profiles = profilesById[post.user_id];
     }
   });
-  await loadBookmarks(); await loadBlocks(); posts = posts.filter(p => !isHiddenUser(p.user_id)); renderTrending(); loadAnnouncement(); updateNotifBadge(); renderWhoToFollow();
+  await loadBookmarks(); await loadBlocks(); await loadPolls(); posts = posts.filter(p => !isHiddenUser(p.user_id)); renderTrending(); loadAnnouncement(); updateNotifBadge(); renderWhoToFollow();
   render(!liveRendered);
   liveRendered = true;
 }
@@ -2899,6 +2995,7 @@ function postEl(p, opts = {}) {
   header.appendChild(el('span', 'time', ' · ' + ago(displayedPost.created_at)));
   { const more = el('button', 'more-btn', '⋯'); more.type = 'button'; more.title = 'More';
     more.onclick = e => { e.stopPropagation(); const it = [['View @' + author.handle, () => openProfile(author.handle)], [bookmarkIds.has(String(displayedPost.id)) ? 'Remove bookmark' : 'Bookmark', () => toggleBookmark(displayedPost.id)], ['Copy link', () => copyPostLink(displayedPost.id)]];
+      if (displayedPost.user_id === me.id && !displayedPost.parent_id) it.push([String(me.pinned_post_id) === String(displayedPost.id) ? 'Unpin from profile' : 'Pin to profile', () => pinPost(String(me.pinned_post_id) === String(displayedPost.id) ? null : displayedPost.id)]);
       if (displayedPost.user_id !== me.id) it.push(['Mute @' + author.handle, () => setBlock(displayedPost.user_id, 'mute')], ['Block @' + author.handle, () => setBlock(displayedPost.user_id, 'block'), true]);
       if (displayedPost.user_id !== me.id) it.push(['Report post', () => openReport({ post_id: displayedPost.id }), true]);
       popMenu(more, it); };
@@ -2940,6 +3037,8 @@ function postEl(p, opts = {}) {
     img.onclick = e => { e.stopPropagation(); window.open(displayedPost.image_url, '_blank'); };
     body.appendChild(img);
   }
+
+  { const pl = buildPollEl(displayedPost); if (pl) body.appendChild(pl); }
 
   if (qId) {
     body.appendChild(buildQuoteCard(qOriginal));
@@ -3468,7 +3567,7 @@ function render(animate = true) {
     header.appendChild(stats);
     head.appendChild(header);
 
-    [['posts','Posts'],['replies','Replies'],['reposts','Reposts']].forEach(([key, label]) => {
+    [['posts','Posts'],['replies','Replies'],['reposts','Reposts'],['media','Media'],...(u.id === me.id ? [['likes','Likes']] : [])].forEach(([key, label]) => {
       const tb = el('button', profileTab === key ? 'active' : '', label);
       tb.onclick = () => { profileTab = key; render(); };
       tabs.appendChild(tb);
@@ -3489,13 +3588,19 @@ function render(animate = true) {
       return;
     }
 
-    let list = [];
+    let list = [], pin = null;
     if (profileTab === 'posts') {
       list = posts.filter(p => p.user_id === u.id && !p.parent_id && !getRepostOfId(p));
+      pin = u.pinned_post_id ? list.find(p => String(p.id) === String(u.pinned_post_id)) : null;
+      if (pin) list = [pin, ...list.filter(p => p !== pin)];
     } else if (profileTab === 'replies') {
       list = posts.filter(p => p.user_id === u.id && !!p.parent_id);
     } else if (profileTab === 'reposts') {
       list = posts.filter(p => p.user_id === u.id && !!getRepostOfId(p));
+    } else if (profileTab === 'media') {
+      list = posts.filter(p => p.user_id === u.id && p.image_url && !getRepostOfId(p));
+    } else if (profileTab === 'likes') {
+      list = likes.filter(l => l.user_id === u.id).map(l => posts.find(p => String(p.id) === String(l.post_id))).filter(Boolean);
     }
 
     if (searchQuery) {
@@ -3507,12 +3612,13 @@ function render(animate = true) {
         ? 'No replies yet.'
         : profileTab === 'reposts'
           ? 'No reposts yet.'
-          : 'No posts yet.';
+          : profileTab === 'media' ? 'No media yet.' : profileTab === 'likes' ? 'No likes yet.' : 'No posts yet.';
       feed.appendChild(el('div', 'empty', emptyMsg));
       return;
     }
 
     list.forEach(p => {
+      if (pin && p === pin && !searchQuery) feed.appendChild(el('div', 'repost-banner', '📌 Pinned post'));
       feed.appendChild(postEl(p, {
         isReply: profileTab === 'replies',
         showReplyContext: profileTab === 'replies'
@@ -3657,6 +3763,7 @@ function closeCompose() {
 function openSettings() {
   applyThemeState(); setSettingsTab('appearance');
   if (me && $('settingsHandle')) $('settingsHandle').textContent = '@' + me.handle;
+  if (me) { $('stName').textContent = me.display_name; $('stAv').textContent = ''; avatar(me, $('stAv')); $('stAv').onclick = null; }
   $('settingsModal').classList.remove('hide');
 }
 function closeSettings() { $('settingsModal').classList.add('hide'); }
@@ -3730,8 +3837,17 @@ async function doPost(body, file, isModal=false) {
   };
   if (qId) insertPayload.quote_of_id = qId;
 
+  const pe = pollEds[isModal ? 'modal' : 'inline'], pd = pe.active ? pe.get() : null;
+  if (pd) {
+    const bad = !body.trim() ? 'Add a question for your poll.' : pd.options.length < 2 ? 'A poll needs at least two choices.' : (replyTo || qId) ? 'Polls can’t be added to replies or quotes.' : '';
+    if (bad) { alert(bad); btn.disabled = false; return; }
+  }
   if (await banGuard()) return;
   let res = await sb.from('posts').insert(insertPayload).select().maybeSingle();
+  if (!res.error && pd && res.data) {
+    const pr = await sb.rpc('create_poll', { p_post: res.data.id, p_options: pd.options, p_minutes: pd.mins });
+    if (pr.error) { await sb.from('posts').delete().eq('id', res.data.id); res = { error: { message: /function|schema cache/i.test(pr.error.message) ? 'Run update10.sql in the Supabase SQL editor first.' : pr.error.message } }; }
+  }
 
   if (res.error) {
     if (wasCl) setCl(isModal, true);
@@ -3752,6 +3868,7 @@ async function doPost(body, file, isModal=false) {
     $('ctx').classList.add('hide');
     $('modalCtx').classList.add('hide');
     $('modalTxt').placeholder = "What's happening?";
+    pe.reset();
     load();
   }
 }
@@ -3957,6 +4074,60 @@ function renderTrending() {
   });
 }
 
+// ===== polls, pinned posts, shortcuts =====
+let pollsByPost = {}, pollCounts = {}, myVotes = {}, pollEds = {};
+async function loadPolls() {
+  try {
+    const [a, b, c] = await Promise.all([sb.from('polls').select('id, post_id, ends_at, poll_options(id, label, position)'), sb.from('poll_option_counts').select('*'), sb.from('poll_votes').select('poll_id, option_id').eq('user_id', me.id)]);
+    if (a.error) return;
+    pollsByPost = {}; (a.data || []).forEach(p => { p.poll_options.sort((x, y) => x.position - y.position); pollsByPost[String(p.post_id)] = p; });
+    pollCounts = {}; (b.data || []).forEach(r => { pollCounts[r.option_id] = +r.votes; });
+    myVotes = {}; (c.data || []).forEach(r => { myVotes[r.poll_id] = r.option_id; });
+  } catch (e) {}
+}
+function pollLeft(t) { const m = Math.ceil((new Date(t) - Date.now()) / 6e4); return m < 60 ? Math.max(m, 1) + 'm left' : m < 1440 ? Math.round(m / 60) + 'h left' : Math.round(m / 1440) + 'd left'; }
+function buildPollEl(post) {
+  const pl = pollsByPost[String(post.id)]; if (!pl) return null;
+  const ended = new Date(pl.ends_at) <= Date.now(), mine = myVotes[pl.id], show = ended || mine != null;
+  const tot = pl.poll_options.reduce((n, o) => n + (pollCounts[o.id] || 0), 0), box = el('div', 'poll');
+  box.onclick = e => e.stopPropagation();
+  pl.poll_options.forEach(o => {
+    if (!show) { const b = el('button', 'poll-opt', o.label); b.type = 'button'; b.onclick = async () => { const { error } = await sb.rpc('vote_poll', { p_option: o.id }); if (error) return toast(error.message, 'err'); await loadPolls(); render(false); }; box.appendChild(b); return; }
+    const pc = tot ? Math.round((pollCounts[o.id] || 0) * 100 / tot) : 0, r = el('div', 'poll-res' + (mine === o.id ? ' me' : '')), f = el('i'); f.style.width = pc + '%';
+    r.append(f, el('span', 'poll-l', o.label + (mine === o.id ? ' ✓' : '')), el('b', null, pc + '%')); box.appendChild(r);
+  });
+  box.appendChild(el('div', 'poll-meta', tot + (tot === 1 ? ' vote' : ' votes') + ' · ' + (ended ? 'Final results' : pollLeft(pl.ends_at))));
+  return box;
+}
+const POLL_DUR = [['60', '1 hour'], ['360', '6 hours'], ['1440', '1 day'], ['4320', '3 days'], ['10080', '7 days']];
+function makePoll(slot) {
+  const box = $(slot), S = { on: false, opts: ['', ''], mins: '1440' };
+  function draw() {
+    box.textContent = ''; box.classList.toggle('hide', !S.on); if (!S.on) return;
+    const w = el('div', 'pe');
+    S.opts.forEach((v, i) => { const inp = el('input'); inp.value = v; inp.maxLength = 40; inp.placeholder = 'Choice ' + (i + 1); inp.oninput = () => { S.opts[i] = inp.value; }; w.appendChild(inp); });
+    const row = el('div', 'pe-row'), sel = el('select'); POLL_DUR.forEach(([m, l]) => { const o = el('option', null, l); o.value = m; o.selected = m === S.mins; sel.appendChild(o); }); sel.onchange = () => { S.mins = sel.value; };
+    if (S.opts.length < 4) { const a = el('button', 'pe-b', '+ Add choice'); a.type = 'button'; a.onclick = () => { S.opts.push(''); draw(); }; row.appendChild(a); }
+    const rm = el('button', 'pe-b danger', 'Remove poll'); rm.type = 'button'; rm.onclick = () => { S.on = false; draw(); };
+    row.append(sel, rm); w.appendChild(row); box.appendChild(w);
+  }
+  return { toggle() { S.on = !S.on; draw(); }, get active() { return S.on; }, get() { return { options: S.opts.map(x => x.trim()).filter(Boolean), mins: +S.mins }; }, reset() { S.on = false; S.opts = ['', '']; draw(); } };
+}
+pollEds = { inline: makePoll('inlinePoll'), modal: makePoll('modalPoll') };
+async function pinPost(id) {
+  const { error } = await sb.rpc('pin_post', { p_post: id });
+  if (error) return toast(/function|schema cache|column/i.test(error.message) ? 'Run update10.sql in the Supabase SQL editor first.' : error.message, 'err');
+  toast(id ? 'Pinned to your profile' : 'Unpinned');
+  const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); if (data) Object.assign(me, data);
+  load();
+}
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && (t.id === 'txt' || t.id === 'modalTxt')) { e.preventDefault(); $(t.id === 'txt' ? 'send' : 'modalSend').click(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || !me) return;
+  if (e.key === 'n') { e.preventDefault(); openCompose(); } else if (e.key === '/') { e.preventDefault(); $('searchInput').focus(); }
+});
+
 // character counters on the composers
 ['txt', 'modalTxt'].forEach(id => {
   const t = $(id); if (!t) return;
@@ -4074,32 +4245,39 @@ async function adOverview(pane, quiet) {
 // ---- members
 async function adMembers(pane, selId) {
   adm.tid = null; pane.textContent = '';
-  let users = [], filter = 'all', cur = selId || '';
+  let users = [], filter = 'all', cur = selId || '', curTab = 'profile';
   const fetchUsers = async () => { const { data } = await sb.from('profiles').select('*').order('created_at'); users = data || []; };
   await fetchUsers();
-  const wrap = el('div', 'ad-split'), side = el('div', 'ad-side'), ed = el('div', 'ad-detail'); wrap.append(side, ed); pane.appendChild(wrap);
-  const search = el('input', 'ad-in'); search.placeholder = 'Search members…';
-  const chips = el('div', 'ad-chips'), list = el('div', 'ad-users');
-  [['all', 'All'], ['banned', 'Banned'], ['verified', 'Verified'], ['staff', 'Staff']].forEach(([k, l]) => {
-    const c = el('button', 'ad-chip' + (k === filter ? ' on' : ''), l); c.type = 'button';
-    c.onclick = () => { filter = k; chips.querySelectorAll('.ad-chip').forEach(x => x.classList.toggle('on', x === c)); draw(); }; chips.appendChild(c);
-  });
-  side.append(search, chips, list); search.oninput = () => draw();
+  const wrap = el('div', 'mb'), listV = el('div', 'mb-list'), ed = el('div', 'mb-detail hide'); wrap.append(listV, ed); pane.appendChild(wrap);
+  let sort = 'new', order = [];
+  const isStaffU = u => u.is_admin || u.is_bug_tester;
+  const statusOf = u => isCurrentlyBanned(u) ? ['Banned', 'ban'] : u.under_review ? ['Review', 'warn'] : u.notice_kind === 'warning' ? ['Warned', 'warn'] : u.is_admin ? ['Admin', 'acc'] : u.is_bug_tester ? ['Tester', 'acc'] : u.is_hidden ? ['Hidden', ''] : null;
+  const stats = el('div', 'mb-stats'), tools = el('div', 'mb-tools'), chips = el('div', 'ad-chips'), grid = el('div', 'mb-grid');
+  const search = el('input', 'ad-in'); search.placeholder = 'Search by name or @handle…';
+  const sel = el('select', 'ad-in'); [['new', 'Newest first'], ['old', 'Oldest first'], ['az', 'A to Z'], ['posts', 'Most posts']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; sel.appendChild(o); });
+  tools.append(search, sel); listV.append(stats, tools, chips, grid);
+  search.oninput = () => draw(); sel.onchange = () => { sort = sel.value; draw(); };
+  const FIL = [['all', 'All', () => true], ['banned', 'Banned', isCurrentlyBanned], ['verified', 'Verified', u => getVerifyType(u) !== 'none'], ['staff', 'Staff', isStaffU], ['hidden', 'Hidden', u => !!u.is_hidden]];
+  const postN = u => posts.filter(x => x.user_id === u.id && !x.parent_id).length;
   function draw() {
-    list.textContent = ''; const q = search.value.trim().toLowerCase();
-    const arr = users.filter(u => (filter !== 'banned' || isCurrentlyBanned(u)) && (filter !== 'verified' || getVerifyType(u) !== 'none') && (filter !== 'staff' || u.is_admin || u.is_bug_tester) && (!q || (u.handle + ' ' + u.display_name).toLowerCase().includes(q)));
-    if (!arr.length) { list.appendChild(el('div', 'ad-empty', 'No members match.')); return; }
+    stats.textContent = ''; chips.textContent = ''; grid.textContent = '';
+    [[users.length, 'Members'], [users.filter(FIL[2][2]).length, 'Verified'], [users.filter(isStaffU).length, 'Staff'], [users.filter(isCurrentlyBanned).length, 'Banned']].forEach(([n, l]) => { const d = el('div'); d.append(el('b', null, String(n)), el('span', null, l)); stats.appendChild(d); });
+    FIL.forEach(([k, l, f]) => { const c = el('button', 'ad-chip' + (k === filter ? ' on' : ''), l + ' ' + users.filter(f).length); c.type = 'button'; c.onclick = () => { filter = k; draw(); }; chips.appendChild(c); });
+    const q = search.value.trim().toLowerCase(), f = FIL.find(x => x[0] === filter)[2];
+    const arr = users.filter(u => f(u) && (!q || ((u.handle || '') + ' ' + (u.display_name || '')).toLowerCase().includes(q)));
+    arr.sort(sort === 'old' ? (p, q2) => new Date(p.created_at) - new Date(q2.created_at) : sort === 'az' ? (p, q2) => (p.display_name || '').localeCompare(q2.display_name || '') : sort === 'posts' ? (p, q2) => postN(q2) - postN(p) : (p, q2) => new Date(q2.created_at) - new Date(p.created_at));
+    order = arr.map(u => u.id);
+    if (!arr.length) { grid.appendChild(adEmpty('No members match', 'Try a different search or filter.')); return; }
     arr.forEach(u => {
-      const b = el('button', 'ad-user' + (u.id === cur ? ' on' : '')); b.type = 'button'; b.dataset.id = u.id;
-      const av = avatar(u); av.onclick = null; const t = el('div', 'ad-user-t'), nm = el('div', 'ad-user-n'); nm.appendChild(el('span', null, u.display_name));
-      const vb = verifyBadgeEl(u); if (vb) nm.appendChild(vb); t.append(nm, el('small', null, '@' + u.handle)); b.append(av, t);
-      const tg = isCurrentlyBanned(u) ? ['Banned', 'ban'] : u.under_review ? ['Review', 'warn'] : u.notice_kind === 'warning' ? ['Warned', 'warn'] : u.is_admin ? ['Admin', 'acc'] : u.is_bug_tester ? ['Tester', 'acc'] : u.is_hidden ? ['Hidden', ''] : null;
-      if (tg) b.appendChild(adTag(tg[0], tg[1]));
-      b.onclick = () => { location.hash = '#/admin/members/' + u.id; }; list.appendChild(b);
+      const c = el('button', 'mb-card'); c.type = 'button';
+      const bn = el('div', 'mb-card-b'); if (u.banner_url) bn.style.backgroundImage = `url("${u.banner_url}")`; else bn.style.background = 'linear-gradient(135deg, ' + (u.color || '#38bdf8') + '66, rgba(var(--accent-rgb), .08))';
+      const av = avatar(u); av.onclick = null; const nm = el('div', 'mb-card-n'); nm.appendChild(el('span', null, u.display_name)); const vb = verifyBadgeEl(u); if (vb) nm.appendChild(vb);
+      const ft = el('div', 'mb-card-f'); ft.append(el('span', null, postN(u) + ' posts'), el('span', null, follows.filter(x => x.followee === u.id).length + ' followers')); const tg = statusOf(u); if (tg) ft.appendChild(adTag(tg[0], tg[1]));
+      c.append(bn, av, nm, el('small', null, '@' + u.handle), ft); c.onclick = () => { location.hash = '#/admin/members/' + u.id; }; grid.appendChild(c);
     });
   }
-  adm.select = id => { cur = id; list.querySelectorAll('.ad-user').forEach(x => x.classList.toggle('on', x.dataset.id === id)); form(id); };
-  async function refresh() { await fetchUsers(); draw(); form(cur); load(); }
+  adm.select = id => { cur = id || ''; const has = !!cur && users.some(x => x.id === cur); listV.classList.toggle('hide', has); ed.classList.toggle('hide', !has); if (has) { form(cur); window.scrollTo(0, 0); } else draw(); };
+  async function refresh() { await fetchUsers(); draw(); if (cur) form(cur); load(); }
 
   function form(uid) {
     ed.textContent = ''; const u = users.find(x => x.id === uid);
@@ -4107,7 +4285,10 @@ async function adMembers(pane, selId) {
     const self = u.id === me.id, wasBan = isCurrentlyBanned(u), wasRev = !!u.under_review && !wasBan;
     const S = { name: u.display_name || '', handle: u.handle || '', badge: u.badge || '', vt: getVerifyType(u), aff: u.affiliated_handle || '', bt: u.is_bug_tester ? 'yes' : 'no', hid: u.is_hidden ? 'hidden' : 'visible',
       status: wasBan ? 'ban' : wasRev ? 'review' : 'good', reason: wasBan ? (u.ban_reason || '') : wasRev ? (u.notice_text || '') : '', dur: wasBan ? (u.banned_until ? 'keep' : 'perm') : '24h', n: '3', unit: 'days', abs: '', unban: '', withdraw: false };
-    const root = el('div', 'ad-ed');
+    const root = el('div', 'ad-ed'), nav = el('div', 'mb-nav'), oi = order.indexOf(u.id);
+    const go = d => { const t = order[oi + d]; if (t) location.hash = '#/admin/members/' + t; };
+    const pv = adBtn('‹', 'ghost', () => go(-1)), nx = adBtn('›', 'ghost', () => go(1)); pv.disabled = oi <= 0; nx.disabled = oi < 0 || oi >= order.length - 1; pv.title = 'Previous member'; nx.title = 'Next member';
+    nav.append(adBtn('← All members', 'ghost', () => { location.hash = '#/admin/members'; }), el('span', 'mb-sp'), pv, nx); root.appendChild(nav);
     const hero = el('div', 'ad-hero'), av = avatar(u); av.onclick = null;
     const hn = el('div', 'ad-hero-n'); hn.appendChild(el('span', null, u.display_name)); const vb = verifyBadgeEl(u); if (vb) hn.appendChild(vb);
     const tags = el('div', 'ad-tags');
@@ -4119,10 +4300,20 @@ async function adMembers(pane, selId) {
     const ht = el('div', 'ad-hero-t'), hbody = el('div', 'ad-hero-body'), fs = el('div', 'ad-hero-s'); ht.append(hn, el('small', null, '@' + u.handle), tags); hbody.append(av, ht);
     [[posts.filter(x => x.user_id === u.id && !x.parent_id).length, 'Posts'], [follows.filter(x => x.followee === u.id).length, 'Followers'], [follows.filter(x => x.follower === u.id).length, 'Following']].forEach(([n, l]) => { const d = el('div'); d.append(el('b', null, String(n)), el('span', null, l)); fs.appendChild(d); });
     hero.append(hb, hbody, fs); root.appendChild(hero);
+    const TABS = [['profile', 'Profile'], ['access', 'Badges & access'], ['mod', 'Moderation'], ['posts', 'Posts']], panes = {}, tabBar = el('div', 'mb-tabs');
+    TABS.forEach(([k, l]) => { panes[k] = el('div', 'mb-pane'); const tb = el('button', null, l); tb.type = 'button'; tb.dataset.k = k; tb.onclick = () => showTab(k); tabBar.appendChild(tb); });
+    function showTab(k) { curTab = k; tabBar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === k)); TABS.forEach(([t]) => panes[t].classList.toggle('hide', t !== k)); }
+    if (wasBan || wasRev) tabBar.children[2].appendChild(el('i', 'mb-dot'));
+    root.appendChild(tabBar); TABS.forEach(([k]) => root.appendChild(panes[k]));
+    const kv = el('div', 'mb-kv'); [['Joined', u.created_at ? fmtDT(u.created_at) : 'Unknown'], ['User ID', u.id], ['Bio', u.bio || 'No bio']].forEach(([k, v]) => { const d = el('div'); d.append(el('span', null, k), el('b', null, v)); kv.appendChild(d); });
+    const up = posts.filter(x => x.user_id === u.id).slice(0, 12);
+    if (!up.length) panes.posts.appendChild(adEmpty('No posts yet', 'Nothing to moderate here.'));
+    up.forEach(x => { const c = el('div', 'ad-card'), h = el('div', 'ad-row'); h.append(adTag(x.parent_id ? 'Reply' : 'Post', 'acc'), el('span', 'ad-m', ago(x.created_at))); c.append(h, el('div', 'ad-quote', (x.body || '(media)').slice(0, 240)));
+      const ac = el('div', 'ad-act'); ac.append(adBtn('View', 'ghost', () => openPostDetail(x.id)), adBtn('Delete', 'danger', () => adConfirm('Delete this post?', 'It is removed for everyone.', 'Delete post', true, async () => { const { error } = await sb.from('posts').delete().eq('id', x.id); if (error) throw error; toast('Post deleted'); await refresh(); }))); c.appendChild(ac); panes.posts.appendChild(c); });
 
     const inName = el('input', 'ad-in'); inName.value = S.name; inName.maxLength = 50; inName.oninput = () => { S.name = inName.value; recompute(); };
     const inHandle = el('input', 'ad-in'); inHandle.value = S.handle; inHandle.maxLength = 20; inHandle.spellcheck = false; inHandle.oninput = () => { S.handle = inHandle.value; recompute(); };
-    const g1 = el('div', 'ad-grid'); g1.append(adField('Display name', inName), adField('Username', adAt(inHandle))); root.appendChild(adSec('Identity', g1));
+    const g1 = el('div', 'ad-grid'); g1.append(adField('Display name', inName), adField('Username', adAt(inHandle))); panes.profile.appendChild(adSec('Identity', g1)); panes.profile.appendChild(adSec('Account', kv));
 
     const inBadge = el('input', 'ad-in'); inBadge.value = S.badge; inBadge.maxLength = 20; inBadge.placeholder = 'e.g. Mod, VIP'; inBadge.oninput = () => { S.badge = inBadge.value; recompute(); };
     const inAff = el('input', 'ad-in'); inAff.value = S.aff; inAff.placeholder = 'org_handle (optional)'; inAff.oninput = () => { S.aff = inAff.value; recompute(); };
@@ -4130,7 +4321,7 @@ async function adMembers(pane, selId) {
     const sec2 = adSec('Badges & visibility', g2, adField('Verification', adSeg([['none', 'None'], ['blue', 'Blue'], ['gold', 'Gold']], S.vt, v => { S.vt = v; recompute(); })));
     if (!u.is_admin) sec2.appendChild(adField('Bug tester', adSeg([['no', 'Off'], ['yes', 'Bug tester']], S.bt, v => { S.bt = v; recompute(); }), 'Can use bug tickets, no admin access.'));
     sec2.appendChild(adField('Visibility', adSeg([['visible', 'Visible'], ['hidden', 'Hidden']], S.hid, v => { S.hid = v; recompute(); }), 'Hidden accounts look like they don’t exist to everyone but admins and the owner.'));
-    root.appendChild(sec2);
+    panes.access.appendChild(sec2);
 
     let pReason, pDur, pUnban, pWithdraw, lblReason, taReason, chipsEl, customEl, preview;
     const sec3 = adSec('Moderation');
@@ -4155,7 +4346,7 @@ async function adMembers(pane, selId) {
       const wl = el('label', 'ad-check'); wl.append(cb, el('span', null, 'Withdraw the pending ' + (u.notice_kind || 'notice') + ' (not acknowledged yet)')); pWithdraw = wl;
       sec3.append(pReason, pDur, pUnban, pWithdraw);
     }
-    root.appendChild(sec3);
+    panes.mod.appendChild(sec3);
 
     function getUntil() {
       if (S.dur === 'perm') return null; if (S.dur === 'keep') return u.banned_until;
@@ -4176,7 +4367,7 @@ async function adMembers(pane, selId) {
           async () => { const { error } = await sb.rpc('admin_reset_profile', { target: u.id }); if (error) throw error; toast('Profile reset'); await refresh(); });
       });
       const dz = el('div', 'ad-row'); dz.style.justifyContent = 'space-between'; const dt = el('div'); dt.innerHTML = '<b>Reset profile</b><div class="ad-m">Wipes username, display name, bio, avatar and banner.</div>'; dz.append(dt, rb);
-      const dzs = adSec('Danger zone', dz); dzs.classList.add('danger'); root.appendChild(dzs);
+      const dzs = adSec('Danger zone', dz); dzs.classList.add('danger'); panes.mod.appendChild(dzs);
     }
     const bar = el('div', 'ad-save'), dirty = el('span', 'ad-m', 'No changes'), discard = adBtn('Discard', 'ghost', () => form(u.id)), save = adBtn('Save changes');
     dirty.style.marginRight = 'auto'; bar.append(dirty, discard, save); root.appendChild(bar);
@@ -4223,9 +4414,9 @@ async function adMembers(pane, selId) {
       toast(p.notice_kind === 'warning' ? 'Warning sent to @' + u.handle : p.is_banned === true ? '@' + u.handle + ' was banned' : p.notice_kind === 'unban' ? '@' + u.handle + ' was unbanned' : 'Changes saved');
       await refresh();
     };
-    ed.appendChild(root); syncMod(); recompute();
+    ed.appendChild(root); syncMod(); recompute(); showTab(curTab);
   }
-  draw(); form(cur);
+  draw(); adm.select(cur);
 }
 
 // ---- reports
