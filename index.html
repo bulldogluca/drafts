@@ -1892,6 +1892,40 @@ a.tag:hover, a.bio-link:hover { text-decoration: underline; }
   white-space: pre-wrap;
   overflow-x: hidden;
 }
+
+/* ===== admin console: flat / utilitarian ===== */
+.admin-panel { width: min(1040px, 96vw); height: min(760px, 92vh); border-radius: 12px; background: var(--card); border: 1px solid var(--border-strong); box-shadow: 0 24px 64px rgba(0,0,0,.55); }
+[data-theme="light"] .admin-panel { box-shadow: 0 24px 64px rgba(15,23,42,.18); }
+.adm-head { padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.adm-brand { gap: 12px; }
+.adm-shield { width: 32px; height: 32px; border-radius: 8px; background: var(--input-bg); color: var(--text); border: 1px solid var(--border-strong); box-shadow: none; }
+.adm-shield svg { width: 17px; height: 17px; }
+.adm-brand h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.adm-brand p { font-size: 12.5px; margin-top: 1px; }
+
+/* tabs */
+.adm-tabs { gap: 2px; padding: 0; background: none; border: 0; border-radius: 0; }
+.adm-tabs button { padding: 6px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 500; }
+.adm-tabs button:hover { background: var(--hover); }
+.adm-tabs button.on { background: var(--hover); color: var(--text); box-shadow: none; }
+.adm-pill { min-width: 18px; height: 18px; border-radius: 4px; font-size: 11px; animation: none; }
+
+#admList { padding: 16px 20px 20px; gap: 14px; }
+
+/* stats: one bordered strip instead of four tinted cards */
+.adm-stats { gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.adm-stat { display: block; padding: 12px 16px; background: none; border: 0; border-right: 1px solid var(--border); border-radius: 0; animation: none; }
+.adm-stat:last-child { border-right: 0; }
+.adm-stat:hover { transform: none; border-color: var(--border); }
+.adm-stat-ico { display: none; }
+.adm-stat b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.adm-stat span { font-size: 12px; font-weight: 500; }
+
+/* member list */
+.adm-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 12px; }
+.adm-side { padding: 8px; gap: 8px; border-radius: 8px; background: none; }
+.adm-search svg { width: 15px; height: 15px; left: 11px; }
+.adm-search input { height: 34px;
 </style>
 </head>
 <body>
