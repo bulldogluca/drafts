@@ -2332,6 +2332,123 @@ img.emoji { display: inline-block; width: 1.25em; height: 1.25em; margin: 0 .04e
 .dm-eb { min-width: 0; min-height: 0; }
 .dm-etabs { overflow-x: hidden; }   /* 9–10 category tabs: shrink to fit instead of hiding the last ones off-screen */
 .dm-etab { flex: 1 1 0; width: auto; min-width: 0; padding: 0; }
+
+/* ===== Admin redesign v2 (additive; every selector is scoped under #adminPage and prefixed adx-) ===== */
+#adminPage .adx { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 100vh; }
+#adminPage .adx-side { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; gap: 14px; padding: 18px 12px; border-right: 1px solid var(--border); background: var(--bg-elevated); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow-y: auto; }
+#adminPage .adx-brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 6px; min-width: 0; }
+#adminPage .adx-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--accent); background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .3); }
+#adminPage .adx-ico svg { width: 20px; height: 20px; }
+#adminPage .adx-brand-t { display: grid; min-width: 0; line-height: 1.2; }
+#adminPage .adx-brand-t b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#adminPage .adx-brand-t small { color: var(--muted); font-size: 12px; }
+#adminPage .adx-nav { display: flex; flex-direction: column; gap: 2px; }
+#adminPage .adx-grp { margin: 14px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+#adminPage .adx-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 14.5px; font-weight: 600; text-align: left; transition: background .15s, color .15s; }
+#adminPage .adx-item svg { width: 19px; height: 19px; flex: none; }
+#adminPage .adx-item .adx-lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#adminPage .adx-item:hover { background: var(--hover); color: var(--text); }
+#adminPage .adx-item.on { color: var(--text); font-weight: 700; background: rgba(var(--accent-rgb), .12); }
+#adminPage .adx-item.on svg { color: var(--accent); }
+#adminPage .adx-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#adminPage .adx-main { min-width: 0; }
+#adminPage .adx-head { padding: 22px 28px 0; }
+#adminPage .adx-head h1 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+#adminPage .adx-head p { margin-top: 2px; color: var(--muted); font-size: 13.5px; }
+#adminPage .adx-main .ad-body { max-width: 1100px; padding: 18px 28px 64px; }
+
+/* tablet: icon rail */
+@media (max-width: 1100px) and (min-width: 861px) {
+  #adminPage .adx { grid-template-columns: 64px minmax(0, 1fr); }
+  #adminPage .adx-side { padding: 14px 8px; align-items: center; }
+  #adminPage .adx-brand { padding: 2px 0 6px; } #adminPage .adx-brand-t, #adminPage .adx-grp, #adminPage .adx-item .adx-lbl { display: none; }
+  #adminPage .adx-nav { align-items: center; margin-top: 6px; } #adminPage .adx-item { width: 44px; justify-content: center; padding: 0; }
+  #adminPage .adx-item .ad-pill { position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+}
+/* phone / narrow: horizontal segmented bar */
+@media (max-width: 860px) {
+  #adminPage .adx { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  #adminPage .adx-side { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; align-items: center; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+  #adminPage .adx-brand, #adminPage .adx-grp { display: none; }
+  #adminPage .adx-nav { flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  #adminPage .adx-nav::-webkit-scrollbar { display: none; }
+  #adminPage .adx-item { width: auto; flex: none; height: 36px; padding: 0 14px; gap: 8px; border-radius: 999px; border: 1px solid var(--border); }
+  #adminPage .adx-item.on { border-color: rgba(var(--accent-rgb), .45); }
+  #adminPage .adx-head { padding: 16px 16px 0; } #adminPage .adx-head h1 { font-size: 20px; }
+  #adminPage .adx-main .ad-body { padding: 14px 14px 72px; }
+}
+
+/* shared primitive: loading skeleton (tokens only; reduced motion is already handled globally) */
+#adminPage .adx-skel-wrap { display: grid; gap: 12px; }
+#adminPage .adx-skel { height: 76px; border-radius: 16px; border: 1px solid var(--border); background: linear-gradient(90deg, var(--card) 25%, var(--hover) 50%, var(--card) 75%); background-size: 200% 100%; animation: adxShimmer 1.3s linear infinite; }
+@keyframes adxShimmer { to { background-position: -200% 0; } }
+
+/* overview */
+#adminPage .ad-hello.adx-strip { justify-content: flex-start; gap: 12px; padding: 0; margin-bottom: 14px; border: 0; background: none; border-radius: 0; }
+#adminPage .adx-strip p { margin: 0; color: var(--muted); font-size: 13px; }
+#adminPage .ad-stats.adx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#adminPage .adx-stats .ad-stat { padding: 14px; gap: 12px; min-width: 0; }
+#adminPage .adx-stats .ad-stat i { width: 36px; height: 36px; }
+#adminPage .adx-stats .ad-stat > div { min-width: 0; } #adminPage .adx-stats .ad-stat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+@media (max-width: 560px) { #adminPage .ad-stats.adx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } #adminPage .adx-stats .ad-stat { flex-direction: column; align-items: flex-start; gap: 8px; } }
+#adminPage .adx-cols { align-items: stretch; }
+#adminPage .adx-cols .ad-panel { align-self: stretch; display: flex; flex-direction: column; }
+#adminPage .adx-cols .ad-panel-b { flex: 1; display: flex; flex-direction: column; }
+#adminPage .adx-cols .ad-panel-b > .ad-empty { margin: auto; }
+#adminPage .adx-cols .ad-panel-h { background: none; }
+#adminPage .adx-cols .ad-panel-h h3 { font-size: 14px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--text); }
+#adminPage .adx-cols .ad-panel-b > .ad-log { margin: 0; padding: 12px 18px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+#adminPage .adx-cols .ad-panel-b > .ad-log:last-child { border-bottom: 0; }
+@media (max-width: 860px) { #adminPage .adx-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Admin redesign v2, stage 5-9 (additive) ===== */
+/* wider workspace on admin pages only; the app sidebar column stays 275px / 88px */
+body.on-admin .layout { max-width: 1560px; }
+#adminPage .adx-rail-btn { margin-top: auto; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+#adminPage .adx-rail-btn:hover { background: var(--hover); color: var(--text); } #adminPage .adx-rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#adminPage .adx-rail-btn svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
+@media (min-width: 861px) {
+  #adminPage .adx.rail { grid-template-columns: 64px minmax(0, 1fr); }
+  #adminPage .adx.rail .adx-side { padding: 14px 8px; align-items: center; }
+  #adminPage .adx.rail .adx-brand { padding: 2px 0 6px; } #adminPage .adx.rail .adx-brand-t, #adminPage .adx.rail .adx-grp, #adminPage .adx.rail .adx-lbl, #adminPage .adx.rail .adx-rail-btn span { display: none; }
+  #adminPage .adx.rail .adx-nav { align-items: center; margin-top: 6px; } #adminPage .adx.rail .adx-item { width: 44px; justify-content: center; padding: 0; }
+  #adminPage .adx.rail .adx-item .ad-pill { position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+  #adminPage .adx.rail .adx-rail-btn { width: 44px; justify-content: center; padding: 0; } #adminPage .adx.rail .adx-rail-btn svg { transform: rotate(180deg); }
+}
+@media (max-width: 1100px) { #adminPage .adx-rail-btn { display: none; } }
+@media (max-width: 860px) { #adminPage .adx-rail-btn { display: none; } }
+
+/* shared list surface (reports, tickets, activity) */
+#adminPage .adx-list { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--card); margin-top: 6px; }
+#adminPage .adx-list:empty { display: none; }
+#adminPage .adx-list > .ad-card { display: block; width: 100%; margin: 0; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; text-align: left; box-shadow: none; }
+#adminPage .adx-list > .ad-card.ad-log { display: flex; padding: 12px 18px; }
+#adminPage .adx-list > .ad-card:last-child { border-bottom: 0; }
+#adminPage .adx-list > .ad-card.click:hover { background: var(--hover); }
+#adminPage .adx-list > .ad-empty { padding: 40px 16px; }
+#adminPage .adx-foot { display: flex; justify-content: center; padding: 14px 0 0; } #adminPage .adx-foot:empty { display: none; }
+#adminPage .ad-tag.mute { opacity: .75; }
+
+/* members: table view + toolbar */
+#adminPage .mb-tools { grid-template-columns: minmax(0, 1fr) 170px auto; align-items: center; }
+#adminPage .mb-tools .ad-seg { margin: 0; }
+@media (max-width: 700px) { #adminPage .mb-tools { grid-template-columns: minmax(0, 1fr); } }
+#adminPage .adx-tblwrap { border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; background: var(--card); }
+#adminPage .adx-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+#adminPage .adx-tbl th { padding: 10px 16px; text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+#adminPage .adx-tbl td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+#adminPage .adx-tbl tr:last-child td { border-bottom: 0; }
+#adminPage .adx-tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+#adminPage .adx-trow { cursor: pointer; transition: background .12s; } #adminPage .adx-trow:hover { background: var(--hover); }
+#adminPage .adx-trow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#adminPage .adx-who { display: flex; align-items: center; gap: 12px; min-width: 200px; } #adminPage .adx-who .avatar { width: 38px; height: 38px; flex: none; }
+#adminPage .adx-who-t { display: grid; min-width: 0; line-height: 1.3; } #adminPage .adx-who-t small { color: var(--muted); }
+#adminPage .adx-who-n { display: flex; align-items: center; gap: 4px; font-weight: 700; } #adminPage .adx-who-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { #adminPage .c-join, #adminPage .c-fol { display: none; } #adminPage .adx-tbl th, #adminPage .adx-tbl td { padding: 10px 12px; } }
+@media (max-width: 460px) { #adminPage .c-posts { display: none; } }
+
+/* site: banner preview */
+#adminPage .adx-pv { border: 1px solid var(--border); border-radius: 12px; } #adminPage .adx-pv.empty { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -5096,15 +5213,36 @@ function adminRoute(hash) {
   showAdmin(me.is_admin ? (ADM_TABS.some(t => t[0] === tab) ? tab : 'overview') : 'tickets', id || '');
   return true;
 }
+// sidebar groups, page headers and icons for the admin nav (routes/tabs themselves are still ADM_TABS)
+const ADX_GROUPS = [[null, ['overview']], ['Moderation', ['reports', 'members']], ['Operations', ['tickets']], ['System', ['activity', 'site']]];
+const ADX_META = { overview: ['Overview', 'What needs attention right now'], members: ['Members', 'Profiles, badges and moderation'], reports: ['Reports', 'Posts and profiles flagged by members'],
+  tickets: ['Tickets', 'Bugs and issues tracked by the team'], activity: ['Activity', 'Recent admin actions'], site: ['Site', 'Maintenance mode and announcement banner'] };
+const ADX_ICO = {
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  members: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  reports: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  tickets: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M5 9l3 2M19 9l-3 2M5 15h3M19 15h-3"/>',
+  activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  site: '<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>' };
 function adTabs() {
   const box = $('adTabs'); if (!box) return; box.textContent = '';
-  (me.is_admin ? ADM_TABS : [['tickets', 'Tickets']]).forEach(([k, l]) => {
-    const b = el('button', adm.tab === k ? 'on' : '', l); b.type = 'button';
-    const n = k === 'reports' ? reportCount : k === 'tickets' ? tkOpen : 0;
-    if (n) b.appendChild(el('span', 'ad-pill' + (k === 'reports' ? ' red' : ''), n > 99 ? '99+' : String(n)));
-    b.onclick = () => openAdmin(k); box.appendChild(b);
+  const allowed = me.is_admin ? ADM_TABS : [['tickets', 'Tickets']], lbl = Object.fromEntries(allowed);
+  ADX_GROUPS.forEach(([g, keys]) => {
+    const ks = keys.filter(k => lbl[k]); if (!ks.length) return;
+    if (g) box.appendChild(el('span', 'adx-grp', g));
+    ks.forEach(k => {
+      const b = el('button', 'adx-item' + (adm.tab === k ? ' on' : '')); b.type = 'button'; b.title = lbl[k];
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ADX_ICO[k] + '</svg>';
+      b.appendChild(el('span', 'adx-lbl', lbl[k]));
+      if (adm.tab === k) b.setAttribute('aria-current', 'page');
+      const n = k === 'reports' ? reportCount : k === 'tickets' ? tkOpen : 0;
+      if (n) b.appendChild(el('span', 'ad-pill' + (k === 'reports' ? ' red' : ''), n > 99 ? '99+' : String(n)));
+      b.onclick = () => openAdmin(k); box.appendChild(b);
+    });
   });
 }
+// loading placeholder (skeleton rows) used by admin pages instead of a bare "Loading…"
+const adSkel = (n = 3) => { const w = el('div', 'adx-skel-wrap'); w.setAttribute('aria-busy', 'true'); for (let i = 0; i < n; i++) w.appendChild(el('div', 'adx-skel')); return w; };
 const ADM_VIEWS = { overview: (p, i, q) => adOverview(p, q), members: (p, i) => adMembers(p, i), reports: (p, i, q) => adReports(p, q), tickets: (p, i) => adTickets(p, i), activity: p => adActivity(p), site: p => adSite(p) };
 function showAdmin(tab, id) {
   const pg = $('adminPage'), same = admOn && adm.tab === tab;
@@ -5112,10 +5250,17 @@ function showAdmin(tab, id) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.id === 'admBtn'));
   if (!pg.dataset.ready) {
     pg.dataset.ready = '1';
-    pg.innerHTML = `<div class="ad-top"><div class="ad-head"><div class="ad-ico">${ADI_SHIELD}</div><div><h1 id="adTitle"></h1><p>Moderation, tickets and site settings</p></div></div><div class="ad-tabs" id="adTabs"></div></div><div class="ad-body" id="adBody"></div>`;
+    pg.innerHTML = `<div class="adx"><aside class="adx-side"><div class="adx-brand"><div class="adx-ico">${ADI_SHIELD}</div><div class="adx-brand-t"><b id="adTitle"></b><small>Drafts</small></div></div><nav class="adx-nav" id="adTabs" aria-label="Admin sections"></nav><button class="adx-rail-btn" id="adRail" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Collapse</span></button></aside><div class="adx-main"><header class="adx-head"><h1 id="adPageT"></h1><p id="adPageS"></p></header><div class="ad-body" id="adBody"></div></div></div>`;
+  }
+  if (!pg.dataset.rail) {
+    pg.dataset.rail = '1'; let rail = false; try { rail = localStorage.getItem('drafts_adx_rail') === '1'; } catch (e) {}
+    const ax = pg.querySelector('.adx'), rb = $('adRail');
+    const setRail = v => { rail = v; ax.classList.toggle('rail', v); rb.setAttribute('aria-pressed', String(v)); rb.title = v ? 'Expand sidebar' : 'Collapse sidebar'; try { localStorage.setItem('drafts_adx_rail', v ? '1' : '0'); } catch (e) {} };
+    rb.onclick = () => setRail(!rail); ax.classList.toggle('rail', rail); rb.setAttribute('aria-pressed', String(rail)); rb.title = rail ? 'Expand sidebar' : 'Collapse sidebar';
   }
   $('adTitle').textContent = me.is_admin ? 'Admin console' : 'Bug tickets';
   adm.tab = tab; adTabs();
+  { const m = ADX_META[tab] || ADX_META.overview; $('adPageT').textContent = m[0]; $('adPageS').textContent = m[1]; }
   const live = { overview: 1, reports: 1, tickets: 1 };
   admHook = t => { adTabs(); if (live[adm.tab] && (t === adm.tab || adm.tab === 'overview') && !adm.tid) ADM_VIEWS[adm.tab]($('adBody'), adm.id, true); };
   if (same && tab === 'members' && adm.select) { adm.id = id; adm.select(id); return; }
@@ -5127,7 +5272,7 @@ function showAdmin(tab, id) {
 // ---- overview
 async function adOverview(pane, quiet) {
   adm.tid = null;
-  if (!quiet) { pane.textContent = ''; pane.appendChild(el('div', 'ad-empty', 'Loading…')); }
+  if (!quiet) { pane.textContent = ''; pane.appendChild(adSkel(4)); }
   const [rp, tk, au] = await Promise.all([
     sb.from('reports').select('*').or('resolved.is.null,resolved.eq.false').order('created_at', { ascending: false }).limit(4),
     sb.from('tickets').select('*').in('status', ['open', 'progress']).order('id', { ascending: false }).limit(4),
@@ -5135,7 +5280,7 @@ async function adOverview(pane, quiet) {
   await loadMaint();
   const users = Object.values(profilesById);
   pane.textContent = '';
-  const stats = el('div', 'ad-stats');
+  const stats = el('div', 'ad-stats adx-stats');
   [[users.length, 'Members', 'members'], [users.filter(u => getVerifyType(u) !== 'none').length, 'Verified', 'members'], [users.filter(isCurrentlyBanned).length, 'Banned', 'members'],
    [reportCount, 'Open reports', 'reports'], [tkOpen, 'Open tickets', 'tickets'], [maint.on ? 'On' : 'Off', 'Maintenance', 'site']].forEach(([n, l, tab]) => {
     const c = el('button', 'ad-stat'); c.type = 'button';
@@ -5145,38 +5290,54 @@ async function adOverview(pane, quiet) {
     const tx = el('div'); const nb = el('b', null, '0'); if (typeof n === 'number') animNum(nb, n); else nb.textContent = n; tx.append(nb, el('span', null, l)); c.append(ic, tx); c.onclick = () => openAdmin(tab); stats.appendChild(c);
   });
   const todo = reportCount + tkOpen, hi = el('div', 'ad-hello'), ht = el('div');
-  ht.append(el('h2', null, 'Welcome back, ' + (me.display_name || me.handle)), el('p', null, 'Here’s what’s happening on Drafts right now.'));
+  ht.append(el('p', null, 'Signed in as ' + (me.display_name || me.handle)));
   const stt = el('span', 'ad-status' + (todo ? ' warn' : '')); stt.append(el('i'), document.createTextNode(todo ? todo + (todo === 1 ? ' item needs' : ' items need') + ' attention' : 'Everything looks calm'));
-  hi.append(ht, stt); pane.append(hi, stats);
-  const cols = el('div', 'ad-cols'), col = (t, tab) => { const c = el('div', 'ad-panel'), h = el('div', 'ad-panel-h'), b = el('div', 'ad-panel-b'), a = el('button', 'ad-link', 'View all →'); a.type = 'button'; a.onclick = () => openAdmin(tab); h.append(el('h3', null, t), a); c.append(h, b); cols.appendChild(c); return b; };
+  hi.classList.add('adx-strip'); hi.append(stt, ht); pane.append(hi, stats);
+  const cols = el('div', 'ad-cols adx-cols'), col = (t, tab) => { const c = el('div', 'ad-panel'), h = el('div', 'ad-panel-h'), b = el('div', 'ad-panel-b'), a = el('button', 'ad-link', 'View all →'); a.type = 'button'; a.onclick = () => openAdmin(tab); h.append(el('h3', null, t), a); c.append(h, b); cols.appendChild(c); return b; };
   const cr = col('Open reports', 'reports'), ct = col('Open tickets', 'tickets'), ca = col('Recent activity', 'activity');
   const rows = d => d.data || [];
   if (!rows(rp).length) cr.appendChild(adEmpty('All clear', 'No reports waiting.'));
   rows(rp).forEach(r => { const c = el('button', 'ad-card click'); c.type = 'button'; c.append(el('div', 'ad-t', r.post_id ? 'Reported post' : 'Reported profile'), el('div', 'ad-m', r.reason.slice(0, 90) + ' · ' + ago(r.created_at))); c.onclick = () => openAdmin('reports'); cr.appendChild(c); });
-  if (!rows(tk).length) ct.appendChild(adEmpty('No open tickets', ''));
+  if (!rows(tk).length) ct.appendChild(adEmpty('No open tickets', 'Nothing waiting on the team.'));
   rows(tk).forEach(r => { const c = el('button', 'ad-card click'); c.type = 'button'; const h = el('div', 'ad-row'); h.append(el('span', 'ad-id', tkId(r.id)), el('span', 'ad-t', r.title)); c.append(h, el('div', 'ad-m', who(r.reporter) + ' · ' + ago(r.created_at))); c.onclick = () => openAdmin('tickets', r.id); ct.appendChild(c); });
-  rows(au).forEach(r => ca.appendChild(auditRow(r)));
-  if (!rows(au).length) ca.appendChild(adEmpty('Nothing logged yet', ''));
+  rows(au).forEach(r => ca.appendChild(auditRow(r, true)));
+  if (!rows(au).length) ca.appendChild(adEmpty('Nothing logged yet', 'Admin actions will show up here.'));
   pane.appendChild(cols);
 }
 
 // ---- members
 async function adMembers(pane, selId) {
-  adm.tid = null; pane.textContent = '';
+  adm.tid = null; pane.textContent = ''; pane.appendChild(adSkel(4));
+  if (!adm.mv) adm.mv = window.matchMedia('(min-width: 861px)').matches ? 'table' : 'grid';
   let users = [], filter = 'all', cur = selId || '', curTab = 'profile';
   const fetchUsers = async () => { const { data } = await sb.from('profiles').select('*').order('created_at'); users = data || []; };
   await fetchUsers();
-  const wrap = el('div', 'mb'), listV = el('div', 'mb-list'), ed = el('div', 'mb-detail hide'); wrap.append(listV, ed); pane.appendChild(wrap);
+  const wrap = el('div', 'mb'), listV = el('div', 'mb-list'), ed = el('div', 'mb-detail hide'); wrap.append(listV, ed); pane.textContent = ''; pane.appendChild(wrap);
   let sort = 'new', order = [];
   const isStaffU = u => u.is_admin || u.is_bug_tester;
   const statusOf = u => isCurrentlyBanned(u) ? ['Banned', 'ban'] : u.under_review ? ['Review', 'warn'] : u.notice_kind === 'warning' ? ['Warned', 'warn'] : u.is_admin ? ['Admin', 'acc'] : u.is_bug_tester ? ['Tester', 'acc'] : u.is_hidden ? ['Hidden', ''] : null;
   const stats = el('div', 'mb-stats'), tools = el('div', 'mb-tools'), chips = el('div', 'ad-chips'), grid = el('div', 'mb-grid');
   const search = el('input', 'ad-in'); search.placeholder = 'Search by name or @handle…';
   const sel = el('select', 'ad-in'); [['new', 'Newest first'], ['old', 'Oldest first'], ['az', 'A to Z'], ['posts', 'Most posts']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; sel.appendChild(o); });
-  tools.append(search, sel); listV.append(stats, tools, chips, grid);
+  tools.append(search, sel, adSeg([['table', 'Table'], ['grid', 'Cards']], adm.mv, v => { adm.mv = v; draw(); })); listV.append(stats, tools, chips, grid);
   search.oninput = () => draw(); sel.onchange = () => { sort = sel.value; draw(); };
   const FIL = [['all', 'All', () => true], ['banned', 'Banned', isCurrentlyBanned], ['verified', 'Verified', u => getVerifyType(u) !== 'none'], ['staff', 'Staff', isStaffU], ['hidden', 'Hidden', u => !!u.is_hidden]];
   const postN = u => posts.filter(x => x.user_id === u.id && !x.parent_id).length;
+  const memberTable = arr => {
+    const t = el('table', 'adx-tbl'), hd = el('thead'), hr = el('tr'), tb = el('tbody');
+    [['Member', ''], ['Status', ''], ['Posts', 'c-posts num'], ['Followers', 'c-fol num'], ['Joined', 'c-join']].forEach(([l, c]) => { const th = el('th', c, l); th.scope = 'col'; hr.appendChild(th); });
+    hd.appendChild(hr);
+    arr.forEach(u => {
+      const tr = el('tr', 'adx-trow'), go = () => { location.hash = '#/admin/members/' + u.id; }; tr.tabIndex = 0; tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); };
+      const c1 = el('td', 'adx-who'), av = avatar(u); av.onclick = null; const tx = el('div', 'adx-who-t'), nm = el('div', 'adx-who-n'); nm.appendChild(el('span', null, u.display_name)); const vb = verifyBadgeEl(u); if (vb) nm.appendChild(vb);
+      tx.append(nm, el('small', null, '@' + u.handle)); c1.append(av, tx);
+      const c2 = el('td'), tg = statusOf(u); c2.appendChild(tg ? adTag(tg[0], tg[1]) : el('span', 'ad-m', 'Active'));
+      tr.append(c1, c2, el('td', 'c-posts num', String(postN(u))), el('td', 'c-fol num', String(follows.filter(x => x.followee === u.id).length)),
+        el('td', 'c-join ad-m', u.created_at ? new Date(u.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : ''));
+      tb.appendChild(tr);
+    });
+    t.append(hd, tb); return t;
+  };
   function draw() {
     stats.textContent = ''; chips.textContent = ''; grid.textContent = '';
     [[users.length, 'Members'], [users.filter(FIL[2][2]).length, 'Verified'], [users.filter(isStaffU).length, 'Staff'], [users.filter(isCurrentlyBanned).length, 'Banned']].forEach(([n, l]) => { const d = el('div'); d.append(el('b', null, String(n)), el('span', null, l)); stats.appendChild(d); });
@@ -5186,6 +5347,8 @@ async function adMembers(pane, selId) {
     arr.sort(sort === 'old' ? (p, q2) => new Date(p.created_at) - new Date(q2.created_at) : sort === 'az' ? (p, q2) => (p.display_name || '').localeCompare(q2.display_name || '') : sort === 'posts' ? (p, q2) => postN(q2) - postN(p) : (p, q2) => new Date(q2.created_at) - new Date(p.created_at));
     order = arr.map(u => u.id);
     if (!arr.length) { grid.appendChild(adEmpty('No members match', 'Try a different search or filter.')); return; }
+    if (adm.mv === 'table') { grid.className = 'adx-tblwrap'; grid.appendChild(memberTable(arr)); return; }
+    grid.className = 'mb-grid';
     arr.forEach(u => {
       const c = el('button', 'mb-card'); c.type = 'button';
       const bn = el('div', 'mb-card-b'); if (u.banner_url) bn.style.backgroundImage = `url("${u.banner_url}")`; else bn.style.background = 'linear-gradient(135deg, ' + (u.color || '#38bdf8') + '66, rgba(var(--accent-rgb), .08))';
@@ -5340,7 +5503,7 @@ async function adMembers(pane, selId) {
 // ---- reports
 async function adReports(pane, quiet) {
   adm.tid = null;
-  if (!quiet) { pane.textContent = ''; pane.appendChild(el('div', 'ad-empty', 'Loading reports…')); }
+  if (!quiet) { pane.textContent = ''; pane.appendChild(adSkel(3)); }
   const { data, error } = await sb.from('reports').select('*').order('created_at', { ascending: false }).limit(150);
   const frag = document.createDocumentFragment();
   if (error) frag.appendChild(adEmpty('Could not load reports', error.message));
@@ -5349,7 +5512,14 @@ async function adReports(pane, quiet) {
     const bar = el('div', 'ad-chips'); bar.style.marginTop = '0';
     [['open', 'Open'], ['resolved', 'Resolved']].forEach(([k, l]) => { const c = el('button', 'ad-chip' + (adm.rf === k ? ' on' : ''), l + ' ' + all.filter(r => !!r.resolved === (k === 'resolved')).length); c.type = 'button'; c.onclick = () => { adm.rf = k; adReports(pane, true); }; bar.appendChild(c); });
     frag.appendChild(bar);
-    const rows = all.filter(r => !!r.resolved === (adm.rf === 'resolved'));
+    const inSt = all.filter(r => !!r.resolved === (adm.rf === 'resolved')), reasons = [...new Set(inSt.map(r => r.reason).filter(Boolean))];
+    if (adm.rr !== 'all' && !reasons.includes(adm.rr)) adm.rr = 'all';
+    if (reasons.length > 1) {
+      const rb = el('div', 'ad-chips'); rb.style.marginTop = '0';
+      [['all', 'All reasons'], ...reasons.map(x => [x, x])].forEach(([k, l]) => { const c = el('button', 'ad-chip' + (adm.rr === k ? ' on' : ''), l); c.type = 'button'; c.onclick = () => { adm.rr = k; adReports(pane, true); }; rb.appendChild(c); });
+      frag.appendChild(rb);
+    }
+    const rows = inSt.filter(r => adm.rr === 'all' || r.reason === adm.rr), list = el('div', 'adx-list'); frag.appendChild(list);
     if (!rows.length) frag.appendChild(adEmpty(adm.rf === 'open' ? 'All clear' : 'Nothing resolved yet', adm.rf === 'open' ? 'No reports waiting for review.' : ''));
     rows.forEach(r => {
       const post = r.post_id && posts.find(x => x.id === r.post_id), tp = r.profile_id && profilesById[r.profile_id];
@@ -5359,10 +5529,10 @@ async function adReports(pane, quiet) {
       const act = el('div', 'ad-act'), target = post ? post.user_id : r.profile_id;
       act.appendChild(adBtn('View', 'ghost', () => { if (post) openPostDetail(post.id); else if (tp) openProfile(tp.handle); }));
       if (target && profilesById[target]) act.appendChild(adBtn('Moderate user', 'ghost', () => openAdmin('members', target)));
-      act.appendChild(adBtn(r.resolved ? 'Reopen' : 'Resolve', '', async () => { await sb.from('reports').update({ resolved: !r.resolved }).eq('id', r.id); toast(r.resolved ? 'Report reopened' : 'Report resolved'); adReports(pane, true); }));
+      act.appendChild(adBtn(r.resolved ? 'Reopen' : 'Resolve', '', async () => { const { error: e0 } = await sb.from('reports').update({ resolved: !r.resolved }).eq('id', r.id); if (e0) return toast(e0.message || 'Could not update the report', 'err'); toast(r.resolved ? 'Report reopened' : 'Report resolved'); adReports(pane, true); }));
       if (post) act.appendChild(adBtn('Delete post', 'danger', () => adConfirm('Delete this post?', 'The post is removed for everyone and this report is marked as resolved.', 'Delete post', true,
-        async () => { const { error: e1 } = await sb.from('posts').delete().eq('id', post.id); if (e1) throw e1; await sb.from('reports').update({ resolved: true }).eq('id', r.id); toast('Post deleted'); load(); adReports(pane, true); })));
-      c.appendChild(act); frag.appendChild(c);
+        async () => { const { error: e1 } = await sb.from('posts').delete().eq('id', post.id); if (e1) throw e1; const { error: e2 } = await sb.from('reports').update({ resolved: true }).eq('id', r.id); if (e2) toast('Post deleted, but the report could not be marked resolved', 'err'); else toast('Post deleted'); load(); adReports(pane, true); })));
+      c.appendChild(act); list.appendChild(c);
     });
   }
   pane.textContent = ''; pane.appendChild(frag); adTabs();
@@ -5375,7 +5545,7 @@ async function adTickets(pane, id) {
   pane.textContent = '';
   if (error) { pane.appendChild(adEmpty('Could not load tickets', error.message)); return; }
   const rows = data || [], lab = (a, v) => (a.find(x => x[0] === v) || [v, v])[1];
-  const stK = { open: 'acc', progress: 'warn', resolved: 'ok' }, svK = { high: 'hi', critical: 'ban' };
+  const stK = { open: 'acc', progress: 'warn', resolved: 'ok', closed: 'mute' }, svK = { low: 'mute', high: 'hi', critical: 'ban' };
   const tags = r => { const w = el('span', 'ad-tags'); w.append(adTag(lab(TK_SEV, r.severity), svK[r.severity]), adTag(lab(TK_STATUS, r.status), stK[r.status])); return w; };
   const back = () => adBtn('← All tickets', 'ghost', () => openAdmin('tickets'));
   if (id === 'new') return form();
@@ -5385,7 +5555,7 @@ async function adTickets(pane, id) {
   function list() {
     const bar = el('div', 'ad-bar'), q = el('input', 'ad-in'); q.placeholder = 'Search tickets…'; q.value = adm.tq; q.style.maxWidth = '260px';
     const nb = adBtn('New ticket', '', () => openAdmin('tickets', 'new')); nb.style.marginLeft = 'auto'; bar.append(q, nb);
-    const chips = el('div', 'ad-chips'), box = el('div');
+    const chips = el('div', 'ad-chips'), box = el('div', 'adx-list');
     [['all', 'All'], ...TK_STATUS].forEach(([k, l]) => { const n = k === 'all' ? rows.length : rows.filter(r => r.status === k).length; const c = el('button', 'ad-chip' + (adm.tf === k ? ' on' : ''), l + ' ' + n); c.type = 'button'; c.onclick = () => { adm.tf = k; pane.textContent = ''; list(); }; chips.appendChild(c); });
     const draw = () => {
       box.textContent = ''; const s = adm.tq.trim().toLowerCase();
@@ -5396,6 +5566,7 @@ async function adTickets(pane, id) {
     q.oninput = () => { adm.tq = q.value; draw(); }; pane.append(bar, chips, box); draw();
   }
   function form() {
+    adm.tid = 'new';   // keeps realtime refreshes from wiping a half-written ticket
     const t = el('input', 'ad-in'); t.maxLength = 120; t.placeholder = 'Short summary of the bug';
     const sev = el('select', 'ad-in'); TK_SEV.forEach(([v, l]) => { const o = el('option', null, l); o.value = v; o.selected = v === 'medium'; sev.appendChild(o); });
     const b = el('textarea', 'ad-in'); b.placeholder = 'What happened, what you expected, and how to reproduce it';
@@ -5438,24 +5609,37 @@ async function adTickets(pane, id) {
 }
 
 // ---- activity
-function auditRow(r) {
+function auditRow(r, rel) {
   const row = el('div', 'ad-card ad-log'), dt = r.details || {}, nm = id => (profilesById[id] ? '@' + profilesById[id].handle : 'a deleted account');
-  const tone = /ban/.test(r.action) ? 'ban' : /warn|review|maint/.test(r.action) ? 'warn' : /restore|unhid/.test(r.action) ? 'ok' : '';
+  const tone = /ban/.test(r.action) ? 'ban' : /maintenance_off|restore|unhid/.test(r.action) ? 'ok' : /warn|review|maint/.test(r.action) ? 'warn' : '';
   const note = [dt.ban_reason || dt.notice_text || '', dt.banned_until ? 'until ' + fmtDT(dt.banned_until) : ''].filter(Boolean).join(' · ');
-  const t = el('div'); t.append(el('div', 'ad-t', nm(r.actor) + ' ' + (AUD[r.action] || r.action) + (r.target ? ' ' + nm(r.target) : '')), el('div', 'ad-m', fmtDT(r.created_at) + (note ? ' · ' + note : '')));
+  const t = el('div'); t.append(el('div', 'ad-t', nm(r.actor) + ' ' + (AUD[r.action] || r.action) + (r.target ? ' ' + nm(r.target) : '')), el('div', 'ad-m', (rel ? ago(r.created_at) : fmtDT(r.created_at)) + (note ? ' · ' + note : '')));
+  if (rel) row.title = fmtDT(r.created_at);
   row.append(el('i', 'ad-dot ' + tone), t); return row;
 }
+const AUD_GROUPS = [['all', 'All', null], ['mod', 'Moderation', ['ban', 'under_review', 'warning', 'restore']],
+  ['acct', 'Accounts', ['profile_edit', 'reset_profile', 'verification', 'bug_tester_on', 'bug_tester_off', 'hidden', 'unhidden']], ['site', 'Site', ['maintenance_on', 'maintenance_off']]];
 async function adActivity(pane) {
-  adm.tid = null; pane.textContent = '';
-  const { data, error } = await sb.from('audit_log').select('*').order('id', { ascending: false }).limit(150);
-  if (error) return pane.appendChild(adEmpty('Could not load activity', error.message));
-  if (!(data || []).length) return pane.appendChild(adEmpty('Nothing logged yet', 'Admin actions will show up here.'));
-  data.forEach(r => pane.appendChild(auditRow(r)));
+  adm.tid = null; adm.af = adm.af || 'all'; pane.textContent = ''; pane.appendChild(adSkel(4));
+  const PAGE = 50, chips = el('div', 'ad-chips'), list = el('div', 'adx-list'), foot = el('div', 'adx-foot'); chips.style.marginTop = '0';
+  AUD_GROUPS.forEach(([k, l]) => { const c = el('button', 'ad-chip' + (adm.af === k ? ' on' : ''), l); c.type = 'button'; c.onclick = () => { adm.af = k; adActivity(pane); }; chips.appendChild(c); });
+  let from = 0;
+  const load = async () => {
+    const keys = AUD_GROUPS.find(g => g[0] === adm.af)[2];
+    let q = sb.from('audit_log').select('*').order('id', { ascending: false }); if (keys) q = q.in('action', keys);
+    const { data, error } = await q.range(from, from + PAGE - 1), got = data || [];
+    pane.textContent = ''; pane.append(chips, list, foot); foot.textContent = '';
+    if (error) { list.textContent = ''; list.appendChild(adEmpty('Could not load activity', error.message)); return; }
+    got.forEach(r => list.appendChild(auditRow(r))); from += got.length;
+    if (!from) list.appendChild(adEmpty(adm.af === 'all' ? 'Nothing logged yet' : 'No matching activity', adm.af === 'all' ? 'Admin actions will show up here.' : 'Try another filter.'));
+    if (got.length === PAGE) { const b = adBtn('Load more', 'ghost', async () => { b.disabled = true; await load(); }); foot.appendChild(b); }
+  };
+  await load();
 }
 
 // ---- site: maintenance + announcement banner
 async function adSite(pane) {
-  adm.tid = null; pane.textContent = '';
+  adm.tid = null; pane.textContent = ''; pane.appendChild(adSkel(2));
   await Promise.all([loadMaint(), loadAnnouncement()]);
   const msg = el('textarea', 'ad-in'); msg.maxLength = 200; msg.placeholder = 'Optional message, e.g. Back around 22:00.'; msg.value = maint.msg;
   const mb = el('div', 'ad-act');
@@ -5466,6 +5650,8 @@ async function adSite(pane) {
   m.querySelector('p').style.margin = '8px 0 12px';
   const ta = el('textarea', 'ad-in'); ta.maxLength = 300; ta.placeholder = 'e.g. Short downtime tonight at 22:00 for updates.';
   const kind = el('select', 'ad-in'); [['info', 'Info'], ['important', 'Important']].forEach(([v, l]) => { const o = el('option', null, l); o.value = v; kind.appendChild(o); });
+  const pv = el('div', 'ann-bar adx-pv'), syncPv = () => { const v = ta.value.trim(); pv.className = 'ann-bar adx-pv' + (kind.value === 'important' ? ' important' : '') + (v ? '' : ' empty'); pv.textContent = v || 'Your message appears here'; };
+  ta.oninput = syncPv; kind.onchange = syncPv; syncPv();
   const go = adBtn('Publish banner', '', async () => {
     const v = ta.value.trim(); if (!v) return; go.disabled = true;
     await sb.from('announcements').update({ active: false }).eq('active', true);
@@ -5474,8 +5660,8 @@ async function adSite(pane) {
   });
   const a = adSec('Announcement banner', el('p', 'ad-m', 'Shown at the top of everyone’s feed until they dismiss it.'));
   if (annCur) { const q = el('div', 'ad-quote', annCur.body); a.append(adField('Live now', q), adBtn('Take it down', 'danger', async () => { const { error } = await sb.from('announcements').update({ active: false }).eq('active', true); if (error) return toast(error.message, 'err'); toast('Banner removed'); await loadAnnouncement(); adSite(pane); })); }
-  const g = el('div', 'ad-grid'); g.style.marginTop = '14px'; g.append(adField('New message', ta), adField('Style', kind)); a.append(g, go);
-  pane.append(m, a);
+  const g = el('div', 'ad-grid'); g.style.marginTop = '14px'; g.append(adField('New message', ta), adField('Style', kind)); a.append(g, adField('Preview', pv), go);
+  pane.textContent = ''; pane.append(m, a);
 }
 
 // ===== notifications, people search, who to follow, shortcuts =====
