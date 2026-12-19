@@ -960,7 +960,14 @@ $('aGo').onclick = async () => {
 };
 sb.auth.onAuthStateChange((_e,s)=>{ if(s) { if (booted && me && me.id===s.user.id) return; boot(s.user.id); } else { booted=false; me=null; if (liveCh) { sb.removeChannel(liveCh); liveCh=null; } if (dm.ch) { sb.removeChannel(dm.ch); dm.ch = null; } dmTypeStop(); dm.react = {}; dm.convs = []; dm.mem = {}; dm.unread = {}; dm.loaded = false; dm.split = null; dm.list = null; dm.msgs = []; dm.urls = {}; dm.replyTo = null; showAuth(true); clearInterval(modTick); modSig = ''; $('banView').classList.add('hide'); } });
 
+let mfaBusy = null;   // uid being booted / verified: extra auth events for it must not start a second boot()
 async function boot(uid) {
+  if (mfaBusy === uid) return;
+  mfaBusy = uid;
+  try { if (!(await mfaGate())) return; await bootMain(uid); }
+  finally { setTimeout(() => { if (mfaBusy === uid) mfaBusy = null; }, 800); }
+}
+async function bootMain(uid) {
   const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
   me = data; await loadMaint();
@@ -4494,3 +4501,118 @@ async function logoutEverywhere() {
   fix(document.body);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(fix))).observe(document.body, { childList: true, subtree: true });
 })();
+/* ---- two-factor authentication (TOTP via Supabase Auth MFA; enforced server-side by mfa_ok(), see update19.sql) ---- */
+async function mfaFactors() {
+  const { data, error } = await sb.auth.mfa.listFactors();
+  if (error) throw error;
+  const all = (data.all || []).filter(f => f.factor_type === 'totp');
+  return { verified: all.filter(f => f.status === 'verified'), pending: all.filter(f => f.status !== 'verified') };
+}
+
+// login gate: resolves true when the session is aal2 (or no 2FA is set up), false when the person logged out / it failed
+async function mfaGate() {
+  const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) { showAuth(true); $('aErr').textContent = 'Couldn’t check two-factor status: ' + error.message; return false; }
+  if (data.nextLevel !== 'aal2' || data.currentLevel === 'aal2') return true;
+  let list = [];
+  try { list = (await mfaFactors()).verified; } catch (e) {}
+  if (!list.length) { showAuth(true); $('aErr').textContent = 'Couldn’t load your two-factor settings. Reload the page and try again.'; return false; }
+  showAuth(true);
+  return new Promise(resolve => {
+    let done = false;
+    const d = makeDlg('mfaGateD'); d.onclick = null;
+    d.addEventListener('cancel', e => e.preventDefault());
+    d.addEventListener('close', () => { if (!done) d.showModal(); });
+    const finish = ok => { done = true; d.close(); resolve(ok); };
+    const box = el('div', 'int-box');
+    const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Two-factor authentication'));
+    box.append(h, el('p', 'int-sub', 'Enter the 6-digit code from your authenticator app to continue.'));
+    let sel = null;
+    if (list.length > 1) {
+      sel = el('select', 'tk-in');
+      list.forEach(f => { const o = el('option', null, f.friendly_name || 'Authenticator'); o.value = f.id; sel.appendChild(o); });
+      box.appendChild(sel);
+    }
+    const inp = el('input', 'tk-in'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.maxLength = 7; inp.placeholder = '123456'; inp.setAttribute('aria-label', '6-digit code');
+    const msg = el('div', 'tk-m mfa-err');
+    const go = el('button', 'tk-btn', 'Verify'); go.type = 'button';
+    const out = el('button', 'tk-btn ghost', 'Log out'); out.type = 'button';
+    const row = el('div', 'edit-row'); row.append(out, go);
+    box.append(inp, msg, row); d.appendChild(box);
+    go.onclick = async () => {
+      const code = inp.value.replace(/\s/g, '');
+      if (!/^\d{6}$/.test(code)) { msg.textContent = 'Enter the 6-digit code.'; return; }
+      go.disabled = true; msg.textContent = '';
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: sel ? sel.value : list[0].id, code });
+      go.disabled = false;
+      if (error) { msg.textContent = /invalid|expired/i.test(error.message) ? 'That code didn’t work. Use the newest code.' : error.message; inp.select(); return; }
+      finish(true);
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+    out.onclick = async () => { out.disabled = true; finish(false); await logoutUser(); };
+    d.showModal(); inp.focus();
+  });
+}
+
+// settings dialog: status, factors, add / remove
+async function open2FA() {
+  const d = makeDlg('mfaD'), box = el('div', 'int-box'); d.appendChild(box);
+  const render = async () => {
+    box.textContent = '';
+    const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Two-factor authentication'));
+    const x = el('button', 'icon-close'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.innerHTML = TK_X; x.onclick = () => d.close(); h.appendChild(x); box.appendChild(h);
+    let f; try { f = await mfaFactors(); } catch (e) { box.appendChild(el('p', 'int-sub', e.message)); return; }
+    box.appendChild(el('p', 'int-sub', f.verified.length
+      ? 'On. You’ll be asked for a code from your authenticator app each time you log in.'
+      : 'Off. Add an authenticator app (Google Authenticator, 1Password, Aegis, …) to protect your account.'));
+    f.verified.forEach(fa => {
+      const r = el('div', 'blk-row'), t = el('div');
+      t.append(el('b', null, fa.friendly_name || 'Authenticator'), el('div', 'tk-m', 'Added ' + new Date(fa.created_at).toLocaleDateString()));
+      const b = el('button', 'tk-btn danger', 'Remove'); b.type = 'button';
+      b.onclick = async () => {
+        if (!confirm(f.verified.length === 1 ? 'Remove your only authenticator? Two-factor protection will be turned off.' : 'Remove this authenticator?')) return;
+        b.disabled = true;
+        const { error } = await sb.auth.mfa.unenroll({ factorId: fa.id });
+        if (error) { b.disabled = false; return toast(error.message, 'err'); }
+        toast('Authenticator removed'); render();
+      };
+      r.append(t, b); box.appendChild(r);
+    });
+    box.appendChild(el('div', 'mfa-warn', f.verified.length < 2
+      ? 'There are no recovery codes. If you lose your only authenticator you are locked out, so add a second device too.'
+      : 'There are no recovery codes. Keep both devices safe.'));
+    const add = el('button', 'tk-btn', f.verified.length ? 'Add another device' : 'Turn on'); add.type = 'button';
+    add.onclick = () => mfaEnroll(box, render, d);
+    const row = el('div', 'edit-row'); row.appendChild(add); box.appendChild(row);
+  };
+  d.showModal(); render();
+}
+
+async function mfaEnroll(box, back) {
+  box.textContent = '';
+  try { for (const u of (await mfaFactors()).pending) await sb.auth.mfa.unenroll({ factorId: u.id }); } catch (e) {}
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Device ' + new Date().toLocaleDateString() + ' ' + Math.random().toString(36).slice(2, 5) });
+  if (error) { toast(error.message, 'err'); return back(); }
+  const h = el('div', 'int-head'); h.appendChild(el('strong', null, 'Set up your authenticator'));
+  const img = el('img', 'mfa-qr'); img.src = data.totp.qr_code; img.alt = 'QR code for your authenticator app'; img.width = 180; img.height = 180;
+  const sec = el('code', 'mfa-secret', data.totp.secret); sec.title = 'Tap to copy';
+  sec.onclick = () => { try { navigator.clipboard.writeText(data.totp.secret); toast('Secret copied'); } catch (e) {} };
+  const inp = el('input', 'tk-in'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.maxLength = 7; inp.placeholder = '6-digit code'; inp.setAttribute('aria-label', '6-digit code');
+  const msg = el('div', 'tk-m mfa-err');
+  const ok = el('button', 'tk-btn', 'Verify and turn on'); ok.type = 'button';
+  const cancel = el('button', 'tk-btn ghost', 'Cancel'); cancel.type = 'button';
+  cancel.onclick = async () => { await sb.auth.mfa.unenroll({ factorId: data.id }); back(); };
+  ok.onclick = async () => {
+    const code = inp.value.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) { msg.textContent = 'Enter the 6-digit code.'; return; }
+    ok.disabled = true; msg.textContent = '';
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code });
+    ok.disabled = false;
+    if (error) { msg.textContent = /invalid|expired/i.test(error.message) ? 'That code didn’t work. Use the newest code.' : error.message; inp.select(); return; }
+    toast('Two-factor authentication is on'); back();
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+  const row = el('div', 'edit-row'); row.append(cancel, ok);
+  box.append(h, el('p', 'int-sub', 'Scan the QR code with your authenticator app, or enter the secret by hand, then type the code it shows.'), img, sec, inp, msg, row);
+  inp.focus();
+}

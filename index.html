@@ -263,6 +263,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.
       <button type="button" class="st-row " onclick="closeSettings(); openBlocked()"><span><b>Muted &amp; blocked</b><small>Manage who you don’t see</small></span></button>
       <button type="button" class="st-row " onclick="closeSettings(); openInstall()"><span><b>Install app</b><small>Add Drafts to your home screen</small></span></button>
       <button type="button" class="st-row" onclick="exportMyData()"><span><b>Download my data</b><small>Profile, posts, likes, follows and bookmarks as a JSON file</small></span></button>
+      <button type="button" class="st-row" onclick="closeSettings(); open2FA()"><span><b>Two-factor authentication</b><small>Require a code from an authenticator app to log in</small></span></button>
       <button type="button" class="st-row" onclick="logoutEverywhere()"><span><b>Log out everywhere</b><small>Sign out on all devices</small></span></button>
       <button type="button" class="st-row dg" onclick="logoutUser()"><span><b>Log out</b><small>Sign out on this device</small></span></button>
     </div>
